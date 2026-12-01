@@ -1,0 +1,960 @@
+
+<style>
+#rot-processing {
+    color:var(--bs3-body-color, #e5edf7);
+    padding:8px;
+    font-size:13px;
+    text-align:left;
+}
+
+#rot-processing * {
+    box-sizing:border-box;
+}
+
+#rot-processing .rp-layout {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    gap:16px;
+    align-items:start;
+}
+
+#rot-processing .rp-panel {
+    background:var(--bs3-panel-bg, #1b2535);
+    border:1px solid var(--bs3-border, #344256);
+    border-radius:12px;
+    padding:16px;
+    margin-bottom:14px;
+}
+
+#rot-processing h3 {
+    font-size:21px;
+    margin:0 0 6px;
+}
+
+#rot-processing h4 {
+    font-size:15px;
+    color:var(--bs3-heading-color, #93c5fd);
+    margin:0 0 14px;
+}
+
+#rot-processing select {
+    background:var(--bs3-input-bg, #101827);
+    color:var(--bs3-body-color, #e5edf7);
+    border:1px solid var(--bs3-border, #344256);
+    border-radius:7px;
+}
+
+#rot-processing .rp-muted {
+    color:var(--bs3-text-muted, #94a3b8);
+    font-size:12px;
+}
+
+#rot-processing .rp-description {
+    background:var(--bs3-surface-2, #111827);
+    border:1px solid var(--bs3-border, #344256);
+    border-radius:8px;
+    padding:12px;
+    margin:14px 0;
+    line-height:1.6;
+}
+
+#rot-processing .rp-recommendation {
+    color:var(--bs3-heading-color, #93c5fd);
+    font-weight:600;
+    margin:12px 0 4px;
+}
+
+#rot-processing .rp-metric {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    margin:12px 0;
+}
+
+#rot-processing .rp-bars {
+    display:flex;
+    gap:4px;
+}
+
+#rot-processing .rp-bars span {
+    display:block;
+    width:20px;
+    height:8px;
+    border-radius:3px;
+    background:var(--bs3-border, #344256);
+}
+
+#rot-processing .rp-bars span.active {
+    background:var(--bs3-btn-primary-bg, #60a5fa);
+}
+
+#rot-processing .rp-use {
+    padding:10px 0;
+    border-bottom:1px solid var(--bs3-border, #344256);
+}
+
+#rot-processing .rp-use:last-child {
+    border-bottom:0;
+}
+
+#rot-processing .rp-use strong {
+    display:block;
+    margin-bottom:4px;
+}
+
+#rot-processing .rp-total {
+    font-size:32px;
+    font-weight:600;
+    color:var(--bs3-btn-primary-bg, #60a5fa);
+    margin:6px 0;
+}
+
+#rot-processing .rp-scroll {
+    overflow-x:auto;
+}
+
+#rot-processing table {
+    width:100%;
+    font-size:11px;
+    white-space:nowrap;
+}
+
+#rot-processing th,
+#rot-processing td {
+    padding:9px 4px;
+    border-bottom:1px solid var(--bs3-border, #344256);
+    text-align:right;
+}
+
+#rot-processing th:first-child,
+#rot-processing td:first-child {
+    text-align:left;
+}
+
+#rot-processing .rp-stat-grid {
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:8px;
+    margin:14px 0;
+}
+
+#rot-processing .rp-stat {
+    background:var(--bs3-surface-2, #111827);
+    padding:10px;
+    border-radius:8px;
+    text-align:center;
+}
+
+#rot-processing .rp-stat-value {
+    color:var(--bs3-heading-color, #93c5fd);
+    font-size:18px;
+    font-weight:600;
+}
+
+@media(max-width:767px) {
+    #rot-processing .rp-layout {
+        grid-template-columns:1fr;
+    }
+}
+
+/* ROTATE_UNIFIED_PANEL_STYLE */
+
+#rot-processing {
+    padding: 8px !important;
+    font-size: 13px;
+    color: var(--bs3-body-color, #e5edf7);
+}
+
+#rot-processing h3 {
+    font-size: 21px;
+    font-weight: bold;
+    margin: 0 0 6px;
+    color: var(--bs3-heading-color, #e5edf7);
+}
+
+#rot-processing .rp-panel {
+    background: var(--bs3-panel-bg, #1b2535);
+    border: 1px solid
+        var(--bs3-panel-border, #344256);
+    border-radius: 4px;
+    padding: 14px;
+    margin-bottom: 14px;
+}
+
+#rot-processing .rp-panel > h4 {
+    margin: -14px -14px 14px;
+    padding: 10px 14px;
+    border-radius: 3px 3px 0 0;
+    border-bottom: 1px solid
+        var(--bs3-panel-heading-border, #344256);
+    background: var(--bs3-panel-heading-bg, #253244);
+    color: var(--bs3-panel-heading-text, #e5edf7);
+    font-size: 14px;
+    font-weight: bold;
+    line-height: 1.2;
+}
+
+#rot-processing select,
+#rot-processing input[type=number] {
+    background: var(--bs3-input-bg, #101827);
+    color: var(--bs3-input-text, #e5edf7);
+    border: 1px solid
+        var(--bs3-input-border, #435269);
+    border-radius: 4px;
+}
+
+#rot-processing button.btn {
+    border-radius: 4px;
+}
+
+#rot-processing select:focus,
+#rot-processing input[type=number]:focus {
+    border-color:
+        var(--bs3-input-focus-border, #60a5fa);
+    box-shadow:
+        var(--bs3-shadow-focus, none);
+}
+
+@media (max-width: 767px) {
+    #rot-processing .rp-panel {
+        padding: 12px;
+    }
+
+    #rot-processing .rp-panel > h4 {
+        margin: -12px -12px 12px;
+        padding: 10px 12px;
+    }
+}
+
+
+/* High contrast performance display */
+
+#rot-processing .rp-total {
+    color: var(--bs3-heading-color, #e5edf7);
+    font-size: 32px;
+    font-weight: 600;
+}
+
+#rot-processing .rp-bars span {
+    background: var(--bs3-panel-border, #435269);
+    border: 1px solid
+        var(--bs3-input-border, #435269);
+}
+
+#rot-processing .rp-bars span.active {
+    background: var(--bs3-heading-color, #93c5fd);
+    border-color: var(--bs3-heading-color, #93c5fd);
+}
+
+#rot-processing .rp-description,
+#rot-processing .rp-stat {
+    background: var(--bs3-well-bg, #111827);
+    color: var(--bs3-well-text, #e5edf7);
+    border: 1px solid
+        var(--bs3-well-border, #344256);
+    border-radius: 4px;
+}
+
+#rot-processing .rp-stat-value {
+    color: var(--bs3-heading-color, #e5edf7);
+}
+
+#rot-processing th,
+#rot-processing td {
+    border-bottom-color:
+        var(--bs3-panel-border, #344256);
+}
+
+#rot-processing .rp-use {
+    border-bottom-color:
+        var(--bs3-panel-border, #344256);
+}
+
+</style>
+
+<div id="rot-processing">
+
+    <h3>Image Processing</h3>
+    <p class="rp-muted">UI v1.0.0-dev.1</p>
+
+    <div class="rp-layout">
+
+        <div>
+
+            <section class="rp-panel">
+
+                <h4>Interpolation Method</h4>
+
+                <select id="rp-method"
+                    class="form-control"
+                    onchange="
+                        var p=document.getElementById('rot-processing');
+                        if(p.setMethod){p.setMethod(this.value);}
+                    ">
+
+                    <option value="nearest">
+                        Nearest Neighbor
+                    </option>
+
+                    <option value="linear">
+                        Bilinear
+                    </option>
+
+                    <option value="cubic">
+                        Bicubic
+                    </option>
+
+                    <option value="lanczos">
+                        Lanczos4 (Default)
+                    </option>
+
+                </select>
+
+                <div class="rp-metric">
+                    <span>Relative Speed</span>
+                    <div id="rp-speed" class="rp-bars"></div>
+                </div>
+
+                <div class="rp-metric">
+                    <span>Detail Preservation</span>
+                    <div id="rp-quality" class="rp-bars"></div>
+                </div>
+
+                <p class="rp-muted">
+                    Qualitative estimates, not measured benchmarks.
+                </p>
+
+                <div class="rp-description">
+
+                    <strong>Description</strong>
+
+                    <div id="rp-description"
+                        style="margin-top:6px;"></div>
+
+                    <div class="rp-recommendation">
+                        Recommended Use
+                    </div>
+
+                    <div id="rp-recommendation"></div>
+
+                </div>
+
+                <p class="rp-muted">
+                    Exact pixel rotations bypass interpolation.
+                    Browser preview rendering may differ from
+                    the actual OpenCV output.
+                </p>
+
+                <button type="button"
+                    class="btn btn-default btn-block"
+                    onclick="
+                        var p=document.getElementById('rot-processing');
+                        if(p.setMethod){p.setMethod('lanczos');}
+                    ">
+                    Reset to Default
+                </button>
+
+            </section>
+
+            <section class="rp-panel">
+
+                <h4>General Recommendations</h4>
+
+                <div class="rp-use">
+                    <strong>Daytime</strong>
+                    Bilinear / Bicubic
+                    <div class="rp-muted">
+                        Fast processing of clouds and daylight scenes.
+                    </div>
+                </div>
+
+                <div class="rp-use">
+                    <strong>Nighttime</strong>
+                    Lanczos4 / Bicubic
+                    <div class="rp-muted">
+                        Compare star shapes, fine details and ringing.
+                    </div>
+                </div>
+
+                <div class="rp-use">
+                    <strong>Timelapse</strong>
+                    Bicubic / Lanczos4
+                    <div class="rp-muted">
+                        Compare temporal stability and edge artifacts.
+                    </div>
+                </div>
+
+                <div class="rp-use">
+                    <strong>Low-power Systems</strong>
+                    Bilinear
+                    <div class="rp-muted">
+                        Lower computational cost.
+                    </div>
+                </div>
+
+            </section>
+
+        </div>
+
+        <div>
+
+            <section class="rp-panel">
+
+                <h4>Processing Performance</h4>
+
+                <label>Statistics Flow</label>
+
+                <select id="rp-flow"
+                    class="form-control"
+                    onchange="
+                        var p=document.getElementById('rot-processing');
+                        if(p.refresh){p.refresh();}
+                    ">
+
+                    <option value="day">Daytime</option>
+                    <option value="night">Nighttime</option>
+
+                </select>
+
+                <p class="rp-muted" style="margin-top:16px;">
+                    Latest Processing Time
+                </p>
+
+                <div id="rp-total" class="rp-total">
+                    -- ms
+                </div>
+
+                <p id="rp-info" class="rp-muted">
+                    Waiting for measurements...
+                </p>
+
+                <div class="rp-stat-grid">
+
+                    <div class="rp-stat">
+                        <div class="rp-muted">Average</div>
+                        <div id="rp-avg" class="rp-stat-value">--</div>
+                    </div>
+
+                    <div class="rp-stat">
+                        <div class="rp-muted">Minimum</div>
+                        <div id="rp-min" class="rp-stat-value">--</div>
+                    </div>
+
+                    <div class="rp-stat">
+                        <div class="rp-muted">Maximum</div>
+                        <div id="rp-max" class="rp-stat-value">--</div>
+                    </div>
+
+                </div>
+
+                <div class="rp-scroll">
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Step</th>
+                                <th>Last</th>
+                                <th>Avg</th>
+                                <th>Min</th>
+                                <th>Max</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="rp-table"></tbody>
+                    </table>
+
+                </div>
+
+                <p id="rp-updated"
+                    class="rp-muted"
+                    style="margin-top:14px;"></p>
+
+                <button type="button"
+                    class="btn btn-primary btn-block"
+                    onclick="
+                        var p=document.getElementById('rot-processing');
+                        if(p.refresh){p.refresh();}
+                    ">
+                    Refresh Statistics
+                </button>
+
+                <p class="rp-muted" style="margin-top:12px;">
+                    All timings are milliseconds.
+                    Rolling window of up to 30 images.
+                    Independent Daytime and Nighttime history.
+                    Live statistics export after every processed image.
+                </p>
+
+                <p class="rp-muted">
+                    Statistics exclude exposure time, other
+                    modules and performance logging itself.
+                    Preview timing includes the existing
+                    refresh interval check.
+                </p>
+
+                <p class="rp-muted">
+                    Statistics Flow only changes the displayed
+                    measurements, not the configuration being edited.
+                </p>
+
+            </section>
+
+        </div>
+
+    </div>
+
+    <button id="rp-init"
+        type="button"
+        style="display:none;"
+        onclick="
+
+        var p=document.getElementById('rot-processing');
+
+        if(p.initialized){return;}
+
+        p.initialized=true;
+
+        var get=function(id){
+            return document.getElementById(id);
+        };
+
+        p.methods={
+
+            nearest:{
+                speed:5,
+                quality:1,
+                description:
+                    'Copies the nearest source pixel. Very fast, but may produce jagged edges, aliasing and irregular star shapes.',
+                recommendation:
+                    'Testing and maximum speed. Generally not recommended for astronomical image rotation.'
+            },
+
+            linear:{
+                speed:4,
+                quality:3,
+                description:
+                    'Uses four neighboring pixels. Fast and smooth, but can soften small stars and fine details.',
+                recommendation:
+                    'Daytime images, clouds and systems with limited processing power.'
+            },
+
+            cubic:{
+                speed:3,
+                quality:4,
+                description:
+                    'Uses sixteen neighboring pixels. Good balance between detail preservation and processing cost. Some ringing is possible.',
+                recommendation:
+                    'Daytime, nighttime and timelapse. A useful all-round alternative to Lanczos4.'
+            },
+
+            lanczos:{
+                speed:2,
+                quality:5,
+                description:
+                    'Uses a larger eight by eight pixel neighborhood. Preserves fine details well, but may introduce ringing near bright stars and sharp edges.',
+                recommendation:
+                    'Nighttime star fields and high-detail images. Compare against Bicubic if ringing or temporal artifacts occur.'
+            }
+        };
+
+        p.bars=function(id,value){
+
+            var container=get(id);
+
+            container.textContent='';
+
+            for(var i=0;i<5;i++){
+
+                var bar=document.createElement('span');
+
+                if(i<value){
+                    bar.className='active';
+                }
+
+                container.appendChild(bar);
+            }
+        };
+
+        p.renderMethod=function(value){
+
+            var method=p.methods[value] ||
+                p.methods.lanczos;
+
+            get('rp-description').textContent=
+                method.description;
+
+            get('rp-recommendation').textContent=
+                method.recommendation;
+
+            p.bars('rp-speed',method.speed);
+            p.bars('rp-quality',method.quality);
+        };
+
+        p.setMethod=function(value){
+
+            var root=get('rot-root');
+
+            if(root && root.update){
+
+                root.update('interpolation',value);
+
+                get('rp-method').value=value;
+
+                p.renderMethod(value);
+            }
+        };
+
+        p.sync=function(){
+
+            var root=get('rot-root');
+
+            if(root && root.state){
+
+                var value=root.state.interpolation ||
+                    'lanczos';
+
+                get('rp-method').value=value;
+
+                p.renderMethod(value);
+            }
+        };
+
+        p.visible=function(){
+
+            return p.isConnected &&
+                p.getClientRects().length>0 &&
+                !document.hidden;
+        };
+
+        p.clear=function(message){
+
+            p.exportTime=null;
+
+            get('rp-total').textContent='-- ms';
+            get('rp-avg').textContent='--';
+            get('rp-min').textContent='--';
+            get('rp-max').textContent='--';
+            get('rp-table').textContent='';
+            get('rp-updated').textContent='';
+            get('rp-info').textContent=message;
+        };
+
+        p.refresh=function(){
+
+            if(!p.visible()){return;}
+
+            p.sync();
+
+            var flow=get('rp-flow').value;
+
+            if(p.controller){
+                p.controller.abort();
+            }
+
+            var controller=new AbortController();
+
+            p.controller=controller;
+
+            var request=(p.request || 0)+1;
+
+            p.request=request;
+
+            if(p.lastFlow!==flow){
+
+                p.clear('Loading '+flow+' statistics...');
+
+                p.lastFlow=flow;
+            }
+
+            fetch(
+                '/allsky/rotation_performance_'+flow+
+                '.json?t='+Date.now(),
+                {
+                    cache:'no-store',
+                    signal:controller.signal
+                }
+            )
+
+            .then(function(response){
+
+                if(!response.ok){
+                    throw new Error('No data');
+                }
+
+                return response.json();
+            })
+
+            .then(function(d){
+
+                if(!p.visible() || request!==p.request){
+                    return;
+                }
+
+                var latest=d.latest;
+                var stats=d.statistics;
+
+                var names={
+                    nearest:'Nearest Neighbor',
+                    linear:'Bilinear',
+                    cubic:'Bicubic',
+                    lanczos:'Lanczos4',
+                    exact:'Exact pixel rotation',
+                    none:'No rotation'
+                };
+
+                get('rp-total').textContent=
+                    stats.total_ms.last.toFixed(1)+' ms';
+
+                get('rp-avg').textContent=
+                    stats.total_ms.average.toFixed(1);
+
+                get('rp-min').textContent=
+                    stats.total_ms.min.toFixed(1);
+
+                get('rp-max').textContent=
+                    stats.total_ms.max.toFixed(1);
+
+                get('rp-info').textContent=
+                    d.samples+' / 30 samples | '+
+                    latest.width+' x '+latest.height+
+                    ' | '+latest.dtype+
+                    ' | Applied: '+
+                    names[latest.effective_method];
+
+                var table=get('rp-table');
+
+                table.textContent='';
+
+                var rows=[
+                    ['Total','total_ms'],
+                    ['Rotation','rotation_ms'],
+                    ['Circular Mask','mask_ms'],
+                    ['Compass','compass_ms'],
+                    ['Preview','preview_ms'],
+                    ['Geometry','geometry_ms'],
+                    ['Overhead','overhead_ms']
+                ];
+
+                rows.forEach(function(row){
+
+                    var tr=document.createElement('tr');
+
+                    var label=document.createElement('td');
+
+                    label.textContent=row[0];
+
+                    tr.appendChild(label);
+
+                    ['last','average','min','max'].forEach(
+                        function(key){
+
+                            var td=document.createElement('td');
+
+                            td.textContent=
+                                stats[row[1]][key].toFixed(1);
+
+                            tr.appendChild(td);
+                        }
+                    );
+
+                    table.appendChild(tr);
+                });
+
+                p.exportTime=d.updated;
+
+                var age=Math.max(
+                    0,
+                    Math.round(Date.now()/1000-d.updated)
+                );
+
+                get('rp-updated').textContent=
+                    'Last export: '+
+                    new Date(d.updated*1000).toLocaleString()+
+                    ' | Age: '+age+' s'+
+                    (age>120?' | Inactive or stale data':'');
+
+            })
+
+            .catch(function(error){
+
+                if(error.name==='AbortError'){
+                    return;
+                }
+
+                if(!p.visible() || request!==p.request){
+                    return;
+                }
+
+                p.clear(
+                    'No measurements available for '+flow+'.'
+                );
+            });
+        };
+
+
+        p.stop=function(){
+
+            if(p.timer){
+                clearInterval(p.timer);
+                p.timer=null;
+            }
+
+            if(p.ageTimer){
+                clearInterval(p.ageTimer);
+                p.ageTimer=null;
+            }
+
+            if(p.controller){
+                p.controller.abort();
+                p.controller=null;
+            }
+
+            p.request=(p.request || 0)+1;
+        };
+
+        p.updateAge=function(){
+
+            if(!p.exportTime){return;}
+
+            var age=Math.max(
+                0,
+                Math.round(Date.now()/1000-p.exportTime)
+            );
+
+            get('rp-updated').textContent=
+                'Last export: '+
+                new Date(p.exportTime*1000).toLocaleString()+
+                ' | Age: '+age+' s'+
+                (age>120?' | Inactive or stale data':'');
+        };
+
+        p.start=function(){
+
+            if(!p.visible() || p.timer){return;}
+
+            p.sync();
+            p.refresh();
+
+            p.timer=setInterval(function(){
+
+                if(!p.visible()){
+                    p.stop();
+                    return;
+                }
+
+                p.refresh();
+
+            },5000);
+
+            p.ageTimer=setInterval(function(){
+
+                if(!p.visible()){
+                    p.stop();
+                    return;
+                }
+
+                p.updateAge();
+
+            },1000);
+        };
+
+        p.checkVisibility=function(){
+
+            if(!p.isConnected){
+                p.destroy();
+                return;
+            }
+
+            if(p.visible()){
+                p.start();
+            }else{
+                p.stop();
+            }
+        };
+
+        var dialog=$('#module-settings-dialog');
+
+        dialog.off('.rotatePerformance');
+
+        if(dialog.data('rotatePerformanceStop')){
+            dialog.data('rotatePerformanceStop')();
+        }
+
+        p.destroy=function(){
+
+            p.stop();
+
+            if(p.observer){
+                p.observer.disconnect();
+                p.observer=null;
+            }
+
+            document.removeEventListener(
+                'visibilitychange',
+                p.checkVisibility
+            );
+        };
+
+        dialog.data(
+            'rotatePerformanceStop',
+            p.destroy
+        );
+
+        p.observer=new MutationObserver(function(){
+            p.checkVisibility();
+        });
+
+        var parent=p;
+
+        while(parent && parent.nodeType===1){
+
+            p.observer.observe(parent,{
+                attributes:true,
+                attributeFilter:[
+                    'class','style','hidden','aria-hidden'
+                ]
+            });
+
+            parent=parent.parentElement;
+        }
+
+        var modal=dialog.get(0);
+
+        if(modal){
+            p.observer.observe(modal,{
+                childList:true,
+                subtree:true
+            });
+        }
+
+        dialog.on(
+            'shown.bs.tab.rotatePerformance shown.bs.modal.rotatePerformance',
+            function(){p.checkVisibility();}
+        );
+
+        dialog.on(
+            'hidden.bs.modal.rotatePerformance hidden.bs.tab.rotatePerformance',
+            function(){p.checkVisibility();}
+        );
+
+        document.addEventListener(
+            'visibilitychange',
+            p.checkVisibility
+        );
+
+        p.renderMethod('lanczos');
+
+        p.sync();
+
+        p.start();
+
+        ">
+    </button>
+
+    <img style="display:none;"
+        src="/allsky/rotation_preview.jpg?processing=1"
+        onload="document.getElementById('rp-init').click()"
+        onerror="document.getElementById('rp-init').click()">
+
+</div>

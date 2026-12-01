@@ -1,0 +1,448 @@
+
+<div id="rot-flow-root"
+     style="padding:12px;color:var(--bs3-body-color, #e5edf7);text-align:left;">
+
+<style>
+#rot-flow-root .flow-panel {
+    background:var(--bs3-panel-bg, #1b2535);
+    border:1px solid var(--bs3-border, #344256);
+    border-radius:12px;
+    padding:18px;
+    margin-bottom:14px;
+}
+#rot-flow-root select,
+#rot-flow-root input {
+    background:var(--bs3-input-bg, #101827);
+    color:var(--bs3-body-color, #e5edf7);
+    border:1px solid var(--bs3-input-border, #435269);
+    border-radius:7px;
+    padding:8px;
+    width:100%;
+}
+#rot-flow-root h4 {
+    color:var(--bs3-heading-color, #93c5fd);
+    margin:0 0 14px;
+}
+
+/* ROTATE_UNIFIED_PANEL_STYLE */
+
+#rot-flow-root {
+    padding: 8px !important;
+    font-size: 13px;
+    color: var(--bs3-body-color, #e5edf7);
+}
+
+#rot-flow-root h3 {
+    font-size: 21px;
+    font-weight: bold;
+    margin: 0 0 6px;
+    color: var(--bs3-heading-color, #e5edf7);
+}
+
+#rot-flow-root .flow-panel {
+    background: var(--bs3-panel-bg, #1b2535);
+    border: 1px solid
+        var(--bs3-panel-border, #344256);
+    border-radius: 4px;
+    padding: 14px;
+    margin-bottom: 14px;
+}
+
+#rot-flow-root .flow-panel > h4 {
+    margin: -14px -14px 14px;
+    padding: 10px 14px;
+    border-radius: 3px 3px 0 0;
+    border-bottom: 1px solid
+        var(--bs3-panel-heading-border, #344256);
+    background: var(--bs3-panel-heading-bg, #253244);
+    color: var(--bs3-panel-heading-text, #e5edf7);
+    font-size: 14px;
+    font-weight: bold;
+    line-height: 1.2;
+}
+
+#rot-flow-root select,
+#rot-flow-root input[type=number] {
+    background: var(--bs3-input-bg, #101827);
+    color: var(--bs3-input-text, #e5edf7);
+    border: 1px solid
+        var(--bs3-input-border, #435269);
+    border-radius: 4px;
+}
+
+#rot-flow-root button.btn {
+    border-radius: 4px;
+}
+
+#rot-flow-root select:focus,
+#rot-flow-root input[type=number]:focus {
+    border-color:
+        var(--bs3-input-focus-border, #60a5fa);
+    box-shadow:
+        var(--bs3-shadow-focus, none);
+}
+
+@media (max-width: 767px) {
+    #rot-flow-root .flow-panel {
+        padding: 12px;
+    }
+
+    #rot-flow-root .flow-panel > h4 {
+        margin: -12px -12px 12px;
+        padding: 10px 12px;
+    }
+}
+
+</style>
+
+<h3>Flow Settings</h3>
+<p style="color:var(--bs3-text-muted, #94a3b8);">
+    UI v1.0.0-dev.1 | Independent Flow Configuration
+</p>
+
+<div class="flow-panel" id="rot-import-panel">
+
+    <h4>Import Settings</h4>
+
+    <p>
+        Current Flow:
+        <strong id="rot-import-current">--</strong>
+    </p>
+
+    <p>
+        Source Flow:
+        <strong id="rot-import-source">--</strong>
+    </p>
+
+    <div id="rot-import-status"
+         class="alert alert-info"
+         role="status">
+        Check the opposite flow for available settings.
+    </div>
+
+    <button type="button"
+            id="rot-import-check"
+            class="btn btn-default"
+            onclick="
+var panel=document.getElementById(&#x27;rot-import-panel&#x27;);
+var root=document.getElementById(&#x27;rot-root&#x27;);
+var status=document.getElementById(&#x27;rot-import-status&#x27;);
+var button=document.getElementById(&#x27;rot-import-button&#x27;);
+
+var current=function(){
+    return String($(&#x27;#module-editor-config&#x27;).val() || &#x27;&#x27;);
+};
+
+var flow=current();
+
+var label=function(value){
+    return value===&#x27;day&#x27;?&#x27;Daytime&#x27;:&#x27;Nighttime&#x27;;
+};
+
+var message=function(text,type){
+    status.className=&#x27;alert alert-&#x27;+type;
+    status.textContent=text;
+};
+
+if(!root || !root.initialized ||
+   ![&#x27;day&#x27;,&#x27;night&#x27;].includes(flow)){
+    message(&#x27;Module editor not ready.&#x27;,&#x27;warning&#x27;);
+    return;
+}
+
+var other=flow===&#x27;day&#x27;?&#x27;night&#x27;:&#x27;day&#x27;;
+
+var token=(panel.requestToken || 0)+1;
+panel.requestToken=token;
+
+button.disabled=true;
+
+document.getElementById(&#x27;rot-import-current&#x27;).textContent=
+    label(flow);
+
+document.getElementById(&#x27;rot-import-source&#x27;).textContent=
+    label(other);
+
+button.textContent=&#x27;Import &#x27;+label(other)+&#x27; Settings&#x27;;
+
+message(&#x27;Checking &#x27;+label(other)+&#x27; configuration...&#x27;,&#x27;info&#x27;);
+
+$.ajax({
+    url:&#x27;includes/moduleutil.php?request=Modules&amp;event=&#x27;+other,
+    type:&#x27;GET&#x27;,
+    dataType:&#x27;json&#x27;,
+    cache:false,
+    timeout:10000
+}).done(function(data){
+
+    if(!panel.isConnected ||
+       !root.isConnected ||
+       panel.requestToken!==token ||
+       current()!==flow){
+        return;
+    }
+
+    var entry=data &amp;&amp; data.selected &amp;&amp; data.selected.rotate;
+
+    var enabled=entry &amp;&amp;
+        [&#x27;true&#x27;,&#x27;1&#x27;,&#x27;yes&#x27;].includes(
+            String(entry.enabled).toLowerCase()
+        );
+
+    if(!entry ||
+       entry.module!==&#x27;allsky_rotate.py&#x27; ||
+       !enabled){
+
+        message(
+            &#x27;Rotate Image is not enabled in &#x27;+label(other)+&#x27;.&#x27;,
+            &#x27;warning&#x27;
+        );
+
+        return;
+    }
+
+    var args=entry.metadata &amp;&amp; entry.metadata.arguments;
+
+    if(!args || typeof args!==&#x27;object&#x27;){
+        message(&#x27;Source settings unavailable.&#x27;,&#x27;danger&#x27;);
+        return;
+    }
+
+    var keys=Object.keys(root.state);
+
+    var valid=keys.every(function(key){
+
+        if(!Object.prototype.hasOwnProperty.call(args,key)){
+            return false;
+        }
+
+        var value=args[key];
+
+        return root.field(key) &amp;&amp;
+            (typeof value===&#x27;string&#x27; ||
+             typeof value===&#x27;number&#x27;) &amp;&amp;
+            String(value).trim()!==&#x27;&#x27;;
+    });
+
+    if(!valid){
+        message(
+            &#x27;Source settings are incomplete or incompatible.&#x27;,
+            &#x27;warning&#x27;
+        );
+        return;
+    }
+
+    button.disabled=false;
+
+    message(
+        keys.length+&#x27; settings available from &#x27;+label(other)+&#x27;.&#x27;,
+        &#x27;success&#x27;
+    );
+
+    button.onclick=function(){
+
+        if(!panel.isConnected ||
+           !root.isConnected ||
+           current()!==flow ||
+           panel.requestToken!==token){
+            return;
+        }
+
+        var applyImport=function(){
+
+        if(!panel.isConnected ||
+           !root.isConnected ||
+           current()!==flow ||
+           panel.requestToken!==token){
+            return;
+        }
+
+        var fields={};
+        var previous={};
+
+        try{
+
+            keys.forEach(function(key){
+
+                var field=root.field(key);
+
+                if(!field){
+                    throw new Error(&#x27;Missing field: &#x27;+key);
+                }
+
+                fields[key]=field;
+                previous[key]=field.value;
+
+            });
+
+            // Apply all values before rendering.
+
+            keys.forEach(function(key){
+                fields[key].value=String(args[key]);
+            });
+
+            root.loadSettings();
+
+            message(
+                keys.length+&#x27; settings imported. &#x27;+
+                &#x27;Use Allsky Save to apply changes.&#x27;,
+                &#x27;success&#x27;
+            );
+
+        }catch(error){
+
+            Object.keys(previous).forEach(function(key){
+                fields[key].value=previous[key];
+            });
+
+            try{
+                root.loadSettings();
+            }catch(ignore){}
+
+            message(&#x27;Import failed: &#x27;+error.message,&#x27;danger&#x27;);
+        }
+
+        };
+
+        var question=
+            &#x27;Import all Rotate Image settings from &#x27;+
+            label(other)+&#x27; into &#x27;+label(flow)+&#x27;?&#x27;;
+
+        if(window.bootbox &amp;&amp; window.bootbox.confirm){
+
+            bootbox.confirm({
+                title:&#x27;Import Rotate Image Settings&#x27;,
+                message:question+
+                    &#x27; The source flow will remain unchanged.&#x27;,
+                buttons:{
+                    cancel:{
+                        label:&#x27;Cancel&#x27;,
+                        className:&#x27;btn-default&#x27;
+                    },
+                    confirm:{
+                        label:&#x27;Import Settings&#x27;,
+                        className:&#x27;btn-primary&#x27;
+                    }
+                },
+                callback:function(result){
+                    if(result){
+                        applyImport();
+                    }
+                }
+            });
+
+        }else if(window.confirm(question)){
+            applyImport();
+        }
+
+    };
+
+}).fail(function(){
+
+    if(panel.isConnected &amp;&amp;
+       panel.requestToken===token){
+
+        message(
+            &#x27;Unable to read &#x27;+label(other)+&#x27; settings.&#x27;,
+            &#x27;danger&#x27;
+        );
+    }
+});
+">
+        <i class="fa-solid fa-rotate"></i>
+        Check Source Flow
+    </button>
+
+    <button type="button"
+            id="rot-import-button"
+            class="btn btn-primary"
+            disabled>
+        Import Settings
+    </button>
+
+    <p style="margin-top:12px;
+              color:var(--bs3-text-muted, #94a3b8);">
+        Imported settings are applied to the current editor only.
+        Use Allsky Save to confirm changes.
+        The source flow remains unchanged.
+    </p>
+
+</div>
+
+<div class="flow-panel">
+    <h4>Saving Settings</h4>
+    <p>
+        Use the Allsky Save button to apply your settings.
+        Day and Night configurations remain independent.
+    </p>
+</div>
+
+
+<button type="button"
+        id="rot-flow-init"
+        style="display:none;"
+        onclick="
+var panel=document.getElementById('rot-import-panel');
+
+if(!panel || panel.labelsInitialized){
+    return;
+}
+
+panel.labelsInitialized=true;
+
+var updateLabels=function(){
+
+    if(!panel.isConnected){
+        return;
+    }
+
+    var editor=document.getElementById('module-editor-config');
+
+    var flow=editor ? String(editor.value) : '';
+
+    if(flow!=='day' &amp;&amp; flow!=='night'){
+        return;
+    }
+
+    var other=flow==='day'?'night':'day';
+
+    var label=function(value){
+        return value==='day'?'Daytime':'Nighttime';
+    };
+
+    document.getElementById('rot-import-current').textContent=
+        label(flow);
+
+    document.getElementById('rot-import-source').textContent=
+        label(other);
+};
+
+updateLabels();
+
+$(document).on(
+    'shown.bs.tab.rotateFlowLabels',
+    function handler(){
+
+        if(!panel.isConnected){
+
+            $(document).off(
+                'shown.bs.tab.rotateFlowLabels',
+                handler
+            );
+
+            return;
+        }
+
+        updateLabels();
+    }
+);
+">
+</button>
+
+<img src="/allsky/rotation_preview.jpg?flowinit=1"
+     alt=""
+     style="display:none;"
+     onload="document.getElementById('rot-flow-init')?.click()"
+     onerror="document.getElementById('rot-flow-init')?.click()">
+
+</div>

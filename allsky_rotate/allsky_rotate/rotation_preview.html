@@ -1,0 +1,1416 @@
+
+<style>
+#rot-root {
+    --rot-bg: var(--bs3-surface-2, #111827);
+    --rot-panel: var(--bs3-panel-bg, #1b2535);
+    --rot-border: var(--bs3-border, #344256);
+    --rot-blue: var(--bs3-btn-primary-bg, #60a5fa);
+    --rot-text: var(--bs3-body-color, #e5edf7);
+    --rot-muted: var(--bs3-text-muted, #94a3b8);
+    color: var(--rot-text);
+    text-align: left !important;
+    padding: 8px !important;
+    font-size: 13px;
+}
+
+#rot-root * {
+    box-sizing: border-box;
+}
+
+#rot-root h3 {
+    font-size: 21px;
+    font-weight: 600;
+    margin: 0 0 5px;
+}
+
+#rot-root h4 {
+    font-size: 15px;
+    font-weight: 600;
+    margin: 0;
+}
+
+#rot-root p {
+    color: var(--rot-muted);
+}
+
+#rot-header {
+    padding: 8px 4px 18px;
+}
+
+#rot-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+}
+
+#rot-image-column {
+    min-width: 0;
+}
+
+#rot-frame {
+    border-radius: 12px;
+    border: 1px solid var(--rot-border);
+    margin: 0 auto 12px !important;
+    max-width: none !important;
+}
+
+#rot-settings-column {
+    min-width: 0;
+    display: grid;
+    gap: 12px;
+}
+
+#rot-root .rot-panel {
+    padding: 14px;
+    border: 1px solid var(--rot-border);
+    border-radius: 12px;
+    background: var(--rot-panel);
+}
+
+#rot-root .rot-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+#rot-root .rot-control {
+    margin: 12px 0 !important;
+}
+
+#rot-root .rot-control-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 6px;
+}
+
+#rot-root .rot-control-header label {
+    font-size: 12px;
+    font-weight: 500;
+    margin: 0;
+}
+
+#rot-root .rot-value {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--rot-muted);
+    font-size: 11px;
+}
+
+#rot-root input[type=number] {
+    width: 76px !important;
+    height: 30px;
+    padding: 4px 5px;
+    border: 1px solid var(--rot-border) !important;
+    border-radius: 6px;
+    background: var(--bs3-input-bg, #101827) !important;
+    color: var(--bs3-body-color, #e5edf7) !important;
+    font-weight: 600;
+}
+
+#rot-root input[type=range] {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 100%;
+    height: 7px;
+    border: none;
+    border-radius: 20px;
+    background: var(--bs3-input-border, #435269);
+    outline: none;
+    cursor: pointer;
+    margin: 10px 0;
+}
+
+#rot-root input[type=range]::-webkit-slider-thumb {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 17px;
+    height: 17px;
+    background: var(--bs3-btn-primary-bg, #60a5fa);
+    border: 2px solid var(--bs3-surface-1, #dbeafe);
+    border-radius: 50%;
+    box-shadow: var(--bs3-shadow-focus, 0 0 6px #60a5fa55);
+}
+
+#rot-root input[type=range]::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    background: var(--bs3-btn-primary-bg, #60a5fa);
+    border: 2px solid var(--bs3-surface-1, #dbeafe);
+    border-radius: 50%;
+}
+
+#rot-root input[type=checkbox] {
+    accent-color: var(--bs3-btn-primary-bg, #60a5fa);
+    width: 15px;
+    height: 15px;
+    margin: 0 5px 0 0;
+    vertical-align: middle;
+}
+
+#rot-root label {
+    cursor: pointer;
+}
+
+#rot-root .rot-switch {
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+    margin: 0;
+}
+
+#rot-root .rot-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+#rot-root .rot-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+}
+
+#rot-root button.btn {
+    border-radius: 7px;
+    padding: 7px 11px;
+    font-size: 12px;
+    box-shadow: none;
+}
+
+#rot-root .rot-actions button {
+    flex: 1;
+}
+
+#rot-root .rot-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    margin: 10px 0;
+}
+
+#rot-root .rot-options label {
+    font-size: 11px;
+    font-weight: 400;
+    margin: 0;
+}
+
+#rot-root select {
+    background: var(--bs3-input-bg, #101827);
+    color: var(--bs3-body-color, #e5edf7);
+    border: 1px solid var(--rot-border);
+    border-radius: 7px;
+    height: 34px;
+}
+
+#rot-root .rot-colors {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex-wrap: wrap;
+    margin: 10px 0;
+}
+
+#rot-root .rot-color-dot {
+    width: 27px;
+    height: 27px;
+    border-radius: 50%;
+    border: 2px solid var(--bs3-border, #64748b);
+    cursor: pointer;
+    padding: 0;
+}
+
+#rot-root .rot-color-dot.active {
+    outline: 2px solid var(--bs3-btn-primary-bg, #60a5fa);
+    outline-offset: 3px;
+}
+
+#rot-root #rot-color {
+    width: 35px !important;
+    height: 30px !important;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+#rot-root #rot-status {
+    font-size: 11px;
+    text-align: center;
+    padding: 10px;
+    border-radius: 8px;
+    background: var(--bs3-surface-3, #0f172a);
+    margin: 12px 0;
+}
+
+#rot-root #rot-warning {
+    color: var(--bs3-alert-danger-text, #f87171);
+    font-size: 12px;
+}
+
+@media (max-width: 767px) {
+    #rot-layout {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    #rot-frame {
+        max-width: 480px !important;
+    }
+
+    #rot-root .rot-panel {
+        padding: 12px;
+    }
+}
+
+/* ROTATE_NATIVE_PANEL_STYLE */
+
+#rot-root {
+    --rot-panel: var(--bs3-panel-bg, #1b2535);
+    --rot-border: var(--bs3-panel-border, #344256);
+    --rot-blue: var(--bs3-btn-primary-bg, #337ab7);
+}
+
+#rot-root h3,
+#rot-root h4 {
+    color: var(--bs3-heading-color, #e5edf7);
+}
+
+#rot-root .rot-panel {
+    border-radius: 4px;
+    padding: 14px;
+    background: var(--bs3-panel-bg, #1b2535);
+    border-color: var(--bs3-panel-border, #344256);
+}
+
+#rot-root .rot-panel-header {
+    margin: -14px -14px 14px;
+    padding: 10px 14px;
+    border-radius: 3px 3px 0 0;
+    border-bottom: 1px solid
+        var(--bs3-panel-heading-border, #344256);
+    background: var(--bs3-panel-heading-bg, #253244);
+    color: var(--bs3-panel-heading-text, #e5edf7);
+}
+
+#rot-root .rot-panel-header h4,
+#rot-root .rot-panel-header label {
+    color: var(--bs3-panel-heading-text, #e5edf7);
+}
+
+#rot-root .rot-panel-header h4 {
+    font-weight: bold;
+    font-size: 14px;
+}
+
+#rot-root button.btn,
+#rot-root input[type=number],
+#rot-root select {
+    border-radius: 4px;
+}
+
+#rot-root input[type=number],
+#rot-root select {
+    background: var(--bs3-input-bg, #101827) !important;
+    color: var(--bs3-input-text, #e5edf7) !important;
+    border-color: var(--bs3-input-border, #435269) !important;
+}
+
+#rot-root input[type=range]::-webkit-slider-thumb {
+    background: var(--bs3-btn-primary-bg, #337ab7);
+    border-color: var(--bs3-surface-1, #dbeafe);
+    box-shadow: none;
+}
+
+#rot-root input[type=range]::-moz-range-thumb {
+    background: var(--bs3-btn-primary-bg, #337ab7);
+    border-color: var(--bs3-surface-1, #dbeafe);
+}
+
+#rot-root input[type=range]:focus-visible {
+    outline: 2px solid
+        var(--bs3-input-focus-border, #60a5fa);
+    outline-offset: 3px;
+}
+
+#rot-root input[type=checkbox] {
+    accent-color: var(--bs3-btn-primary-bg, #337ab7);
+}
+
+#rot-root #rot-status {
+    border-radius: 4px;
+    background: var(--bs3-well-bg, #0f172a);
+    color: var(--bs3-well-text, #e5edf7);
+    border: 1px solid
+        var(--bs3-well-border, #344256);
+}
+
+@media (max-width: 767px) {
+    #rot-root .rot-panel {
+        padding: 12px;
+    }
+
+    #rot-root .rot-panel-header {
+        margin: -12px -12px 12px;
+        padding: 10px 12px;
+    }
+}
+
+</style>
+
+<div id="rot-root">
+
+    <div id="rot-header">
+        <h3>Rotate Image</h3>
+        <p id="rot-resolution-header">UI v1.0.0-dev.1 · Detecting resolution...</p>
+    </div>
+
+    <div id="rot-layout">
+
+        <div id="rot-image-column">
+                <div id="rot-frame"
+        style="position:relative;width:100%;max-width:500px;
+        aspect-ratio:1;margin:15px auto;background:#000;
+        overflow:hidden;">
+
+        <div id="rot-mask-layer"
+            style="position:absolute;inset:0;">
+
+            <img id="rot-preview-img"
+                style="position:absolute;inset:0;
+                width:100%;height:100%;
+                object-fit:contain;
+                transform-origin:center;">
+
+        </div>
+
+        <svg id="rot-guides"
+            viewBox="0 0 3552 3552"
+            style="position:absolute;inset:0;
+            width:100%;height:100%;
+            pointer-events:none;">
+
+            <g id="rot-crosshair"
+                stroke="#ffffff" stroke-width="5"
+                opacity="0.4">
+                <line x1="1776" y1="0"
+                    x2="1776" y2="3552"/>
+                <line x1="0" y1="1776"
+                    x2="3552" y2="1776"/>
+            </g>
+
+            <g id="rot-mask-guide"
+                stroke="#ff3030" stroke-width="12"
+                fill="none">
+
+                <circle id="rot-mask-outline"
+                    cx="1776" cy="1776" r="1650"/>
+
+                <path id="rot-mask-center"/>
+
+            </g>
+
+            <g id="rot-compass"
+                font-family="Arial,sans-serif"
+                font-weight="500"
+                text-anchor="middle"
+                dominant-baseline="central">
+
+                <text id="rot-north">N</text>
+                <text id="rot-south">S</text>
+                <text id="rot-west">W</text>
+                <text id="rot-east">O</text>
+
+            </g>
+
+        </svg>
+
+    </div>
+
+
+
+            <button type="button"
+                class="btn btn-primary btn-block"
+                onclick="document.getElementById('rot-root').refresh()">
+                Refresh Preview
+            </button>
+
+            <div class="rot-options">
+                <label>
+                    <input id="rot-show-crosshair"
+                        type="checkbox" checked
+                        onchange="document.getElementById('rot-root').render()">
+                    Crosshair
+                </label>
+
+                <label>
+                    <input id="rot-show-guide"
+                        type="checkbox" checked
+                        onchange="document.getElementById('rot-root').render()">
+                    Compass Guide
+                </label>
+            </div>
+
+            <p id="rot-status"></p>
+            <p id="rot-warning"></p>
+
+            <p style="font-size:11px;">
+                Preview guides are not saved to the image.
+                Use Allsky Save to apply changes.
+            </p>
+        </div>
+
+        <div id="rot-settings-column">
+
+            <section class="rot-panel">
+                <div class="rot-panel-header">
+                    <h4>Rotation</h4>
+                </div>
+
+                <div style="margin-bottom:14px;">
+
+        <label for="rot-rotation-mode">
+            Rotation Mode
+        </label>
+
+        <select id="rot-rotation-mode"
+            class="form-control"
+            onchange="document.getElementById('rot-root').update('rotation_mode',this.value)">
+
+            <option value="manual">
+                Manual Rotation
+            </option>
+
+            <option value="calibrated">
+                Fisheye Calibration
+            </option>
+
+        </select>
+
+        <div id="rot-calibration-status"
+            style="margin-top:10px;font-size:12px;">
+            Waiting for calibration information...
+        </div>
+
+        <div id="rot-calibration-details"
+            class="well well-sm"
+            style="display:none;margin-top:10px;margin-bottom:0;font-size:12px;line-height:1.8;">
+
+            <strong>Fisheye Calibration</strong>
+
+            <div id="rot-calibration-angle"></div>
+            <div id="rot-calibration-center"></div>
+            <div id="rot-calibration-resolution"></div>
+            <div id="rot-calibration-orientation"></div>
+
+        </div>
+
+    </div>
+
+    <div id="rot-controls-angle"></div>
+
+                <div class="rot-actions">
+                    <button type="button" class="btn btn-default"
+                        onclick="document.getElementById('rot-root').adjust('angle',-1)">
+                        -1°
+                    </button>
+
+                    <button type="button" class="btn btn-default"
+                        onclick="document.getElementById('rot-root').adjust('angle',-0.1)">
+                        -0.1°
+                    </button>
+
+                    <button type="button" class="btn btn-default"
+                        onclick="document.getElementById('rot-root').adjust('angle',0.1)">
+                        +0.1°
+                    </button>
+
+                    <button type="button" class="btn btn-default"
+                        onclick="document.getElementById('rot-root').adjust('angle',1)">
+                        +1°
+                    </button>
+                </div>
+
+                <div class="rot-actions">
+                    <button type="button" class="btn btn-default"
+                        onclick="document.getElementById('rot-root').update('angle',0)">
+                        Reset Rotation
+                    </button>
+                </div>
+            </section>
+
+            <section class="rot-panel">
+                <div class="rot-panel-header">
+                    <h4>Circular Mask</h4>
+
+                    <label class="rot-switch">
+                        <input id="rot-mask-enabled" type="checkbox"
+                            onchange="document.getElementById('rot-root').update('mask_enabled',this.checked?1:0)">
+                        Enabled
+                    </label>
+                </div>
+
+                <div id="rot-mask-options">
+
+                    <div id="rot-controls-mask_diameter"></div>
+
+                    <p id="rot-mask-limit-warning"
+                        style="color:var(--bs3-alert-warning-text, #fbbf24);font-size:11px;">
+                    </p>
+
+                    <div class="rot-grid">
+                        <div id="rot-controls-mask_offset_x"></div>
+                        <div id="rot-controls-mask_offset_y"></div>
+                    </div>
+
+                    <div class="rot-options">
+                        <label>
+                            <input id="rot-show-outline"
+                                type="checkbox" checked
+                                onchange="document.getElementById('rot-root').render()">
+                            Red Outline
+                        </label>
+
+                        <label>
+                            <input id="rot-show-mask"
+                                type="checkbox" checked
+                                onchange="document.getElementById('rot-root').render()">
+                            Apply Mask
+                        </label>
+                    </div>
+
+                    <div class="rot-actions">
+                        <button type="button" class="btn btn-default"
+                            onclick="
+                                var r=document.getElementById('rot-root');
+                                r.update('mask_offset_x',0);
+                                r.update('mask_offset_y',0);
+                            ">
+                            Center Mask
+                        </button>
+
+                        <button type="button" class="btn btn-default"
+                            onclick="
+                                var r=document.getElementById('rot-root');
+                                r.update('mask_diameter',Math.round(Math.min(...r.geometry())*0.929));
+                                r.update('mask_offset_x',0);
+                                r.update('mask_offset_y',0);
+                            ">
+                            Reset
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="rot-panel">
+                <div class="rot-panel-header">
+                    <h4>Compass Overlay</h4>
+
+                    <label class="rot-switch">
+                        <input id="rot-compass-enabled"
+                            type="checkbox"
+                            onchange="document.getElementById('rot-root').update('compass_enabled',this.checked?1:0)">
+                        Enabled
+                    </label>
+                </div>
+
+                <div id="rot-compass-options">
+
+                    <div class="rot-grid">
+                        <div id="rot-controls-compass_size"></div>
+                        <div id="rot-controls-compass_offset"></div>
+                    </div>
+
+                    <p id="rot-compass-limit-warning"
+                        style="color:var(--bs3-alert-warning-text, #fbbf24);font-size:11px;">
+                    </p>
+
+                    <label>Font Color</label>
+
+                    <div class="rot-colors">
+
+                        <button type="button"
+                            class="rot-color-dot"
+                            data-color="#FFFFFF"
+                            title="White"
+                            style="background:#FFFFFF"
+                            onclick="document.getElementById('rot-root').update('compass_color','#FFFFFF')">
+                        </button>
+
+                        <button type="button"
+                            class="rot-color-dot"
+                            data-color="#FF3333"
+                            title="Red"
+                            style="background:#FF3333"
+                            onclick="document.getElementById('rot-root').update('compass_color','#FF3333')">
+                        </button>
+
+                        <button type="button"
+                            class="rot-color-dot"
+                            data-color="#FFCC00"
+                            title="Yellow"
+                            style="background:#FFCC00"
+                            onclick="document.getElementById('rot-root').update('compass_color','#FFCC00')">
+                        </button>
+
+                        <button type="button"
+                            class="rot-color-dot"
+                            data-color="#33CC66"
+                            title="Green"
+                            style="background:#33CC66"
+                            onclick="document.getElementById('rot-root').update('compass_color','#33CC66')">
+                        </button>
+
+                        <input id="rot-color" type="color"
+                            value="#ff3333"
+                            oninput="document.getElementById('rot-root').update('compass_color',this.value)">
+
+                        <span id="rot-color-value"
+                            style="font-size:11px;">
+                        </span>
+
+                    </div>
+                </div>
+
+                <div style="margin:12px 0;">
+                    <label>Compass Language</label>
+
+                    <select id="rot-language"
+                        class="form-control"
+                        onchange="document.getElementById('rot-root').update('compass_language',this.value)">
+                        <option value="de">German (N O S W)</option>
+                        <option value="en">English (N E S W)</option>
+                    </select>
+                </div>
+
+                <label class="rot-switch">
+                    <input id="rot-swap" type="checkbox"
+                        onchange="document.getElementById('rot-root').update('swap_ew',this.checked?1:0)">
+                    Swap East / West
+                </label>
+
+                <div class="rot-actions">
+                    <button type="button" class="btn btn-default"
+                        onclick="
+                            var r=document.getElementById('rot-root');
+                            var scale=Math.min(...r.geometry())/3552;
+                            r.update('compass_size',Math.max(1,Math.round(105*scale)));
+                            r.update('compass_offset',Math.round(24*scale));
+                            r.update('compass_color','#FF3333');
+                            r.update('compass_language','de');
+                            r.update('swap_ew',0);
+                        ">
+                        Reset Compass
+                    </button>
+                </div>
+
+            </section>
+        </div>
+    </div>
+    <button id="rot-init" type="button"
+        style="display:none;"
+        onclick="
+
+        var root=document.getElementById('rot-root');
+
+        if(root.initialized){return;}
+
+        var get=function(id){
+            return document.getElementById(id);
+        };
+
+        root.field=function(key){
+            return document.querySelector(
+                '#module-editor-settings-form [name='+key+']'
+            );
+        };
+
+        root.state={
+            angle:0,
+            rotation_mode:'manual',
+            mask_enabled:0,
+            mask_diameter:3300,
+            mask_offset_x:0,
+            mask_offset_y:0,
+            swap_ew:0,
+            compass_enabled:0,
+            compass_size:105,
+            compass_offset:24,
+            compass_color:'#FF3333',
+            compass_language:'de',
+            resolution_mode:'auto',
+            camera_preset:'asi676',
+            custom_width:3552,
+            custom_height:3552,
+            interpolation:'lanczos'
+        };
+
+        root.detected=null;
+
+        root.presets={
+            asi676:[3552,3552],
+            asi585:[3840,2160],
+            asi533:[3008,3008],
+            asi178:[3096,2080],
+            asi183:[5496,3672],
+            asi290:[1936,1096],
+            asi224:[1304,976],
+            asi462:[1936,1096],
+            pihq:[4056,3040]
+        };
+
+        root.geometry=function(){
+            var s=root.state;
+            if(s.resolution_mode==='custom'){
+                return [s.custom_width,s.custom_height];
+            }
+            if(s.resolution_mode==='preset'){
+                return root.presets[s.camera_preset];
+            }
+            if(root.detected){
+                return [root.detected.width,root.detected.height];
+            }
+            return [3552,3552];
+        };
+
+        root.controls={
+            angle:['Rotation Angle',-180,180,0.1,'°'],
+            mask_diameter:['Image Circle Diameter',2500,3552,1,'px'],
+            mask_offset_x:['Center Offset X',-150,150,1,'px'],
+            mask_offset_y:['Center Offset Y',-150,150,1,'px'],
+            compass_size:['Font Size',30,200,1,'px'],
+            compass_offset:['Edge Distance',0,150,1,'px']
+        };
+
+        root.normalize=function(key,value){
+
+            if(key==='rotation_mode'){
+                return value==='calibrated'
+                    ?'calibrated':'manual';
+            }
+
+            if(key==='interpolation'){
+                return [
+                    'nearest','linear','cubic','lanczos'
+                ].includes(value)?value:'lanczos';
+            }
+
+            if(key==='resolution_mode'){
+                return ['auto','preset','custom'].includes(value)
+                    ?value:'auto';
+            }
+
+            if(key==='camera_preset'){
+                return root.presets[value]?value:'asi676';
+            }
+
+            if(key==='custom_width' || key==='custom_height'){
+                return Math.max(64,Math.min(16384,
+                    Math.round(Number(value)||3552)));
+            }
+
+
+            if(key==='compass_color'){
+                return /^#[0-9a-fA-F]{6}$/.test(value)
+                    ?value.toUpperCase()
+                    :'#FF3333';
+            }
+
+            if(key==='compass_language'){
+                return value==='en'?'en':'de';
+            }
+
+            var v=Number(value);
+
+            if(!Number.isFinite(v)){
+                return root.state[key];
+            }
+
+            if(key==='angle'){
+                v=((v+180)%360+360)%360-180;
+                return Math.round(v*10)/10;
+            }
+
+            if(root.controls[key]){
+                var c=root.controls[key];
+                return Math.round(
+                    Math.max(c[1],Math.min(c[2],v))
+                );
+            }
+
+            return v===1?1:0;
+        };
+
+        Object.keys(root.controls).forEach(function(key){
+
+            var c=root.controls[key];
+            var container=get('rot-controls-'+key);
+
+            container.className='rot-control';
+
+            var label=document.createElement('label');
+            label.textContent=c[0];
+
+            var slider=document.createElement('input');
+            slider.type='range';
+            slider.id='rot-range-'+key;
+            slider.min=c[1];
+            slider.max=c[2];
+            slider.step=c[3];
+            slider.style.width='100%';
+
+            slider.oninput=function(){
+                root.update(key,this.value);
+            };
+
+            var number=document.createElement('input');
+            number.type='number';
+            number.id='rot-number-'+key;
+            number.min=c[1];
+            number.max=c[2];
+            number.step=c[3];
+
+            number.style.cssText=
+                'width:100px;text-align:center;color:var(--bs3-input-text, #e5edf7);'+
+                'background:var(--bs3-input-bg, #253244);border:1px solid var(--bs3-input-border, #667);';
+
+            number.onchange=function(){
+                root.update(key,this.value);
+            };
+
+            var header=document.createElement('div');
+            header.className='rot-control-header';
+
+            var valueBox=document.createElement('div');
+            valueBox.className='rot-value';
+
+            valueBox.appendChild(number);
+            valueBox.appendChild(
+                document.createTextNode(c[4])
+            );
+
+            header.appendChild(label);
+            header.appendChild(valueBox);
+
+            container.appendChild(header);
+            container.appendChild(slider);
+
+        });
+
+        root.render=function(){
+
+            var s=root.state;
+            var geometry=root.geometry();
+            var w=geometry[0],h=geometry[1];
+            var shortSide=Math.min(w,h);
+            var maxMaskDiameter=Math.ceil(Math.hypot(w,h));
+
+            get('rot-frame').style.aspectRatio=w+'/'+h;
+            get('rot-guides').setAttribute(
+                'viewBox','0 0 '+w+' '+h
+            );
+
+            get('rot-resolution-header').textContent=
+                'UI v1.0.0-dev.1 | '+w+' x '+h+' px | '+
+                s.resolution_mode.toUpperCase();
+
+            var lines=get('rot-crosshair').querySelectorAll('line');
+
+            lines[0].setAttribute('x1',w/2);
+            lines[0].setAttribute('x2',w/2);
+            lines[0].setAttribute('y1',0);
+            lines[0].setAttribute('y2',h);
+
+            lines[1].setAttribute('x1',0);
+            lines[1].setAttribute('x2',w);
+            lines[1].setAttribute('y1',h/2);
+            lines[1].setAttribute('y2',h/2);
+
+            root.controls.mask_diameter[1]=1;
+            root.controls.mask_diameter[2]=maxMaskDiameter;
+            root.controls.mask_offset_x[1]=-Math.round(w/2);
+            root.controls.mask_offset_x[2]=Math.round(w/2);
+            root.controls.mask_offset_y[1]=-Math.round(h/2);
+            root.controls.mask_offset_y[2]=Math.round(h/2);
+
+            root.controls.compass_size[1]=
+                Math.max(1,Math.round(30*shortSide/3552));
+
+            root.controls.compass_size[2]=
+                Math.max(root.controls.compass_size[1],
+                    Math.round(200*shortSide/3552));
+
+            root.controls.compass_offset[2]=
+                Math.max(0,Math.round(150*shortSide/3552));
+
+            get('rot-mask-limit-warning').textContent=
+                s.mask_diameter>maxMaskDiameter
+                ?'Effective diameter limited to '+maxMaskDiameter+' px by selected resolution.'
+                :'';
+
+            var sizeLimits=root.controls.compass_size;
+            var offsetLimits=root.controls.compass_offset;
+
+            get('rot-compass-limit-warning').textContent=
+                s.compass_size<sizeLimits[1] ||
+                s.compass_size>sizeLimits[2] ||
+                s.compass_offset<offsetLimits[1] ||
+                s.compass_offset>offsetLimits[2]
+                ?'Compass values exceed the selected resolution limits. Effective values are adjusted automatically.'
+                :'';
+
+            Object.keys(root.controls).forEach(function(key){
+                var c=root.controls[key];
+                ['rot-range-','rot-number-'].forEach(function(prefix){
+                    var field=get(prefix+key);
+                    field.min=c[1];
+                    field.max=c[2];
+                });
+            });
+
+            get('rot-mask-options').style.display=
+                s.mask_enabled?'':'none';
+
+            get('rot-compass-options').style.display=
+                s.compass_enabled?'':'none';
+
+            root.querySelectorAll('.rot-color-dot').forEach(
+                function(dot){
+                    dot.classList.toggle(
+                        'active',
+                        dot.dataset.color===s.compass_color
+                    );
+                }
+            );
+
+            Object.keys(root.controls).forEach(function(key){
+                var slider=get('rot-range-'+key);
+                slider.value=s[key];
+
+                get('rot-number-'+key).value=s[key];
+
+                var span=Number(slider.max)-Number(slider.min);
+
+                var percent=span>0
+                    ?100*(Number(slider.value)-Number(slider.min))/span
+                    :0;
+
+                percent=Math.max(0,Math.min(100,percent));
+
+                slider.style.background=
+                    'linear-gradient(to right,'+
+                    'var(--bs3-btn-primary-bg, #337ab7) 0%,var(--bs3-btn-primary-bg, #337ab7) '+percent+'%,'+
+                    'var(--bs3-input-border, #435269) '+percent+'%,var(--bs3-input-border, #435269) 100%)';
+            });
+
+            get('rot-mask-enabled').checked=!!s.mask_enabled;
+            get('rot-compass-enabled').checked=!!s.compass_enabled;
+            get('rot-swap').checked=!!s.swap_ew;
+
+            get('rot-language').value=s.compass_language;
+            get('rot-color').value=s.compass_color;
+            get('rot-color-value').textContent=s.compass_color;
+
+            var calibration=root.detected
+                ?root.detected.calibration:null;
+
+            var available=!!(
+                calibration &&
+                calibration.available===true &&
+                Number.isFinite(calibration.rot_deg) &&
+                Number.isFinite(calibration.cx) &&
+                Number.isFinite(calibration.cy) &&
+                calibration.width===root.detected.width &&
+                calibration.height===root.detected.height
+            );
+
+            var calibrated=
+                s.rotation_mode==='calibrated' && available;
+
+            var matchingGeometry=available &&
+                calibration.width===w &&
+                calibration.height===h;
+
+            var effectiveAngle=calibrated
+                ?calibration.rot_deg:s.angle;
+
+            var displayAngle=
+                ((effectiveAngle+180)%360+360)%360-180;
+
+            var preview=get('rot-preview-img');
+
+            get('rot-rotation-mode').value=s.rotation_mode;
+
+            var status=get('rot-calibration-status');
+            var details=get('rot-calibration-details');
+
+            details.style.display=available?'':'none';
+
+            if(available){
+
+                status.style.color=
+                    'var(--bs3-alert-success-text, #3c763d)';
+
+                status.textContent='Calibration available';
+
+                get('rot-calibration-angle').textContent=
+                    'Rotation: '+
+                    (((calibration.rot_deg+180)%360+360)%360-180)
+                    .toFixed(2)+' degrees';
+
+                get('rot-calibration-center').textContent=
+                    'Optical center: '+
+                    calibration.cx.toFixed(2)+' / '+
+                    calibration.cy.toFixed(2)+' px';
+
+                get('rot-calibration-resolution').textContent=
+                    'Resolution: '+calibration.width+
+                    ' x '+calibration.height+' px';
+
+                get('rot-calibration-orientation').textContent=
+                    'Orientation: East '+
+                    (calibration.flip===1?'right':'left')+
+                    ' (no automatic mirroring)';
+
+                if(calibrated && !matchingGeometry){
+
+                    status.style.color=
+                        'var(--bs3-alert-warning-text, #8a6d3b)';
+
+                    status.textContent=
+                        'Calibration available. Select matching camera geometry for an accurate preview.';
+                }
+
+            }else{
+
+                status.style.color=
+                    'var(--bs3-alert-warning-text, #8a6d3b)';
+
+                status.textContent=calibration
+                    ?(calibration.reason ||
+                        'Calibration unavailable')
+                    :'Waiting for calibration information';
+
+                if(s.rotation_mode==='calibrated'){
+                    status.textContent+=
+                        ' - Manual fallback active';
+                }
+            }
+
+            get('rot-range-angle').disabled=calibrated;
+            get('rot-number-angle').disabled=calibrated;
+
+            var anglePanel=get('rot-controls-angle')
+                .closest('.rot-panel');
+
+            if(anglePanel){
+                anglePanel.querySelectorAll('button')
+                    .forEach(function(button){
+                        button.disabled=calibrated;
+                    });
+            }
+
+            if(calibrated && matchingGeometry){
+
+                preview.style.transformOrigin=
+                    ((calibration.cx+0.5)/w*100)+'% '+
+                    ((calibration.cy+0.5)/h*100)+'%';
+
+            }else{
+
+                preview.style.transformOrigin='50% 50%';
+            }
+
+            preview.style.transform=
+                'rotate('+(-effectiveAngle)+'deg)';
+
+            var cx=w/2+s.mask_offset_x;
+            var cy=h/2+s.mask_offset_y;
+            var radius=Math.max(1,Math.min(s.mask_diameter,maxMaskDiameter))/2;
+
+            var circle=get('rot-mask-outline');
+
+            circle.setAttribute('cx',cx);
+            circle.setAttribute('cy',cy);
+            circle.setAttribute('r',radius);
+
+            get('rot-mask-center').setAttribute(
+                'd',
+                'M '+(cx-40)+' '+cy+
+                ' h 80 M '+cx+' '+(cy-40)+' v 80'
+            );
+
+            get('rot-mask-guide').style.display=
+                s.mask_enabled && get('rot-show-outline').checked
+                ?'':'none';
+
+            get('rot-crosshair').style.display=
+                get('rot-show-crosshair').checked
+                ?'':'none';
+
+            var showMask=
+                s.mask_enabled &&
+                get('rot-show-mask').checked;
+
+            get('rot-mask-layer').style.clipPath=
+                showMask
+                ?'ellipse('+(radius/w*100)+'% '+(radius/h*100)+
+                    '% at '+(cx/w*100)+'% '+(cy/h*100)+'%)'
+                :'none';
+
+            var compass=get('rot-compass');
+
+            var showCompass=
+                s.compass_enabled ||
+                get('rot-show-guide').checked;
+
+            compass.style.display=showCompass?'':'none';
+
+            var size=s.compass_enabled
+                ?Math.max(root.controls.compass_size[1],
+                    Math.min(s.compass_size,
+                        root.controls.compass_size[2]))
+                :Math.max(1,Math.round(150*shortSide/3552));
+
+            var offset=s.compass_enabled
+                ?Math.max(0,Math.min(s.compass_offset,
+                    root.controls.compass_offset[2]))
+                :Math.round(35*shortSide/3552);
+
+            compass.setAttribute(
+                'fill',
+                s.compass_enabled?s.compass_color:'#FFFFFF'
+            );
+
+            compass.setAttribute('font-size',size*1.35);
+
+            var east=s.compass_language==='de'?'O':'E';
+
+            get('rot-west').textContent=s.swap_ew?east:'W';
+            get('rot-east').textContent=s.swap_ew?'W':east;
+
+            var inset=offset+size*0.65;
+
+            var position=function(id,x,y){
+                get(id).setAttribute('x',x);
+                get(id).setAttribute('y',y);
+            };
+
+            position('rot-north',w/2,inset);
+            position('rot-south',w/2,h-inset);
+            position('rot-west',inset,h/2);
+            position('rot-east',w-inset,h/2);
+
+            get('rot-status').textContent=
+                'Rotation: '+displayAngle.toFixed(1)+'° | '+
+                (calibrated?'Calibrated':'Manual')+' | '+
+                'Mask: '+(s.mask_enabled?'ON':'OFF')+' | '+
+                'Compass: '+(s.compass_enabled?'ON':'OFF');
+
+            var missing=Object.keys(root.state).filter(
+                function(key){return !root.field(key);}
+            );
+
+            get('rot-warning').textContent=
+                missing.length
+                ?'Missing settings fields: '+missing.join(', ')
+                :'';
+
+        };
+
+        root.update=function(key,value){
+
+            var v=root.normalize(key,value);
+            var field=root.field(key);
+
+            root.state[key]=v;
+
+            if(field){
+                field.value=String(v);
+
+                field.dispatchEvent(
+                    new Event('input',{bubbles:true})
+                );
+
+                field.dispatchEvent(
+                    new Event('change',{bubbles:true})
+                );
+            }
+
+            root.render();
+
+        };
+
+        root.adjust=function(key,delta){
+            root.update(key,root.state[key]+delta);
+        };
+
+        root.refresh=function(){
+
+            fetch('/allsky/rotation_geometry.json?t='+Date.now(),
+                {cache:'no-store'})
+                .then(function(response){
+                    if(!response.ok){throw new Error('Geometry unavailable');}
+                    return response.json();
+                })
+                .then(function(g){
+                    if(g.width>0 && g.height>0){
+                        root.detected=g;
+                        root.render();
+                        root.renderCamera();
+                    }
+                })
+                .catch(function(){
+                    if(root.detected){
+                        root.detected.calibration=null;
+                    }
+                    root.render();
+                    root.renderCamera();
+                });
+
+            get('rot-preview-img').src=
+                '/allsky/rotation_preview.jpg?t='+Date.now();
+        };
+
+        root.loadSettings=function(){
+
+            Object.keys(root.state).forEach(function(key){
+
+                var field=root.field(key);
+
+                if(field && field.value!==''){
+                    root.state[key]=root.controls[key] && key!=='angle'
+                        ?Number(field.value)
+                        :root.normalize(key,field.value);
+                }
+
+            });
+
+            root.render();
+
+            if(root.hideSettingsTab){
+                root.hideSettingsTab();
+            }
+            if(root.renderCamera){
+                root.renderCamera();
+            }
+        };
+
+        root.hideSettingsTab=function(){
+
+            var missing=Object.keys(root.state).some(
+                function(key){return !root.field(key);}
+            );
+
+            if(missing){return;}
+
+            var modal=root.closest('.modal');
+
+            if(!modal){return;}
+
+            modal.querySelectorAll('a[data-toggle=tab]').forEach(
+                function(tab){
+
+                    if(tab.textContent.trim()==='Settings'){
+
+                        if(tab.parentElement){
+                            tab.parentElement.style.display='none';
+                        }
+
+                    }
+                }
+            );
+        };
+
+        root.renderCamera=function(){
+            var mode=get('rot-camera-mode');
+            if(!mode){return;}
+
+            var s=root.state;
+            var g=root.geometry();
+
+            mode.value=s.resolution_mode;
+            get('rot-camera-preset').value=s.camera_preset;
+            get('rot-camera-width').value=s.custom_width;
+            get('rot-camera-height').value=s.custom_height;
+
+            get('rot-camera-preset-panel').style.display=
+                s.resolution_mode==='preset'?'':'none';
+
+            get('rot-camera-custom-panel').style.display=
+                s.resolution_mode==='custom'?'':'none';
+
+            get('rot-camera-selected').textContent=
+                g[0]+' x '+g[1]+' px';
+
+            var d=root.detected;
+
+            get('rot-camera-detected').textContent=d
+                ?d.width+' x '+d.height+' px | '+d.bit_depth+' bit'
+                :'Waiting for image geometry';
+
+            get('rot-camera-warning').textContent=
+                d && (d.width!==g[0] || d.height!==g[1])
+                ?'Selected resolution differs from the captured image. Preview geometry may be inaccurate. Image processing uses the actual resolution.'
+                :'';
+        };
+
+        root.initialized=true;
+
+        root.loadSettings();
+        root.refresh();
+
+        var dialog=$('#module-settings-dialog');
+
+        dialog.off('.rotatePreview');
+
+        dialog.on(
+            'shown.bs.modal.rotatePreview',
+            function(){
+                root.loadSettings();
+            }
+        );
+
+        dialog.on(
+            'shown.bs.tab.rotatePreview',
+            function(){
+                root.loadSettings();
+            }
+        );
+
+        dialog.on(
+            'input.rotatePreview change.rotatePreview',
+            '#module-editor-settings-form [name]',
+            function(){
+
+                if(
+                    Object.prototype.hasOwnProperty.call(
+                        root.state,this.name
+                    )
+                ){
+                    root.loadSettings();
+                }
+
+            }
+        );
+
+        requestAnimationFrame(function(){
+            if(root.isConnected){
+                root.loadSettings();
+            }
+        });
+
+        ">
+    </button>
+
+    <img style="display:none;"
+        src="/allsky/rotation_preview.jpg?init=1"
+        onload="document.getElementById('rot-init').click()"
+        onerror="document.getElementById('rot-init').click()">
+
+</div>

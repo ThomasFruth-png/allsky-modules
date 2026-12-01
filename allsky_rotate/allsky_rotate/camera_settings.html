@@ -1,0 +1,195 @@
+
+<div id="rot-camera-root"
+     style="padding:12px;color:var(--bs3-body-color, #e5edf7);text-align:left;">
+
+<style>
+#rot-camera-root .camera-panel {
+    background:var(--bs3-panel-bg, #1b2535);
+    border:1px solid var(--bs3-border, #344256);
+    border-radius:12px;
+    padding:18px;
+    margin-bottom:14px;
+}
+#rot-camera-root select,
+#rot-camera-root input {
+    background:var(--bs3-input-bg, #101827);
+    color:var(--bs3-body-color, #e5edf7);
+    border:1px solid var(--bs3-input-border, #435269);
+    border-radius:7px;
+    padding:8px;
+    width:100%;
+}
+#rot-camera-root h4 {
+    color:var(--bs3-heading-color, #93c5fd);
+    margin:0 0 14px;
+}
+
+/* ROTATE_UNIFIED_PANEL_STYLE */
+
+#rot-camera-root {
+    padding: 8px !important;
+    font-size: 13px;
+    color: var(--bs3-body-color, #e5edf7);
+}
+
+#rot-camera-root h3 {
+    font-size: 21px;
+    font-weight: bold;
+    margin: 0 0 6px;
+    color: var(--bs3-heading-color, #e5edf7);
+}
+
+#rot-camera-root .camera-panel {
+    background: var(--bs3-panel-bg, #1b2535);
+    border: 1px solid
+        var(--bs3-panel-border, #344256);
+    border-radius: 4px;
+    padding: 14px;
+    margin-bottom: 14px;
+}
+
+#rot-camera-root .camera-panel > h4 {
+    margin: -14px -14px 14px;
+    padding: 10px 14px;
+    border-radius: 3px 3px 0 0;
+    border-bottom: 1px solid
+        var(--bs3-panel-heading-border, #344256);
+    background: var(--bs3-panel-heading-bg, #253244);
+    color: var(--bs3-panel-heading-text, #e5edf7);
+    font-size: 14px;
+    font-weight: bold;
+    line-height: 1.2;
+}
+
+#rot-camera-root select,
+#rot-camera-root input[type=number] {
+    background: var(--bs3-input-bg, #101827);
+    color: var(--bs3-input-text, #e5edf7);
+    border: 1px solid
+        var(--bs3-input-border, #435269);
+    border-radius: 4px;
+}
+
+#rot-camera-root button.btn {
+    border-radius: 4px;
+}
+
+#rot-camera-root select:focus,
+#rot-camera-root input[type=number]:focus {
+    border-color:
+        var(--bs3-input-focus-border, #60a5fa);
+    box-shadow:
+        var(--bs3-shadow-focus, none);
+}
+
+@media (max-width: 767px) {
+    #rot-camera-root .camera-panel {
+        padding: 12px;
+    }
+
+    #rot-camera-root .camera-panel > h4 {
+        margin: -12px -12px 12px;
+        padding: 10px 12px;
+    }
+}
+
+</style>
+
+<h3>Camera Settings</h3>
+<p style="color:var(--bs3-text-muted, #94a3b8);">
+    UI v1.0.0-dev.1 | Universal Camera Support
+</p>
+
+<div class="camera-panel">
+    <h4>Automatic Detection</h4>
+    <p id="rot-camera-detected"
+       style="color:var(--bs3-alert-success-text, #86efac);font-size:18px;">
+        Waiting for image geometry
+    </p>
+    <button type="button" class="btn btn-primary"
+        onclick="document.getElementById('rot-root').refresh()">
+        Refresh Detection
+    </button>
+</div>
+
+<div class="camera-panel">
+    <h4>Resolution Mode</h4>
+
+    <select id="rot-camera-mode"
+        onchange="
+            var r=document.getElementById('rot-root');
+            r.update('resolution_mode',this.value);
+            r.renderCamera();
+        ">
+        <option value="auto">Automatic Detection</option>
+        <option value="preset">Camera Preset</option>
+        <option value="custom">Custom Resolution</option>
+    </select>
+
+    <div id="rot-camera-preset-panel"
+         style="margin-top:16px;display:none;">
+
+        <label>Camera Model</label>
+
+        <select id="rot-camera-preset"
+            onchange="
+                var r=document.getElementById('rot-root');
+                r.update('camera_preset',this.value);
+                r.renderCamera();
+            ">
+            <option value="asi676">ZWO ASI676MC - 3552 x 3552</option>
+            <option value="asi585">ZWO ASI585MC - 3840 x 2160</option>
+            <option value="asi533">ZWO ASI533MC - 3008 x 3008</option>
+            <option value="asi178">ZWO ASI178MC - 3096 x 2080</option>
+            <option value="asi183">ZWO ASI183MC - 5496 x 3672</option>
+            <option value="asi290">ZWO ASI290MC - 1936 x 1096</option>
+            <option value="asi224">ZWO ASI224MC - 1304 x 976</option>
+            <option value="asi462">ZWO ASI462MC - 1936 x 1096</option>
+            <option value="pihq">Raspberry Pi HQ - 4056 x 3040</option>
+        </select>
+    </div>
+
+    <div id="rot-camera-custom-panel"
+         style="margin-top:16px;display:none;">
+
+        <label>Image Width (px)</label>
+        <input id="rot-camera-width" type="number"
+            min="64" max="16384"
+            onchange="
+                var r=document.getElementById('rot-root');
+                r.update('custom_width',this.value);
+                r.renderCamera();
+            ">
+
+        <label style="margin-top:12px;">Image Height (px)</label>
+        <input id="rot-camera-height" type="number"
+            min="64" max="16384"
+            onchange="
+                var r=document.getElementById('rot-root');
+                r.update('custom_height',this.value);
+                r.renderCamera();
+            ">
+    </div>
+</div>
+
+<div class="camera-panel">
+    <h4>Selected Resolution</h4>
+
+    <p id="rot-camera-selected"
+       style="font-size:24px;color:var(--bs3-heading-color, #93c5fd);">
+    </p>
+
+    <p id="rot-camera-warning"
+       style="color:var(--bs3-alert-warning-text, #fbbf24);">
+    </p>
+
+    <p style="color:var(--bs3-text-muted, #94a3b8);">
+        Automatic Detection is recommended.
+        Camera presets represent native sensor resolutions.
+        Binning and cropping may change the actual image size.
+        Manual resolution settings affect preview geometry only.
+        The captured image is never resized by this setting.
+    </p>
+</div>
+
+</div>
