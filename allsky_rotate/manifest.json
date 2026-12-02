@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
   "module": "allsky_rotate",
-  "generated_utc": "2026-12-02T22:14:09Z",
+  "generated_utc": "2026-12-02T22:19:40Z",
   "hash_algorithm": "sha256",
   "files": {
     "README.md": {
-      "sha256": "c3ea6f780206f2023ba158e715c3ba64c97ee38d1ff8da5e6add03a7a5b78094",
-      "size": 5970,
+      "sha256": "ca00fc7262d4d576c951cf87a73448ef5633856585a13be7c57684a9140ad2f6",
+      "size": 7119,
       "mode": "644"
     },
     "allsky_rotate.py": {

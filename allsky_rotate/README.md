@@ -21,6 +21,7 @@ An interactive image rotation and orientation module for Allsky.
 - RAM-based processing performance statistics.
 - Native Allsky light and dark mode support.
 - Support for 8-bit and 16-bit images.
+- Native Variables tab for downstream module integration.
 
 ## Installation
 
@@ -55,6 +56,9 @@ The module provides four configuration tabs:
 - Image Processing
 - Flow Settings
 
+The native Allsky Variables tab additionally documents
+the three exported rotation variables.
+
 Daytime and nighttime configurations are stored independently.
 
 Imported settings are not saved until the user confirms
@@ -83,15 +87,27 @@ Rotation does not correct image mirroring.
 
 ## Module Integration
 
-The following environment variables are published after
-successful image processing:
+The native Variables tab lists the following environment
+variables, published after successful image processing:
 
-- AS_ROTATEANGLE: Applied counter-clockwise rotation in degrees.
-- AS_ROTATECX: Horizontal rotation center in pixels.
-- AS_ROTATECY: Vertical rotation center in pixels.
+| Variable | Type | Description |
+| --- | --- | --- |
+| AS_ROTATEANGLE | number | Applied rotation in degrees, in the range [-180, 180). Positive values indicate counterclockwise rotation. |
+| AS_ROTATECX | number | Horizontal rotation center in full-resolution pixels. |
+| AS_ROTATECY | number | Vertical rotation center in full-resolution pixels. |
 
-Downstream calibration-dependent modules must account for
-the applied rotation.
+The variables describe the transformation applied to the
+current image, including calibrated rotation or manual fallback.
+
+They are intended for subsequent modules in the same processing
+flow and are not written to persistent extra-data files or
+a database.
+
+Downstream modules must not assume that rotation variables
+are available when Rotate Image is disabled or processing fails.
+
+Calibration-dependent modules must account for the applied
+rotation. Rotation does not correct image mirroring.
 
 ## Performance
 
@@ -111,7 +127,15 @@ No additional dependencies are currently required.
 ## Testing
 
 The automated regression suite passes all 84 tests against
-the module installed through the native Allsky Package Manager.
+both the installed v1.0.0-dev.1 and the v1.0.0-dev.2
+development source.
+
+The development source was tested independently of the
+production installation on December 2, 2026.
+
+- Regression tests: 84/84 passed.
+- Native Allsky variable parser: 3/3 definitions passed.
+- Additional persistent variable storage: none.
 
 Test coverage includes:
 
@@ -124,7 +148,7 @@ Test coverage includes:
 - Performance statistics.
 - Module cleanup.
 
-### Verified integration tests
+### Verified integration tests (v1.0.0-dev.1)
 
 - Native Package Manager installation.
 - Manifest and installed file integrity.
@@ -164,6 +188,8 @@ used the calibrated rotation angle and optical center.
 
 ### Pending validation
 
+- Native Variables tab in the v1.0.0-dev.2 WebUI.
+- Native Package Manager installation of v1.0.0-dev.2.
 - Additional independent real-camera testing.
 - Compatibility with downstream calibration-dependent modules.
 - Official documentation integration and upstream review.
