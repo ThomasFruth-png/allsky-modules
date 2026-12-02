@@ -2,7 +2,7 @@
 
 An interactive image rotation and orientation module for Allsky.
 
-**Version:** v1.0.0-dev.2
+**Version:** v1.0.0-dev.3
 **Author:** ThomasFruth-png
 **Status:** Development / Pre-release
 
@@ -23,6 +23,8 @@ An interactive image rotation and orientation module for Allsky.
 - Native Allsky light and dark mode support.
 - Support for 8-bit and 16-bit images.
 - Native Variables tab for downstream module integration.
+- Native Extra Data publication for the global variable manager.
+- Change-based publication with a 300-second refresh interval.
 
 ## Installation
 
@@ -35,7 +37,7 @@ To install the pre-release using the native Allsky Package Manager:
 1. Enable Developer Mode in Allsky.
 2. Set the developer module repository to:
    https://github.com/ThomasFruth-png/allsky-modules
-3. Set the repository branch to `rotate-image-dev2`.
+3. Set the repository branch to `rotate-image-dev3`.
 4. Save the settings and open the Package Manager.
 5. Install Rotate Image.
 6. Add and enable the module in the desired processing flow.
@@ -111,8 +113,47 @@ The variables describe the transformation applied to the
 current image, including calibrated rotation or manual fallback.
 
 They are intended for subsequent modules in the same processing
-flow and are not written to persistent extra-data files or
-a database.
+flow.
+
+### Native Extra Data
+
+The module also publishes the latest successful transformation
+through the native Allsky Extra Data API.
+
+The generated file is named `allsky_rotate.json` and is stored
+in the configured Allsky Extra Data directory.
+
+The file is updated when transformation values change, when
+the file is missing or invalid, or on the next successful
+image after the 300-second refresh interval.
+
+Unchanged values do not require a write on every image.
+No additional database or background service is required.
+
+The module-specific Variables tab documents the available
+variables. Runtime Extra Data is intended for the global
+Allsky variable manager.
+
+Extra Data represents the latest successful transformation,
+not necessarily the current image.
+
+Allsky currently expires inactive Extra Data after approximately
+600 seconds, subject to its cleanup schedule.
+
+If Rotate Image is enabled in only one flow, the last published
+values may remain visible temporarily after a flow transition.
+
+Downstream coordinate-dependent modules must read the current
+frame environment directly, for example through `os.environ`.
+Do not use the Extra Data fallback of `get_allsky_variable()`
+to determine the transformation of the current image.
+
+All five current-frame variables should be available before
+applying the transformation.
+
+The Allsky test mode suppresses Extra Data publication and
+deletion. Publication errors are logged without interrupting
+normal image processing.
 
 Downstream modules must not assume that rotation variables
 are available when Rotate Image is disabled or processing fails.
@@ -160,7 +201,19 @@ production installation on December 2, 2026.
 
 - Regression tests: 95/95 passed.
 - Native Allsky variable parser: 5/5 definitions passed.
-- Additional persistent variable storage: none.
+- Additional persistent variable storage: none in dev.2.
+
+The v1.0.0-dev.3 development source passed all 114 regression
+tests on December 3, 2026.
+
+- Regression tests: 114/114 passed.
+- Test duration: 3.675 seconds.
+- Additional tests since dev.2: 19.
+- Native Extra Data publication and cleanup tested.
+- Change detection and refresh interval tested.
+- Extra Data test-mode protection tested.
+- Simulated publication and deletion failures tested.
+- Test directories isolated from the production installation.
 
 Test coverage includes:
 
@@ -211,11 +264,22 @@ Tested on December 1, 2026:
 The live preview and actual image processing successfully
 used the calibrated rotation angle and optical center.
 
+### Verified integration tests (v1.0.0-dev.2)
+
+- Native Package Manager installation.
+- Installed file integrity.
+- Migration of all 17 previous settings in both flows.
+- Addition of the calibrated centering setting.
+- Preservation of the original calibration file.
+- Five variable definitions in the native Variables tab.
+- Interactive calibrated centering preview.
+
 ### Pending validation
 
-- Native Variables tab in the v1.0.0-dev.2 WebUI.
-- Native Package Manager installation of v1.0.0-dev.2.
-- Browser and real-camera validation of calibrated centering.
+- Native Package Manager installation of v1.0.0-dev.3.
+- Runtime values in the global Allsky variable manager.
+- Real-camera Extra Data publication and refresh behavior.
+- Quantitative real-camera validation of calibrated centering.
 - Saving and importing the centering setting.
 - Legacy flow import compatibility.
 - JavaScript syntax validation (Node.js unavailable).
@@ -237,6 +301,10 @@ used the calibrated rotation angle and optical center.
 - Python bytecode cache files may remain after uninstallation.
 - Calibration-dependent downstream modules require
   compatible coordinate transformation support.
+- Extra Data may temporarily contain values from a previous
+  image or flow.
+- Extra Data cleanup depends on filesystem permissions
+  and the native Allsky cleanup mechanism.
 
 ## AI Assistance
 

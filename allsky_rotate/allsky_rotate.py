@@ -18,7 +18,7 @@ class ALLSKYROTATE(ALLSKYMODULEBASE):
         "description": "Interactive image rotation, circular mask, compass overlay, dynamic camera resolution, selectable interpolation and performance statistics.",
         "module": "allsky_rotate",
         "docs": "docs/allsky_modules/extra/rotate_image.html",
-        "version": "v1.0.0-dev.2",
+        "version": "v1.0.0-dev.3",
         "centersettings": "false",
         "testable": "false",
         "group": "Image Adjustments",
@@ -215,6 +215,16 @@ class ALLSKYROTATE(ALLSKYMODULEBASE):
             }
         },
         "changelog": {
+            "v1.0.0-dev.3": [
+                {
+                    "author": "ThomasFruth-png",
+                    "changes": "Added native Extra Data publication for the latest successful rotation and translation."
+                },
+                {
+                    "author": "ThomasFruth-png",
+                    "changes": "Reduced storage writes through change detection and a 300-second refresh interval."
+                }
+            ],
             "v1.0.0-dev.2": [
                 {
                     "author": "ThomasFruth-png",
@@ -793,7 +803,7 @@ class ALLSKYROTATE(ALLSKYMODULEBASE):
                         }
 
                     payload = {
-                        "version": "v1.0.0-dev.2",
+                        "version": "v1.0.0-dev.3",
                         "flow": flow,
                         "updated": time.time(),
                         "samples": len(history),
@@ -904,6 +914,65 @@ class ALLSKYROTATE(ALLSKYMODULEBASE):
             return None, f"Invalid fisheye calibration: {e}"
 
 
+    def rotation_extra_data_test_mode(self):
+        return str(
+            self.get_param("ALLSKYTESTMODE", "false", str)
+        ).strip().lower() in ("true", "1", "yes")
+
+    def clear_rotation_extra_data(self):
+        """Remove the last published transformation."""
+        if self.rotation_extra_data_test_mode():
+            return
+
+        try:
+            allsky_shared.delete_extra_data("allsky_rotate.json")
+        except Exception as e:
+            self.log(0, f"Rotate Extra Data cleanup warning: {e}")
+
+    def publish_rotation_extra_data(self, values):
+        """Publish the latest successful transformation for Allsky."""
+        if self.rotation_extra_data_test_mode():
+            return
+
+        try:
+            directory = allsky_shared.get_extra_dir(True)
+
+            if not directory:
+                return
+
+            path = Path(directory) / "allsky_rotate.json"
+
+            expected = allsky_shared.format_extra_data_json(
+                values,
+                self.meta_data["extradata"],
+                "allsky_rotate"
+            )
+
+            try:
+                age = time.time() - path.stat().st_mtime
+
+                if 0 <= age < 300:
+                    previous = json.loads(
+                        path.read_text(encoding="utf-8")
+                    )
+
+                    if previous == expected:
+                        return
+
+            except (OSError, ValueError):
+                pass
+
+            allsky_shared.saveExtraData(
+                file_name="allsky_rotate.json",
+                extra_data=values,
+                source="allsky_rotate",
+                structure=self.meta_data["extradata"]
+            )
+
+        except Exception as e:
+            self.clear_rotation_extra_data()
+            self.log(0, f"Rotate Extra Data publication warning: {e}")
+
     def run(self):
 
         try:
@@ -923,6 +992,7 @@ class ALLSKYROTATE(ALLSKYMODULEBASE):
             )
 
             if not math.isfinite(angle):
+                self.clear_rotation_extra_data()
                 return "Invalid rotation angle"
 
             angle = angle % 360
@@ -952,6 +1022,7 @@ class ALLSKYROTATE(ALLSKYMODULEBASE):
             image = allsky_shared.image
 
             if image is None:
+                self.clear_rotation_extra_data()
                 return "No image available"
 
             height, width = image.shape[:2]
@@ -1159,7 +1230,10 @@ class ALLSKYROTATE(ALLSKYMODULEBASE):
                         0,
                         f"Rotation variable publication failed: {name}"
                     )
+                    self.clear_rotation_extra_data()
                     break
+            else:
+                self.publish_rotation_extra_data(rotation_variables)
 
             total_ms = (
                 time.perf_counter() - started
@@ -1266,6 +1340,11 @@ class ALLSKYROTATE(ALLSKYMODULEBASE):
 
         except Exception as e:
 
+            for name in self.meta_data["extradata"]["values"]:
+                os.environ.pop(name, None)
+
+            self.clear_rotation_extra_data()
+
             result = f"Rotate Image failed: {e}"
 
             self.log(0, f"ERROR: {result}")
@@ -1312,6 +1391,13 @@ def rotate_cleanup():
                         4, f"Rotate cleanup skipped: active in {flow}"
                     )
                     return
+
+        try:
+            allsky_shared.delete_extra_data("allsky_rotate.json")
+        except Exception as e:
+            allsky_shared.log(
+                0, f"Rotate Extra Data cleanup warning: {e}"
+            )
 
         web = Path(allsky_shared.ALLSKY_WEBUI) / "allsky"
 
