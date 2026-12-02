@@ -2,7 +2,7 @@
 
 An interactive image rotation and orientation module for Allsky.
 
-**Version:** v1.0.0-dev.1
+**Version:** v1.0.0-dev.2
 **Author:** ThomasFruth-png
 **Status:** Development / Pre-release
 
@@ -58,7 +58,7 @@ The module provides four configuration tabs:
 Daytime and nighttime configurations are stored independently.
 
 Imported settings are not saved until the user confirms
-the changes using the standard Allsky Save button.
+the changes by clicking Save in the module dialog, then Save Configuration in the Module Manager.
 
 ## Fisheye Calibration
 

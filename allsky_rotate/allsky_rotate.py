@@ -18,7 +18,7 @@ class ALLSKYROTATE(ALLSKYMODULEBASE):
         "description": "Interactive image rotation, circular mask, compass overlay, dynamic camera resolution, selectable interpolation and performance statistics.",
         "module": "allsky_rotate",
         "docs": "docs/allsky_modules/extra/rotate_image.html",
-        "version": "v1.0.0-dev.1",
+        "version": "v1.0.0-dev.2",
         "centersettings": "false",
         "testable": "false",
         "group": "Image Adjustments",
@@ -165,6 +165,12 @@ class ALLSKYROTATE(ALLSKYMODULEBASE):
             }
         },
         "changelog": {
+            "v1.0.0-dev.2": [
+                {
+                    "author": "ThomasFruth-png",
+                    "changes": "Clarified the two-step saving process in the WebUI, README and module documentation using the native Allsky button labels."
+                }
+            ],
             "v1.0.0-dev.1": [
                 {
                     "author": "ThomasFruth-png",
@@ -725,7 +731,7 @@ class ALLSKYROTATE(ALLSKYMODULEBASE):
                         }
 
                     payload = {
-                        "version": "v1.0.0-dev.1",
+                        "version": "v1.0.0-dev.2",
                         "flow": flow,
                         "updated": time.time(),
                         "samples": len(history),
