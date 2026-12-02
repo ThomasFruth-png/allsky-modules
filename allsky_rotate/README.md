@@ -83,13 +83,13 @@ frames without geometric transformations.
 The module validates the calibration against the current
 image dimensions and rotates around the optical center.
 
-Center Calibrated Result is enabled by default.
+Center Calibrated Result is disabled by default.
 It aligns the calibrated optical center with the geometric
 image center.
 
 Rotation and translation use a single affine transformation.
 The original calibration file remains unchanged.
-Centering can be disabled independently in each flow.
+Centering can be enabled independently in each flow.
 
 If calibration is unavailable or invalid, the module falls
 back to manual rotation.

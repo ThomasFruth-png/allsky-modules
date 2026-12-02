@@ -73,7 +73,7 @@ class ALLSKYROTATE(ALLSKYMODULEBASE):
         "arguments": {
             "angle": "0",
             "rotation_mode": "manual",
-            "center_calibrated": "1",
+            "center_calibrated": "0",
             "mask_enabled": "0",
             "mask_diameter": "3300",
             "mask_offset_x": "0",
@@ -1070,7 +1070,7 @@ class ALLSKYROTATE(ALLSKYMODULEBASE):
                     )
 
             center_calibrated = self.get_param(
-                "center_calibrated", 1, int
+                "center_calibrated", 0, int
             ) == 1
 
             translation_x = 0.0

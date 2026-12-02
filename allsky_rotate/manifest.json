@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "module": "allsky_rotate",
-  "generated_utc": "2026-12-02T23:12:50Z",
+  "generated_utc": "2026-12-02T23:52:44Z",
   "hash_algorithm": "sha256",
   "files": {
     "README.md": {
-      "sha256": "108bfed64124f4d678eb3926753cf639907a8140674984e6e5b81f9d85cd8458",
+      "sha256": "0497ec8baf5fe24ff2dd2e55e548688e9fa83d3bc82c71b17a5fdc3392317f69",
       "size": 11122,
       "mode": "644"
     },
     "allsky_rotate.py": {
-      "sha256": "22b0c1dd37db8e31456acdf138702891ee6c69461364eb9e7177f5d49aea82f4",
+      "sha256": "0c78f491d3478190c3ef0ffef47201880839d5a17c791c89a0d7d4a0091faf27",
       "size": 45209,
       "mode": "644"
     },
@@ -20,7 +20,7 @@
       "mode": "644"
     },
     "allsky_rotate/flow_settings.html": {
-      "sha256": "e850791f215708d5493d76056aa692f9727e915977813d86691397d4817ac84c",
+      "sha256": "6e099b66800082da683b614a65831e9dc516920c8d6a6e71c68a03051a3af9ab",
       "size": 11225,
       "mode": "644"
     },
@@ -30,7 +30,7 @@
       "mode": "644"
     },
     "allsky_rotate/rotation_preview.html": {
-      "sha256": "895245289ada0b4ed8ff8d94a8156f76e9c5eaa55a75862fe8afdea74758eb9d",
+      "sha256": "5e8c154e8479341d61fca8b88b3c6eb98d7262e8df54af9997d0c8830ab506ae",
       "size": 44046,
       "mode": "644"
     }
