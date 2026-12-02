@@ -26,6 +26,34 @@ class ALLSKYROTATE(ALLSKYMODULEBASE):
             "day",
             "night"
         ],
+        "extradata": {
+            "values": {
+                "AS_ROTATEANGLE": {
+                    "name": "${ROTATEANGLE}",
+                    "format": "",
+                    "sample": "",
+                    "group": "Rotate Image",
+                    "description": "Applied rotation angle in degrees (-180 to less than 180). Positive values indicate counterclockwise rotation.",
+                    "type": "number"
+                },
+                "AS_ROTATECX": {
+                    "name": "${ROTATECX}",
+                    "format": "",
+                    "sample": "",
+                    "group": "Rotate Image",
+                    "description": "Rotation center X coordinate in full-resolution pixels.",
+                    "type": "number"
+                },
+                "AS_ROTATECY": {
+                    "name": "${ROTATECY}",
+                    "format": "",
+                    "sample": "",
+                    "group": "Rotate Image",
+                    "description": "Rotation center Y coordinate in full-resolution pixels.",
+                    "type": "number"
+                }
+            }
+        },
         "arguments": {
             "angle": "0",
             "rotation_mode": "manual",
@@ -168,7 +196,10 @@ class ALLSKYROTATE(ALLSKYMODULEBASE):
             "v1.0.0-dev.2": [
                 {
                     "author": "ThomasFruth-png",
-                    "changes": "Clarified the two-step saving process in the WebUI, README and module documentation using the native Allsky button labels."
+                    "changes": [
+                        "Clarified the two-step saving process in the WebUI, README and module documentation using the native Allsky button labels.",
+                        "Added native Variables tab support for AS_ROTATEANGLE, AS_ROTATECX and AS_ROTATECY without additional persistent data writes."
+                    ]
                 }
             ],
             "v1.0.0-dev.1": [

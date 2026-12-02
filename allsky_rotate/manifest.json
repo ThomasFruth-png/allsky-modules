@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "module": "allsky_rotate",
-  "generated_utc": "2026-12-02T22:00:44Z",
+  "generated_utc": "2026-12-02T22:14:09Z",
   "hash_algorithm": "sha256",
   "files": {
     "README.md": {
@@ -10,8 +10,8 @@
       "mode": "644"
     },
     "allsky_rotate.py": {
-      "sha256": "2c14b4ce88a9d81a2856373435da8f8f0eb02e3331955ed245212b8fbfe0e61c",
-      "size": 38476,
+      "sha256": "9347d400dd46d3e7786261216160b34f1a763d2f0656230b6b36eb75f9384948",
+      "size": 39826,
       "mode": "644"
     },
     "allsky_rotate/camera_settings.html": {
