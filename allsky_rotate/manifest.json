@@ -1,17 +1,17 @@
 {
   "schema_version": 1,
   "module": "allsky_rotate",
-  "generated_utc": "2026-12-02T22:19:40Z",
+  "generated_utc": "2026-12-02T22:38:54Z",
   "hash_algorithm": "sha256",
   "files": {
     "README.md": {
-      "sha256": "ca00fc7262d4d576c951cf87a73448ef5633856585a13be7c57684a9140ad2f6",
-      "size": 7119,
+      "sha256": "4f784336c5dac1067fb39631d3bc9bbad2773a8011737e79076be6131b7e6f79",
+      "size": 8515,
       "mode": "644"
     },
     "allsky_rotate.py": {
-      "sha256": "9347d400dd46d3e7786261216160b34f1a763d2f0656230b6b36eb75f9384948",
-      "size": 39826,
+      "sha256": "e9a1089521781ea99bd8fc9b2c91677aa6166853a151f985bcaaed722dee40a3",
+      "size": 42321,
       "mode": "644"
     },
     "allsky_rotate/camera_settings.html": {
@@ -20,8 +20,8 @@
       "mode": "644"
     },
     "allsky_rotate/flow_settings.html": {
-      "sha256": "cdf75c1c59ecb5c2e8cb1478e4229a6c5321a829bdb4308eabdd22a1403f945a",
-      "size": 11008,
+      "sha256": "a0823783ec4e0a6756352d347cbcd00dcde5f3d5996bae9fc5e01acc13aca93b",
+      "size": 11225,
       "mode": "644"
     },
     "allsky_rotate/image_processing.html": {
@@ -30,8 +30,8 @@
       "mode": "644"
     },
     "allsky_rotate/rotation_preview.html": {
-      "sha256": "d672a066435ea8f127678a5d810e034c18f5e2640678d3078839b52d13550f38",
-      "size": 42302,
+      "sha256": "addef10d6ec28b11c7d974510fb065ac71906f79441379019e1c3fcb0891ad91",
+      "size": 44046,
       "mode": "644"
     }
   },

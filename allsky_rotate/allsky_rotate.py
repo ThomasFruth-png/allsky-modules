@@ -51,12 +51,29 @@ class ALLSKYROTATE(ALLSKYMODULEBASE):
                     "group": "Rotate Image",
                     "description": "Rotation center Y coordinate in full-resolution pixels.",
                     "type": "number"
+                },
+                "AS_ROTATETX": {
+                    "name": "${ROTATETX}",
+                    "format": "",
+                    "sample": "",
+                    "group": "Rotate Image",
+                    "description": "Horizontal translation after rotation in full-resolution pixels. Positive values move the image right.",
+                    "type": "number"
+                },
+                "AS_ROTATETY": {
+                    "name": "${ROTATETY}",
+                    "format": "",
+                    "sample": "",
+                    "group": "Rotate Image",
+                    "description": "Vertical translation after rotation in full-resolution pixels. Positive values move the image down.",
+                    "type": "number"
                 }
             }
         },
         "arguments": {
             "angle": "0",
             "rotation_mode": "manual",
+            "center_calibrated": "1",
             "mask_enabled": "0",
             "mask_diameter": "3300",
             "mask_offset_x": "0",
@@ -86,6 +103,11 @@ class ALLSKYROTATE(ALLSKYMODULEBASE):
                 "required": "true",
                 "description": "Rotation Mode",
                 "help": "manual = image center, calibrated = fisheye optical center."
+            },
+            "center_calibrated": {
+                "required": "true",
+                "description": "Center Calibrated Result",
+                "help": "Align the calibrated optical center with the geometric image center."
             },
             "angle": {
                 "required": "true",
@@ -196,10 +218,19 @@ class ALLSKYROTATE(ALLSKYMODULEBASE):
             "v1.0.0-dev.2": [
                 {
                     "author": "ThomasFruth-png",
-                    "changes": [
-                        "Clarified the two-step saving process in the WebUI, README and module documentation using the native Allsky button labels.",
-                        "Added native Variables tab support for AS_ROTATEANGLE, AS_ROTATECX and AS_ROTATECY without additional persistent data writes."
-                    ]
+                    "changes": "Clarified the two-step saving process in the WebUI, README and module documentation using the native Allsky button labels."
+                },
+                {
+                    "author": "ThomasFruth-png",
+                    "changes": "Added native Variables tab support without additional persistent data writes."
+                },
+                {
+                    "author": "ThomasFruth-png",
+                    "changes": "Added optional calibrated image centering using a single affine transformation."
+                },
+                {
+                    "author": "ThomasFruth-png",
+                    "changes": "Published horizontal and vertical translation variables for downstream coordinate transformations."
                 }
             ],
             "v1.0.0-dev.1": [
@@ -879,7 +910,9 @@ class ALLSKYROTATE(ALLSKYMODULEBASE):
             for name in (
                 "AS_ROTATEANGLE",
                 "AS_ROTATECX",
-                "AS_ROTATECY"
+                "AS_ROTATECY",
+                "AS_ROTATETX",
+                "AS_ROTATETY"
             ):
                 os.environ.pop(name, None)
 
@@ -965,7 +998,24 @@ class ALLSKYROTATE(ALLSKYMODULEBASE):
                         + "; using manual rotation"
                     )
 
-            centered_rotation = center == image_center
+            center_calibrated = self.get_param(
+                "center_calibrated", 1, int
+            ) == 1
+
+            translation_x = 0.0
+            translation_y = 0.0
+
+            if center_calibrated and effective_mode == "calibrated":
+                translation_x = image_center[0] - center[0]
+                translation_y = image_center[1] - center[1]
+
+            has_translation = (
+                translation_x != 0.0 or translation_y != 0.0
+            )
+
+            centered_rotation = (
+                center == image_center and not has_translation
+            )
 
             rotation_ms = 0.0
             mask_ms = 0.0
@@ -1001,7 +1051,7 @@ class ALLSKYROTATE(ALLSKYMODULEBASE):
 
             step = time.perf_counter()
 
-            if angle == 0:
+            if angle == 0 and not has_translation:
 
                 rotated = image
 
@@ -1039,6 +1089,9 @@ class ALLSKYROTATE(ALLSKYMODULEBASE):
                     center, angle, 1.0
                 )
 
+                matrix[0, 2] += translation_x
+                matrix[1, 2] += translation_y
+
                 rotated = cv2.warpAffine(
                     image,
                     matrix,
@@ -1048,7 +1101,7 @@ class ALLSKYROTATE(ALLSKYMODULEBASE):
                     borderValue=0
                 )
 
-            if angle != 0:
+            if angle != 0 or has_translation:
                 rotation_ms = (
                     time.perf_counter() - step
                 ) * 1000
@@ -1088,7 +1141,9 @@ class ALLSKYROTATE(ALLSKYMODULEBASE):
             rotation_variables = {
                 "AS_ROTATEANGLE": applied_angle,
                 "AS_ROTATECX": center[0],
-                "AS_ROTATECY": center[1]
+                "AS_ROTATECY": center[1],
+                "AS_ROTATETX": translation_x,
+                "AS_ROTATETY": translation_y
             }
 
             for name, value in rotation_variables.items():
@@ -1129,6 +1184,8 @@ class ALLSKYROTATE(ALLSKYMODULEBASE):
                 effective_mode,
                 center[0],
                 center[1],
+                translation_x,
+                translation_y,
                 interpolation,
                 mask_enabled,
                 compass_enabled
@@ -1176,6 +1233,9 @@ class ALLSKYROTATE(ALLSKYMODULEBASE):
                 "effective_rotation_mode": effective_mode,
                 "rotation_center_x": center[0],
                 "rotation_center_y": center[1],
+                "center_calibrated": center_calibrated,
+                "translation_x": translation_x,
+                "translation_y": translation_y,
                 "calibration_warning": calibration_warning,
                 "interpolation": interpolation,
                 "effective_method": effective_method,

@@ -492,6 +492,24 @@
 
         </select>
 
+        <div id="rot-centering-options"
+            style="display:none;margin-top:12px;">
+
+            <label class="rot-switch"
+                style="white-space:normal;">
+                <input id="rot-center-calibrated"
+                    type="checkbox" checked
+                    onchange="document.getElementById('rot-root').update('center_calibrated',this.checked?1:0)">
+                Center Calibrated Result
+            </label>
+
+            <p style="font-size:11px;margin:6px 0;">
+                Align the calibrated optical center with
+                the geometric image center.
+            </p>
+
+        </div>
+
         <div id="rot-calibration-status"
             style="margin-top:10px;font-size:12px;">
             Waiting for calibration information...
@@ -507,6 +525,7 @@
             <div id="rot-calibration-center"></div>
             <div id="rot-calibration-resolution"></div>
             <div id="rot-calibration-orientation"></div>
+            <div id="rot-calibration-translation"></div>
 
         </div>
 
@@ -733,6 +752,7 @@
         root.state={
             angle:0,
             rotation_mode:'manual',
+            center_calibrated:1,
             mask_enabled:0,
             mask_diameter:3300,
             mask_offset_x:0,
@@ -1039,6 +1059,32 @@
             var effectiveAngle=calibrated
                 ?calibration.rot_deg:s.angle;
 
+            var centering=calibrated &&
+                matchingGeometry &&
+                s.center_calibrated===1;
+
+            var translationX=centering
+                ?(w-1)/2-calibration.cx:0;
+
+            var translationY=centering
+                ?(h-1)/2-calibration.cy:0;
+
+            get('rot-centering-options').style.display=
+                s.rotation_mode==='calibrated'?'':'none';
+
+            get('rot-center-calibrated').checked=
+                s.center_calibrated===1;
+
+            get('rot-center-calibrated').disabled=
+                !calibrated || !matchingGeometry;
+
+            get('rot-calibration-translation').textContent=
+                calibrated && matchingGeometry
+                ?'Translation: '+
+                    translationX.toFixed(2)+' / '+
+                    translationY.toFixed(2)+' px'
+                :'';
+
             var displayAngle=
                 ((effectiveAngle+180)%360+360)%360-180;
 
@@ -1127,6 +1173,9 @@
             }
 
             preview.style.transform=
+                'translate('+
+                (translationX/w*100)+'%, '+
+                (translationY/h*100)+'%) '+
                 'rotate('+(-effectiveAngle)+'deg)';
 
             var cx=w/2+s.mask_offset_x;
@@ -1209,6 +1258,7 @@
             get('rot-status').textContent=
                 'Rotation: '+displayAngle.toFixed(1)+'° | '+
                 (calibrated?'Calibrated':'Manual')+' | '+
+                (centering?'Centered | ':'')+
                 'Mask: '+(s.mask_enabled?'ON':'OFF')+' | '+
                 'Compass: '+(s.compass_enabled?'ON':'OFF');
 

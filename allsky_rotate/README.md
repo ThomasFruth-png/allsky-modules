@@ -11,6 +11,7 @@ An interactive image rotation and orientation module for Allsky.
 - Interactive image rotation with live preview.
 - Manual rotation with fine angle adjustment.
 - Optional fisheye-calibrated rotation around the optical center.
+- Automatic calibrated centering with interactive preview.
 - Circular image masking with adjustable diameter and position.
 - Configurable compass overlay.
 - Automatic camera resolution detection.
@@ -34,7 +35,7 @@ To install the pre-release using the native Allsky Package Manager:
 1. Enable Developer Mode in Allsky.
 2. Set the developer module repository to:
    https://github.com/ThomasFruth-png/allsky-modules
-3. Set the repository branch to `rotate-image-dev`.
+3. Set the repository branch to `rotate-image-dev2`.
 4. Save the settings and open the Package Manager.
 5. Install Rotate Image.
 6. Add and enable the module in the desired processing flow.
@@ -57,7 +58,7 @@ The module provides four configuration tabs:
 - Flow Settings
 
 The native Allsky Variables tab additionally documents
-the three exported rotation variables.
+the five exported rotation and translation variables.
 
 Daytime and nighttime configurations are stored independently.
 
@@ -80,6 +81,14 @@ frames without geometric transformations.
 The module validates the calibration against the current
 image dimensions and rotates around the optical center.
 
+Center Calibrated Result is enabled by default.
+It aligns the calibrated optical center with the geometric
+image center.
+
+Rotation and translation use a single affine transformation.
+The original calibration file remains unchanged.
+Centering can be disabled independently in each flow.
+
 If calibration is unavailable or invalid, the module falls
 back to manual rotation.
 
@@ -95,6 +104,8 @@ variables, published after successful image processing:
 | AS_ROTATEANGLE | number | Applied rotation in degrees, in the range [-180, 180). Positive values indicate counterclockwise rotation. |
 | AS_ROTATECX | number | Horizontal rotation center in full-resolution pixels. |
 | AS_ROTATECY | number | Vertical rotation center in full-resolution pixels. |
+| AS_ROTATETX | number | Horizontal translation after rotation in full-resolution pixels. Positive values move the image right. |
+| AS_ROTATETY | number | Vertical translation after rotation in full-resolution pixels. Positive values move the image down. |
 
 The variables describe the transformation applied to the
 current image, including calibrated rotation or manual fallback.
@@ -106,8 +117,21 @@ a database.
 Downstream modules must not assume that rotation variables
 are available when Rotate Image is disabled or processing fails.
 
-Calibration-dependent modules must account for the applied
-rotation. Rotation does not correct image mirroring.
+Calibration-dependent modules must account for both rotation
+and translation.
+
+The original rotation center remains the pivot before translation.
+Translation values are zero when centering is disabled,
+manual rotation is used or calibration is unavailable.
+
+The complete affine matrix can be reconstructed using
+cv2.getRotationMatrix2D((cx, cy), angle, 1.0), followed by
+adding tx to matrix[0, 2] and ty to matrix[1, 2].
+
+Rotation does not correct image mirroring.
+
+Until compatibility is confirmed, coordinate-dependent modules
+may need to run before Rotate Image.
 
 ## Performance
 
@@ -126,15 +150,16 @@ No additional dependencies are currently required.
 
 ## Testing
 
-The automated regression suite passes all 84 tests against
-both the installed v1.0.0-dev.1 and the v1.0.0-dev.2
-development source.
+The original v1.0.0-dev.1 passed all 84 regression tests.
+
+The extended v1.0.0-dev.2 development source passes all
+95 regression tests, including 11 new centering tests.
 
 The development source was tested independently of the
 production installation on December 2, 2026.
 
-- Regression tests: 84/84 passed.
-- Native Allsky variable parser: 3/3 definitions passed.
+- Regression tests: 95/95 passed.
+- Native Allsky variable parser: 5/5 definitions passed.
 - Additional persistent variable storage: none.
 
 Test coverage includes:
@@ -161,7 +186,7 @@ Test coverage includes:
 - Light and dark mode compatibility.
 - Manual and calibrated rotation in live camera operation.
 
-### Real-camera calibration test
+### Real-camera calibration test (v1.0.0-dev.1)
 
 Tested on December 1, 2026:
 
@@ -190,6 +215,10 @@ used the calibrated rotation angle and optical center.
 
 - Native Variables tab in the v1.0.0-dev.2 WebUI.
 - Native Package Manager installation of v1.0.0-dev.2.
+- Browser and real-camera validation of calibrated centering.
+- Saving and importing the centering setting.
+- Legacy flow import compatibility.
+- JavaScript syntax validation (Node.js unavailable).
 - Additional independent real-camera testing.
 - Compatibility with downstream calibration-dependent modules.
 - Official documentation integration and upstream review.
@@ -199,8 +228,9 @@ used the calibrated rotation angle and optical center.
 - Output image dimensions remain unchanged during rotation.
 - Image corners may be cropped at arbitrary rotation angles.
 - Rotation cannot correct mirrored images.
-- The calibrated optical center may differ from the geometric
-  image center.
+- Optical centering does not necessarily center the visible
+  circular image boundary.
+- Translation may introduce black borders or clip image edges.
 - Compass orientation must currently be configured manually.
 - Native help documentation requires the corresponding Allsky
   documentation update.

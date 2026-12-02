@@ -208,6 +208,13 @@ $.ajax({
         return;
     }
 
+    // Support configurations created before calibrated centering.
+    args=Object.assign({},args);
+
+    if(!Object.prototype.hasOwnProperty.call(args,'center_calibrated')){
+        args.center_calibrated='1';
+    }
+
     var keys=Object.keys(root.state);
 
     var valid=keys.every(function(key){
