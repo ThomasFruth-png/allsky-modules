@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "module": "allsky_imagestudio",
+  "generated_utc": "2026-12-03T21:19:03Z",
+  "hash_algorithm": "sha256",
+  "files": {
+    "README.md": {
+      "sha256": "4b82e5e7f78203a93ffdcad0b0da186e02195a67038ffd5c51a589e1fe07cbde",
+      "size": 2475,
+      "mode": "644"
+    },
+    "allsky_imagestudio.py": {
+      "sha256": "37ebca89eaca8aa29345f06803c0a112c67235b654d5775577812a92b91c4d2a",
+      "size": 18465,
+      "mode": "644"
+    },
+    "allsky_imagestudio/studio_preview.html": {
+      "sha256": "0333946b1cf595fd61f65ec41030b963ddde9cdb2dd6536ae552e209a872f7b4",
+      "size": 26934,
+      "mode": "644"
+    }
+  },
+  "file_count": 3
+}

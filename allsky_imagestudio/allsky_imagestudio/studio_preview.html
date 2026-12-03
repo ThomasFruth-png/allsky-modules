@@ -1,0 +1,300 @@
+<iframe title="Allsky Image Studio" data-image-studio-module style="border:0;width:100%;height:720px" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;title&gt;Allsky Image Studio&lt;/title&gt;
+&lt;style&gt;
+:root {
+    color-scheme: dark;
+    --studio-bg: var(--bs3-surface-2, #111827);
+    --studio-panel: var(--bs3-panel-bg, #1b2535);
+    --studio-border: var(--bs3-panel-border, #344256);
+    --studio-heading-bg: var(--bs3-panel-heading-bg, #253244);
+    --studio-heading-text: var(--bs3-panel-heading-text, #e5edf7);
+    --studio-heading-border: var(--bs3-panel-heading-border, #344256);
+    --studio-text: var(--bs3-body-color, #e5edf7);
+    --studio-muted: var(--bs3-text-muted, #a4b3c9);
+    --studio-input: var(--bs3-input-bg, #101827);
+    --studio-input-text: var(--bs3-input-text, #e5edf7);
+    --studio-input-border: var(--bs3-input-border, #435269);
+    --studio-primary: var(--bs3-btn-primary-bg, #337ab7);
+    --studio-primary-text: var(--bs3-btn-primary-text, #fff);
+    --studio-focus: var(--bs3-input-focus-border, #60a5fa);
+    --studio-well: var(--bs3-well-bg, #0f172a);
+    --studio-well-text: var(--bs3-well-text, #e5edf7);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--studio-bg); color: var(--studio-text); font: 13px/1.5 system-ui, sans-serif; }
+main { max-width: 1140px; margin: auto; padding: 8px; }
+header { padding: 8px 4px 14px; }
+h1 { margin: 0 0 4px; font-size: 21px; font-weight: 600; color: var(--bs3-heading-color, var(--studio-text)); }
+p { margin: 0 0 8px; }
+.subtitle, small, .muted { color: var(--studio-muted); }
+.version { color: var(--studio-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 20px; }
+.stack { min-width: 0; display: grid; gap: 12px; }
+.panel { min-width: 0; padding: 14px; background: var(--studio-panel); border: 1px solid var(--studio-border); border-radius: 4px; }
+.panel &gt; h2 { margin: -14px -14px 14px; padding: 9px 14px; background: var(--studio-heading-bg); color: var(--studio-heading-text); border-bottom: 1px solid var(--studio-heading-border); border-radius: 3px 3px 0 0; font-size: 14px; }
+canvas { display: block; width: 100%; height: auto; border: 1px solid var(--studio-border); border-radius: 4px; background: var(--studio-well); }
+#image { max-height: min(58vh, 500px); object-fit: contain; background: #070a0e; }
+#hist { margin: 10px 0 4px; }
+button, select, input::file-selector-button { border: 1px solid var(--studio-input-border); border-radius: 4px; background: var(--studio-input); color: var(--studio-input-text); padding: 5px 9px; font: inherit; }
+button, summary, input::file-selector-button { cursor: pointer; }
+button:hover { border-color: var(--studio-focus); }
+button.primary { background: var(--studio-primary); border-color: var(--studio-primary); color: var(--studio-primary-text); }
+button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--studio-focus); outline-offset: 2px; }
+.bar { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; align-items: center; }
+.bar:last-child { margin-bottom: 0; }
+#file { max-width: 100%; color: var(--studio-muted); font: inherit; }
+#sliders label { display: grid; grid-template-columns: 1fr auto; gap: 2px 6px; margin: 8px 0; }
+#sliders input { grid-column: 1/-1; width: 100%; margin: 0; min-height: 17px; }
+input[type=range], input[type=checkbox] { accent-color: var(--studio-primary); }
+input[type=checkbox] { margin: 0 4px 0 0; vertical-align: middle; }
+.field { display: grid; gap: 4px; margin: 0 0 8px; }
+.check { display: block; margin: 8px 0; }
+.legend { display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap; font-size: 11px; color: var(--studio-muted); }
+output { color: var(--studio-text); font-variant-numeric: tabular-nums; }
+.well { margin: 8px 0; padding: 7px 9px; border: 1px solid var(--studio-border); border-radius: 4px; background: var(--studio-well); color: var(--studio-well-text); font-size: 12px; }
+.well:empty { display: none; }
+#profile { max-height: 165px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; }
+@media (max-width: 660px) { .grid { grid-template-columns: 1fr; gap: 12px; } }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;main&gt;
+&lt;header&gt;
+    &lt;h1&gt;Image Studio&lt;/h1&gt;
+    &lt;p class=&quot;subtitle&quot;&gt;&lt;span class=&quot;version&quot;&gt;UI v0.3.2&lt;/span&gt; &#183; Compare the original with a stretch before applying it to your capture flow.&lt;/p&gt;
+&lt;/header&gt;
+&lt;div class=&quot;grid&quot;&gt;
+    &lt;div class=&quot;stack&quot;&gt;
+        &lt;section class=&quot;panel&quot; aria-labelledby=&quot;preview-title&quot;&gt;
+            &lt;h2 id=&quot;preview-title&quot;&gt;Live Preview&lt;/h2&gt;
+            &lt;div class=&quot;bar&quot;&gt;
+                &lt;select id=&quot;flow&quot; aria-label=&quot;Preview flow&quot; hidden&gt;&lt;option value=&quot;day&quot;&gt;Day&lt;/option&gt;&lt;option value=&quot;night&quot; selected&gt;Night&lt;/option&gt;&lt;/select&gt;
+                &lt;button id=&quot;live&quot; class=&quot;primary&quot; hidden&gt;Load Flow Preview&lt;/button&gt;
+                &lt;button id=&quot;freeze&quot; hidden&gt;Freeze Frame&lt;/button&gt;
+                &lt;button id=&quot;demo&quot;&gt;Demo Image&lt;/button&gt;
+            &lt;/div&gt;
+            &lt;label class=&quot;bar&quot; for=&quot;file&quot;&gt;Open Image &lt;input id=&quot;file&quot; type=&quot;file&quot; accept=&quot;image/png,image/jpeg,image/webp&quot;&gt;&lt;/label&gt;
+            &lt;canvas id=&quot;image&quot; width=&quot;900&quot; height=&quot;600&quot; aria-label=&quot;Image preview&quot;&gt;&lt;/canvas&gt;
+            &lt;div class=&quot;bar&quot;&gt;&lt;button id=&quot;before&quot; aria-pressed=&quot;false&quot;&gt;Show Original&lt;/button&gt;&lt;/div&gt;
+            &lt;p id=&quot;source&quot; class=&quot;well&quot; role=&quot;status&quot;&gt;Synthetic demo&lt;/p&gt;
+        &lt;/section&gt;
+        &lt;section class=&quot;panel&quot; aria-labelledby=&quot;histogram-title&quot;&gt;
+            &lt;h2 id=&quot;histogram-title&quot;&gt;Histogram&lt;/h2&gt;
+            &lt;canvas id=&quot;hist&quot; width=&quot;768&quot; height=&quot;140&quot; aria-label=&quot;Luminance histogram before and after the stretch&quot;&gt;&lt;/canvas&gt;
+            &lt;div class=&quot;legend&quot;&gt;&lt;span&gt;0 &#183; Black&lt;/span&gt;&lt;span&gt;Gray: original &#183; Blue: stretched&lt;/span&gt;&lt;span&gt;255 &#183; White&lt;/span&gt;&lt;/div&gt;
+            &lt;label class=&quot;check&quot;&gt;&lt;input id=&quot;border&quot; type=&quot;checkbox&quot; checked&gt; Ignore black outer edges&lt;/label&gt;
+            &lt;p id=&quot;clip&quot; class=&quot;muted&quot;&gt;&lt;/p&gt;
+        &lt;/section&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;stack&quot;&gt;
+        &lt;section class=&quot;panel controls&quot; aria-labelledby=&quot;controls-title&quot;&gt;
+            &lt;h2 id=&quot;controls-title&quot;&gt;Image Adjustments&lt;/h2&gt;
+            &lt;label class=&quot;field&quot; for=&quot;stretch&quot;&gt;Stretch&lt;select id=&quot;stretch&quot;&gt;&lt;option&gt;Linear&lt;/option&gt;&lt;option&gt;Asinh&lt;/option&gt;&lt;option&gt;Gamma&lt;/option&gt;&lt;option&gt;Log&lt;/option&gt;&lt;option&gt;Midtones&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;
+            &lt;div id=&quot;sliders&quot;&gt;&lt;/div&gt;
+            &lt;small&gt;Digital EV adjusts brightness after capture. Allsky controls camera exposure and gain. RGB multipliers are disabled for monochrome previews.&lt;/small&gt;
+            &lt;div class=&quot;bar&quot;&gt;&lt;button id=&quot;reset&quot;&gt;Reset&lt;/button&gt;&lt;button id=&quot;export&quot;&gt;Download Profile&lt;/button&gt;&lt;/div&gt;
+        &lt;/section&gt;
+        &lt;section class=&quot;panel&quot; aria-labelledby=&quot;settings-title&quot;&gt;
+            &lt;h2 id=&quot;settings-title&quot;&gt;Flow Settings&lt;/h2&gt;
+            &lt;p id=&quot;telemetry&quot; class=&quot;well&quot; role=&quot;status&quot;&gt;&lt;/p&gt;
+            &lt;label class=&quot;check&quot; id=&quot;autolabel&quot; hidden&gt;&lt;input id=&quot;autofollow&quot; type=&quot;checkbox&quot; checked&gt; Show effective automatic profile&lt;/label&gt;
+            &lt;div id=&quot;moduleBridge&quot; hidden&gt;
+                &lt;label class=&quot;field&quot; for=&quot;modemode&quot;&gt;Processing Mode&lt;select id=&quot;modemode&quot;&gt;&lt;option value=&quot;Automatic&quot;&gt;Automatic&lt;/option&gt;&lt;option value=&quot;Manual&quot;&gt;Manual&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;
+                &lt;label class=&quot;check&quot;&gt;&lt;input id=&quot;arm&quot; type=&quot;checkbox&quot;&gt; Process Output Image&lt;/label&gt;
+                &lt;button id=&quot;stage&quot; class=&quot;primary&quot;&gt;Copy to Module Settings&lt;/button&gt;
+                &lt;p id=&quot;bridgeStatus&quot; class=&quot;well&quot; role=&quot;status&quot;&gt;&lt;/p&gt;
+                &lt;small&gt;Manual uses these sliders. Automatic chooses its own profile for each capture flow.&lt;/small&gt;
+            &lt;/div&gt;
+            &lt;details&gt;&lt;summary&gt;Profile Values&lt;/summary&gt;&lt;pre id=&quot;profile&quot;&gt;&lt;/pre&gt;&lt;/details&gt;
+        &lt;/section&gt;
+    &lt;/div&gt;
+&lt;/div&gt;
+&lt;/main&gt;
+&lt;script&gt;
+&#x27;use strict&#x27;;
+const $=id=&gt;document.getElementById(id);
+const defs={ev:[&#x27;Digital Exposure (EV)&#x27;,-4,4,.05,0],black:[&#x27;Black Point&#x27;,0,.98,.001,0],white:[&#x27;White Point&#x27;,.001,1,.001,1],strength:[&#x27;Stretch Strength&#x27;,.1,30,.1,3],red:[&#x27;Red&#x27;,.25,4,.01,1],green:[&#x27;Green&#x27;,.25,4,.01,1],blue:[&#x27;Blue&#x27;,.25,4,.01,1]};
+let before=false, data=null, mono=false, hist0=null, mask=null, raf=0, generation=0, live=false, timer=0, loading=false, lastFrameLabel=&#x27;Demo&#x27;, frameMeta=null;
+const moduleFileFrame = location.href===&#x27;about:srcdoc&#x27; &amp;&amp; window.frameElement?.hasAttribute(&#x27;data-image-studio-module&#x27;);
+const embedded=moduleFileFrame||new URLSearchParams(location.search||&#x27;&#x27;).get(&#x27;embedded&#x27;)===&#x27;1&#x27;;
+function moduleContext(){
+ if(!embedded)return null;
+ try{
+  const frame=window.frameElement, modal=frame?.closest(&#x27;#module-settings-dialog&#x27;);
+  if(!modal||!/^allsky_imagestudio(?:\.py)?$/.test(modal.dataset.module||&#x27;&#x27;))return null;
+  const form=modal.querySelector(&#x27;#module-editor-settings-form&#x27;);
+  const phase=window.parent.document.querySelector(&#x27;#module-editor-config&#x27;)?.value;
+  if(!form||![&#x27;day&#x27;,&#x27;night&#x27;].includes(phase))return null;
+  return {form,phase,frame};
+ }catch{return null}
+}
+function contextFields(c){
+ const keys=[&#x27;stretch&#x27;,...Object.keys(defs),&#x27;apply&#x27;,&#x27;mode&#x27;];
+ const fields=Object.fromEntries(keys.map(k=&gt;[k,c.form.elements.namedItem(&#x27;iq&#x27;+k)]));
+ if(keys.some(k=&gt;!fields[k]||typeof fields[k].value!==&#x27;string&#x27;))return null;
+ return fields;
+}
+const currentContext=moduleContext();
+const bindPhase=currentContext?.phase;
+let histogramGrid=&#x27;#344256&#x27;, histogramOriginal=&#x27;#94a3b8&#x27;, histogramStretched=&#x27;#60a5fa&#x27;;
+// An iframe does not inherit Allsky&#x27;s CSS custom properties. Read the palette
+// from this module&#x27;s own frame element, without changing the parent WebUI.
+function syncTheme(){
+ try{
+  const frame=currentContext?.frame;
+  if(!frame)return;
+  const css=window.parent.getComputedStyle(frame), root=document.documentElement;
+  for(const name of [&#x27;surface-2&#x27;,&#x27;panel-bg&#x27;,&#x27;panel-border&#x27;,&#x27;panel-heading-bg&#x27;,&#x27;panel-heading-text&#x27;,&#x27;panel-heading-border&#x27;,&#x27;body-color&#x27;,&#x27;text-muted&#x27;,&#x27;heading-color&#x27;,&#x27;input-bg&#x27;,&#x27;input-text&#x27;,&#x27;input-border&#x27;,&#x27;input-focus-border&#x27;,&#x27;btn-primary-bg&#x27;,&#x27;btn-primary-text&#x27;,&#x27;well-bg&#x27;,&#x27;well-text&#x27;]){
+   const value=css.getPropertyValue(&#x27;--bs3-&#x27;+name).trim();
+   if(value)root.style.setProperty(&#x27;--bs3-&#x27;+name,value);
+  }
+  const input=css.getPropertyValue(&#x27;--bs3-input-bg&#x27;).trim();
+  if(input){const probe=document.createElement(&#x27;span&#x27;);probe.style.color=input;root.append(probe);
+   const rgb=window.getComputedStyle(probe).color.match(/[0-9.]+/g);probe.remove();
+   if(rgb?.length&gt;=3)root.style.colorScheme=Number(rgb[0])*.2126+Number(rgb[1])*.7152+Number(rgb[2])*.0722&gt;128?&#x27;light&#x27;:&#x27;dark&#x27;;
+  }
+  histogramGrid=css.getPropertyValue(&#x27;--bs3-panel-border&#x27;).trim()||histogramGrid;
+  histogramOriginal=css.getPropertyValue(&#x27;--bs3-text-muted&#x27;).trim()||histogramOriginal;
+  histogramStretched=css.getPropertyValue(&#x27;--bs3-btn-primary-bg&#x27;).trim()||histogramStretched;
+ }catch{/* Standalone and older interfaces use the built-in palette. */}
+}
+syncTheme();
+const hosted=moduleFileFrame ? !!currentContext : /^https?:$/.test(location.protocol)&amp;&amp;location.pathname.startsWith(&#x27;/image-studio/&#x27;);
+const phaseName=p=&gt;p===&#x27;day&#x27;?&#x27;Daytime Capture&#x27;:&#x27;Nighttime Capture&#x27;;
+
+const canvas=$(&#x27;image&#x27;),ctx=canvas.getContext(&#x27;2d&#x27;,{willReadFrequently:true}),hc=$(&#x27;hist&#x27;).getContext(&#x27;2d&#x27;),src=document.createElement(&#x27;canvas&#x27;),sc=src.getContext(&#x27;2d&#x27;,{willReadFrequently:true});
+for(const [key,[label,min,max,step,value]] of Object.entries(defs)){
+  const l=document.createElement(&#x27;label&#x27;),o=document.createElement(&#x27;output&#x27;),i=document.createElement(&#x27;input&#x27;);
+  l.htmlFor=key;l.append(document.createTextNode(label));o.id=key+&#x27;o&#x27;;l.append(o);i.id=key;i.type=&#x27;range&#x27;;i.min=min;i.max=max;i.step=step;i.value=value;l.append(i);$(&#x27;sliders&#x27;).append(l);i.addEventListener(&#x27;input&#x27;,()=&gt;{$(&#x27;autofollow&#x27;).checked=false;queue()});
+}
+function profile(){const p={stretch:$(&#x27;stretch&#x27;).value};for(const k of Object.keys(defs))p[k]=mono&amp;&amp;[&#x27;red&#x27;,&#x27;green&#x27;,&#x27;blue&#x27;].includes(k)?1:Number($(k).value);p.white=Math.max(p.white,p.black+.001);return p}
+function table(p,wb){const a=new Uint8ClampedArray(256);const clip=x=&gt;Math.max(0,Math.min(1,x));const s=p.strength,m=1/(1+s);for(let i=0;i&lt;256;i++){let x=clip((i/255*2**p.ev*wb-p.black)/(p.white-p.black));if(p.stretch===&#x27;Asinh&#x27;)x=Math.asinh(s*x)/Math.asinh(s);if(p.stretch===&#x27;Gamma&#x27;)x=x**(1/s);if(p.stretch===&#x27;Log&#x27;)x=Math.log1p(s*x)/Math.log1p(s);if(p.stretch===&#x27;Midtones&#x27;)x=(1-m)*x/(m+(1-2*m)*x);a[i]=Math.round(255*x)}return a}
+function queue(){if(!raf)raf=requestAnimationFrame(draw)}
+// Reject only near-black pixels connected to the outside of the frame.
+function borderMask(frame){
+ const {width:w,height:h,data:d}=frame,n=w*h;
+ const out=new Uint8Array(n),stack=new Uint32Array(n);let end=0;
+ function add(i){if(!out[i]&amp;&amp;Math.max(d[i*4],d[i*4+1],d[i*4+2])&lt;=2){out[i]=1;stack[end++]=i}}
+ for(let x=0;x&lt;w;x++){add(x);add((h-1)*w+x)}
+ for(let y=1;y&lt;h-1;y++){add(y*w);add(y*w+w-1)}
+ for(let pos=0;pos&lt;end;pos++){const i=stack[pos],x=i%w;if(x&gt;0)add(i-1);if(x+1&lt;w)add(i+1);if(i&gt;=w)add(i-w);if(i+w&lt;n)add(i+w)}
+ return out;
+}
+function stats(d,exclude){let count=0;const bin=new Uint32Array(256);let low=0,high=0;for(let i=0;i&lt;d.length;i+=4){if(exclude?.[i/4])continue;count++;bin[Math.round(.2126*d[i]+.7152*d[i+1]+.0722*d[i+2])]++;if(Math.max(d[i],d[i+1],d[i+2])===0)low++;if(Math.max(d[i],d[i+1],d[i+2])===255)high++}return {bin,low,high,count}}
+function capture(message){lastFrameLabel=message;data=sc.getImageData(0,0,src.width,src.height);mono=true;for(let i=0;i&lt;data.data.length;i+=4){if(data.data[i]!==data.data[i+1]||data.data[i]!==data.data[i+2]){mono=false;break}}for(const k of [&#x27;red&#x27;,&#x27;green&#x27;,&#x27;blue&#x27;])$(k).disabled=mono;mask=borderMask(data);hist0=stats(data.data,$(&#x27;border&#x27;).checked?mask:null);canvas.width=src.width;canvas.height=src.height;$(&#x27;source&#x27;).textContent=message+(mono?&#x27; &#183; Mono&#x27;:&#x27; &#183; RGB&#x27;);queue()}
+function draw(){raf=0;const manual=profile(),auto=frameMeta?.mode===&#x27;Automatic&#x27;&amp;&amp;frameMeta?.profile;
+ const p=$(&#x27;autofollow&#x27;).checked&amp;&amp;auto?{...manual,...auto}:manual;
+ for(const k of Object.keys(defs))$(k+&#x27;o&#x27;).textContent=p[k].toFixed(k===&#x27;black&#x27;||k===&#x27;white&#x27;?3:2);$(&#x27;profile&#x27;).textContent=JSON.stringify({...manual,apply:&#x27;false&#x27;},null,2);if(!data)return;
+ const dst=ctx.createImageData(data.width,data.height),d=dst.data,s=data.data;const [r,g,b]=[p.red,p.green,p.blue].map(v=&gt;table(p,v));
+ for(let i=0;i&lt;d.length;i+=4){d[i]=r[s[i]];d[i+1]=g[s[i+1]];d[i+2]=b[s[i+2]];d[i+3]=255}ctx.putImageData(before?data:dst,0,0);
+ const h=stats(d,$(&#x27;border&#x27;).checked?mask:null),w=768,ht=140;hc.clearRect(0,0,w,ht);hc.strokeStyle=histogramGrid;for(let j=1;j&lt;4;j++){hc.beginPath();hc.moveTo(w*j/4,0);hc.lineTo(w*j/4,ht);hc.stroke()}
+ const top=Math.max(1,...h.bin,...hist0.bin);
+ for(const [a,c] of [[hist0.bin,histogramOriginal],[h.bin,histogramStretched]]){hc.strokeStyle=c;hc.lineWidth=2;hc.beginPath();for(let j=0;j&lt;256;j++){const y=ht-4-Math.log1p(a[j])/Math.log1p(top)*(ht-9);hc[j?&#x27;lineTo&#x27;:&#x27;moveTo&#x27;](j/255*(w-1),y)}hc.stroke()}
+ const n=h.count;$(&#x27;clip&#x27;).textContent=n?&#x27;After stretch: &#x27;+(h.low/n*100).toFixed(1)+&#x27;% black pixels &#183; &#x27;+(h.high/n*100).toFixed(1)+&#x27;% of pixels have at least one clipped channel.&#x27;:&#x27;No pixels to measure. Try turning off the outer-edge filter.&#x27;;
+}
+function setImage(img,message,metadata=null){frameMeta=metadata;const telemetry=metadata?.camera||{};$(&#x27;telemetry&#x27;).textContent=metadata?[telemetry.exp_us!=null?&#x27;Exposure: &#x27;+(telemetry.exp_us/1000).toFixed(2)+&#x27; ms&#x27;:&#x27;&#x27;,telemetry.gain!=null?&#x27;Gain: &#x27;+telemetry.gain:&#x27;&#x27;,metadata.mode===&#x27;Automatic&#x27;?&#x27;Auto processing: &#x27;+({tracking:&#x27;tracking&#x27;,&#x27;tracking (mono)&#x27;:&#x27;tracking (mono)&#x27;,&#x27;held: abrupt brightness change&#x27;:&#x27;holding after a brightness jump&#x27;,&#x27;held: weak or clipped sky sample&#x27;:&#x27;holding: weak or clipped sky sample&#x27;,&#x27;held: mostly black or saturated&#x27;:&#x27;holding: mostly black or saturated&#x27;}[metadata.status]||&#x27;holding previous profile&#x27;):&#x27;Processing: manual&#x27;].filter(Boolean).join(&#x27; &#183; &#x27;):&#x27;&#x27;;$(&#x27;autolabel&#x27;).hidden=!(metadata?.mode===&#x27;Automatic&#x27;&amp;&amp;metadata?.profile);const f=Math.min(1,1050/(img.naturalWidth||img.width),750/(img.naturalHeight||img.height));src.width=Math.max(1,Math.round((img.naturalWidth||img.width)*f));src.height=Math.max(1,Math.round((img.naturalHeight||img.height)*f));sc.fillStyle=&#x27;#000&#x27;;sc.fillRect(0,0,src.width,src.height);sc.drawImage(img,0,0,src.width,src.height);capture(message)}
+function demo(){frameMeta=null;$(&#x27;autolabel&#x27;).hidden=true;$(&#x27;telemetry&#x27;).textContent=&#x27;&#x27;;src.width=900;src.height=600;const d=sc.createImageData(900,600);let seed=123456;const rnd=()=&gt;{seed=(1664525*seed+1013904223)&gt;&gt;&gt;0;return seed/4294967296};for(let y=0;y&lt;600;y++)for(let x=0;x&lt;900;x++){const i=(y*900+x)*4,v=7+22*Math.exp(-Math.pow((y-450+.37*x+38*Math.sin(x/110))/94,2))*(0.5+.5*rnd())+rnd()*5;d.data[i]=v*1.04;d.data[i+1]=v;d.data[i+2]=v*1.27;d.data[i+3]=255}sc.putImageData(d,0,0);for(let i=0;i&lt;1800;i++){const x=rnd()*900,y=rnd()*600,a=rnd()**6;sc.fillStyle=&#x27;rgba(225,234,255,&#x27;+(.03+a*.85)+&#x27;)&#x27;;sc.beginPath();sc.arc(x,y,.23+a*1.55,0,Math.PI*2);sc.fill()}capture(&#x27;Synthetic demo &#183; not a sky capture&#x27;)}
+function stop(){live=false;generation++;clearTimeout(timer);$(&#x27;freeze&#x27;).hidden=true}
+function next(){clearTimeout(timer);if(live&amp;&amp;!document.hidden)timer=setTimeout(refresh,5000)}
+function readPngStudio(buffer){
+ if(buffer.byteLength&lt;45)return null;
+ const data=new Uint8Array(buffer),view=new DataView(buffer);
+ if(view.getUint32(0)!==0x89504e47||view.getUint32(4)!==0x0d0a1a0a)return null;
+ // Our metadata chunk immediately follows IHDR; no need to walk arbitrary chunks.
+ const length=view.getUint32(33);
+ if(view.getUint32(37)!==0x74455874||length&gt;4096||41+length+4&gt;data.length)return null;
+ const decoder=new TextDecoder(),encoded=decoder.decode(data.subarray(41,41+length));
+ const key=&#x27;AllskyStudio&#x27;+String.fromCharCode(0);
+ if(!encoded.startsWith(key))return null;
+ try{
+  const m=JSON.parse(encoded.slice(key.length));
+  if(!m||typeof m!==&#x27;object&#x27;)return null;
+  if(m.profile){
+   const prof={};
+   if(![&#x27;Linear&#x27;,&#x27;Asinh&#x27;,&#x27;Gamma&#x27;,&#x27;Log&#x27;,&#x27;Midtones&#x27;].includes(m.profile.stretch))return null;
+   prof.stretch=m.profile.stretch;
+   for(const [k,[,low,high]] of Object.entries(defs)){
+    const value=m.profile[k];
+    if(!Number.isFinite(value)||value&lt;low||value&gt;high)return null;
+    prof[k]=value;
+   }
+   if(prof.white&lt;=prof.black)return null;
+   m.profile=prof;
+  }
+  return m;
+ }catch{return null}
+}
+async function refresh(){
+ if(!live||loading||document.hidden)return;
+ const phase=bindPhase||$(&#x27;flow&#x27;).value;
+ if(![&#x27;day&#x27;,&#x27;night&#x27;].includes(phase))return;
+ if(embedded&amp;&amp;(!currentContext||!currentContext.frame.getClientRects().length)){next();return}
+ loading=true;const g=generation;
+ try{
+  const response=await fetch(&#x27;/current/image-studio-&#x27;+phase+&#x27;.png&#x27;,{cache:&#x27;no-store&#x27;,credentials:&#x27;same-origin&#x27;});
+  if(!response.ok)throw Error(&#x27;Snapshot not available&#x27;);
+  const stamp=Date.parse(response.headers.get(&#x27;Last-Modified&#x27;)||&#x27;&#x27;);
+  const age=Number.isFinite(stamp)?&#x27; &#183; &#x27;+new Date(stamp).toLocaleString():&#x27;&#x27;;
+  const snapshot=await response.blob(),metadata=readPngStudio(await snapshot.arrayBuffer());
+  const url=URL.createObjectURL(snapshot);
+  try {
+   const img=new Image();img.src=url;await img.decode();
+   if(g===generation&amp;&amp;live)setImage(img,phaseName(phase)+&#x27; &#183; before stretch&#x27;+age,metadata);
+  } finally {URL.revokeObjectURL(url)}
+ }catch{
+  if(g===generation)$(&#x27;source&#x27;).textContent=&#x27;No snapshot for &#x27;+phaseName(phase)+&#x27;. Still showing: &#x27;+lastFrameLabel+&#x27;.&#x27;;
+ }finally{loading=false;next()}
+}
+$(&#x27;file&#x27;).onchange=async e=&gt;{const f=e.target.files[0];if(!f)return;stop();const g=generation;if(f.size&gt;32*1024*1024){$(&#x27;source&#x27;).textContent=&#x27;File is too large (maximum 32 MB).&#x27;;return}const url=URL.createObjectURL(f);try{const img=new Image();img.src=url;await img.decode();if(g===generation)setImage(img,f.name)}catch{if(g===generation)$(&#x27;source&#x27;).textContent=&#x27;Could not open this image.&#x27;}finally{URL.revokeObjectURL(url)}};
+$(&#x27;demo&#x27;).onclick=()=&gt;{stop();demo()};
+$(&#x27;live&#x27;).hidden=!hosted;
+$(&#x27;flow&#x27;).hidden=!hosted||!!bindPhase;
+$(&#x27;live&#x27;).onclick=()=&gt;{stop();live=true;$(&#x27;freeze&#x27;).hidden=false;refresh()};
+$(&#x27;flow&#x27;).onchange=()=&gt;{if(live){stop();live=true;$(&#x27;freeze&#x27;).hidden=false;refresh()}};
+$(&#x27;freeze&#x27;).onclick=()=&gt;{stop();$(&#x27;source&#x27;).textContent+=&#x27; &#183; frozen&#x27;};
+$(&#x27;autofollow&#x27;).onchange=queue;
+$(&#x27;border&#x27;).onchange=()=&gt;{if(data)hist0=stats(data.data,$(&#x27;border&#x27;).checked?mask:null);queue()};
+document.addEventListener(&#x27;visibilitychange&#x27;,()=&gt;{if(document.hidden)clearTimeout(timer);else refresh()});
+if(currentContext){
+ const fields=contextFields(currentContext);
+ if(fields){
+  $(&#x27;moduleBridge&#x27;).hidden=false;
+  $(&#x27;arm&#x27;).checked=fields.apply.checked;
+  $(&#x27;modemode&#x27;).value=fields.mode.value;
+  $(&#x27;autofollow&#x27;).checked=fields.mode.value===&#x27;Automatic&#x27;;
+  $(&#x27;modemode&#x27;).onchange=()=&gt;{$(&#x27;autofollow&#x27;).checked=$(&#x27;modemode&#x27;).value===&#x27;Automatic&#x27;;queue()};
+  if([...$(&#x27;stretch&#x27;).options].some(o=&gt;o.value===fields.stretch.value)) $(&#x27;stretch&#x27;).value=fields.stretch.value;
+  for(const k of Object.keys(defs))if(fields[k].value!==&#x27;&#x27;)$(k).value=fields[k].value;
+  $(&#x27;bridgeStatus&#x27;).textContent=&#x27;Editing &#x27;+phaseName(bindPhase)+&#x27;. Copy your settings, then click Save and Save Flow.&#x27;;
+  $(&#x27;stage&#x27;).onclick=()=&gt;{
+   const fresh=moduleContext(),dest=fresh&amp;&amp;contextFields(fresh);
+   if(!dest||fresh.phase!==bindPhase||fresh.form!==currentContext.form){
+    $(&#x27;bridgeStatus&#x27;).textContent=&#x27;The flow dialog has changed. Close it and open Image Studio again.&#x27;;return;
+   }
+   for(const [k,v] of Object.entries(profile())){
+    dest[k].value=String(v);
+    dest[k].dispatchEvent(new window.parent.Event(&#x27;change&#x27;,{bubbles:true}));
+   }
+   dest.mode.value=$(&#x27;modemode&#x27;).value;
+   dest.mode.dispatchEvent(new window.parent.Event(&#x27;change&#x27;,{bubbles:true}));
+   dest.apply.checked=$(&#x27;arm&#x27;).checked;
+   dest.apply.dispatchEvent(new window.parent.Event(&#x27;change&#x27;,{bubbles:true}));
+   $(&#x27;bridgeStatus&#x27;).textContent=&#x27;Copied to &#x27;+phaseName(bindPhase)+&#x27; but not saved. Click Save, then Save Flow.&#x27;;
+  };
+ }
+}
+
+$(&#x27;before&#x27;).onclick=()=&gt;{before=!before;$(&#x27;before&#x27;).setAttribute(&#x27;aria-pressed&#x27;,before);$(&#x27;before&#x27;).textContent=before?&#x27;Show Stretched&#x27;:&#x27;Show Original&#x27;;queue()};
+$(&#x27;reset&#x27;).onclick=()=&gt;{for(const k of Object.keys(defs))$(k).value=defs[k][4];$(&#x27;stretch&#x27;).value=&#x27;Linear&#x27;;$(&#x27;autofollow&#x27;).checked=false;queue()};$(&#x27;stretch&#x27;).onchange=()=&gt;{$(&#x27;autofollow&#x27;).checked=false;queue()};
+$(&#x27;export&#x27;).onclick=()=&gt;{const blob=new Blob([JSON.stringify({...profile(),apply:&#x27;false&#x27;},null,2)],{type:&#x27;application/json&#x27;}),url=URL.createObjectURL(blob),a=document.createElement(&#x27;a&#x27;);a.href=url;a.download=&#x27;allsky-image-studio-profile.json&#x27;;a.click();setTimeout(()=&gt;URL.revokeObjectURL(url),2000)};
+demo();
+if(currentContext&amp;&amp;hosted)$(&#x27;live&#x27;).onclick();
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+"></iframe>
