@@ -48,8 +48,11 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
 .bar { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; align-items: center; }
 .bar:last-child { margin-bottom: 0; }
 #file { max-width: 100%; color: var(--studio-muted); font: inherit; }
-#sliders label { display: grid; grid-template-columns: 1fr auto; gap: 2px 6px; margin: 8px 0; }
-#sliders input { grid-column: 1/-1; width: 100%; margin: 0; min-height: 17px; }
+.studio-slider { display: grid; grid-template-columns: 1fr auto; gap: 2px 6px; margin: 8px 0; }
+.studio-slider input[type=range] { grid-column: 1/-1; width: 100%; margin: 0; min-height: 17px; }
+.studio-slider .numeric { width: 5.4em; padding: 3px 6px; text-align: right; font-variant-numeric: tabular-nums; }
+.studio-slider .numeric:disabled { opacity: .60; }
+.studio-slider .numeric[aria-invalid=true] { border-color: #db5b58; }
 input[type=range], input[type=checkbox] { accent-color: var(--studio-primary); }
 input[type=checkbox] { margin: 0 4px 0 0; vertical-align: middle; }
 .field { display: grid; gap: 4px; margin: 0 0 8px; }
@@ -66,7 +69,7 @@ output { color: var(--studio-text); font-variant-numeric: tabular-nums; }
 &lt;main&gt;
 &lt;header&gt;
     &lt;h1&gt;Image Studio&lt;/h1&gt;
-    &lt;p class=&quot;subtitle&quot;&gt;&lt;span class=&quot;version&quot;&gt;UI v0.3.2&lt;/span&gt; &#183; Compare the original with a stretch before applying it to your capture flow.&lt;/p&gt;
+    &lt;p class=&quot;subtitle&quot;&gt;&lt;span class=&quot;version&quot;&gt;UI v0.3.5&lt;/span&gt; &#183; Compare the original with a stretch before applying it to your capture flow.&lt;/p&gt;
 &lt;/header&gt;
 &lt;div class=&quot;grid&quot;&gt;
     &lt;div class=&quot;stack&quot;&gt;
@@ -86,7 +89,7 @@ output { color: var(--studio-text); font-variant-numeric: tabular-nums; }
         &lt;section class=&quot;panel&quot; aria-labelledby=&quot;histogram-title&quot;&gt;
             &lt;h2 id=&quot;histogram-title&quot;&gt;Histogram&lt;/h2&gt;
             &lt;canvas id=&quot;hist&quot; width=&quot;768&quot; height=&quot;140&quot; aria-label=&quot;Luminance histogram before and after the stretch&quot;&gt;&lt;/canvas&gt;
-            &lt;div class=&quot;legend&quot;&gt;&lt;span&gt;0 &#183; Black&lt;/span&gt;&lt;span&gt;Gray: original &#183; Blue: stretched&lt;/span&gt;&lt;span&gt;255 &#183; White&lt;/span&gt;&lt;/div&gt;
+            &lt;div class=&quot;legend&quot;&gt;&lt;span&gt;0 &#183; Black&lt;/span&gt;&lt;span&gt;Gray: original &#183; Blue: processed&lt;/span&gt;&lt;span&gt;255 &#183; White&lt;/span&gt;&lt;/div&gt;
             &lt;label class=&quot;check&quot;&gt;&lt;input id=&quot;border&quot; type=&quot;checkbox&quot; checked&gt; Ignore black outer edges&lt;/label&gt;
             &lt;p id=&quot;clip&quot; class=&quot;muted&quot;&gt;&lt;/p&gt;
         &lt;/section&gt;
@@ -96,19 +99,22 @@ output { color: var(--studio-text); font-variant-numeric: tabular-nums; }
             &lt;h2 id=&quot;controls-title&quot;&gt;Image Adjustments&lt;/h2&gt;
             &lt;label class=&quot;field&quot; for=&quot;stretch&quot;&gt;Stretch&lt;select id=&quot;stretch&quot;&gt;&lt;option&gt;Linear&lt;/option&gt;&lt;option&gt;Asinh&lt;/option&gt;&lt;option&gt;Gamma&lt;/option&gt;&lt;option&gt;Log&lt;/option&gt;&lt;option&gt;Midtones&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;
             &lt;div id=&quot;sliders&quot;&gt;&lt;/div&gt;
-            &lt;small&gt;Digital EV adjusts brightness after capture. Allsky controls camera exposure and gain. RGB multipliers are disabled for monochrome previews.&lt;/small&gt;
+            &lt;small&gt;Drag a slider or type a value. Digital EV adjusts brightness after capture. Allsky controls camera exposure and gain. RGB multipliers are disabled for monochrome previews.&lt;/small&gt;
+            &lt;h3&gt;Detail Filters&lt;/h3&gt;
+            &lt;div id=&quot;detailSliders&quot;&gt;&lt;/div&gt;
+            &lt;small&gt;0 = Off. Denoise before stretch; sharpen after. Preview uses the reduced image, so fine detail can differ from the saved frame.&lt;/small&gt;
             &lt;div class=&quot;bar&quot;&gt;&lt;button id=&quot;reset&quot;&gt;Reset&lt;/button&gt;&lt;button id=&quot;export&quot;&gt;Download Profile&lt;/button&gt;&lt;/div&gt;
         &lt;/section&gt;
         &lt;section class=&quot;panel&quot; aria-labelledby=&quot;settings-title&quot;&gt;
             &lt;h2 id=&quot;settings-title&quot;&gt;Flow Settings&lt;/h2&gt;
             &lt;p id=&quot;telemetry&quot; class=&quot;well&quot; role=&quot;status&quot;&gt;&lt;/p&gt;
+            &lt;p id=&quot;performance&quot; class=&quot;well&quot; title=&quot;Pi processing for this frame; excludes capture, preview encoding and saving. Contrast Guard is included in Auto. Output filters are timed only when output processing is on.&quot;&gt;&lt;/p&gt;
             &lt;label class=&quot;check&quot; id=&quot;autolabel&quot; hidden&gt;&lt;input id=&quot;autofollow&quot; type=&quot;checkbox&quot; checked&gt; Show effective automatic profile&lt;/label&gt;
             &lt;div id=&quot;moduleBridge&quot; hidden&gt;
                 &lt;label class=&quot;field&quot; for=&quot;modemode&quot;&gt;Processing Mode&lt;select id=&quot;modemode&quot;&gt;&lt;option value=&quot;Automatic&quot;&gt;Automatic&lt;/option&gt;&lt;option value=&quot;Manual&quot;&gt;Manual&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;
                 &lt;label class=&quot;check&quot;&gt;&lt;input id=&quot;arm&quot; type=&quot;checkbox&quot;&gt; Process Output Image&lt;/label&gt;
-                &lt;button id=&quot;stage&quot; class=&quot;primary&quot;&gt;Copy to Module Settings&lt;/button&gt;
                 &lt;p id=&quot;bridgeStatus&quot; class=&quot;well&quot; role=&quot;status&quot;&gt;&lt;/p&gt;
-                &lt;small&gt;Manual uses these sliders. Automatic chooses its own profile for each capture flow.&lt;/small&gt;
+                &lt;small&gt;Manual uses these sliders. Automatic chooses its own profile for each capture flow. The optional Night Contrast Guard is in the Allsky Flow Settings tab.&lt;/small&gt;
             &lt;/div&gt;
             &lt;details&gt;&lt;summary&gt;Profile Values&lt;/summary&gt;&lt;pre id=&quot;profile&quot;&gt;&lt;/pre&gt;&lt;/details&gt;
         &lt;/section&gt;
@@ -118,7 +124,10 @@ output { color: var(--studio-text); font-variant-numeric: tabular-nums; }
 &lt;script&gt;
 &#x27;use strict&#x27;;
 const $=id=&gt;document.getElementById(id);
-const defs={ev:[&#x27;Digital Exposure (EV)&#x27;,-4,4,.05,0],black:[&#x27;Black Point&#x27;,0,.98,.001,0],white:[&#x27;White Point&#x27;,.001,1,.001,1],strength:[&#x27;Stretch Strength&#x27;,.1,30,.1,3],red:[&#x27;Red&#x27;,.25,4,.01,1],green:[&#x27;Green&#x27;,.25,4,.01,1],blue:[&#x27;Blue&#x27;,.25,4,.01,1]};
+const defs={ev:[&#x27;Digital Exposure (EV)&#x27;,-4,4,.01,0],black:[&#x27;Black Point&#x27;,0,.98,.001,0],white:[&#x27;White Point&#x27;,.001,1,.001,1],strength:[&#x27;Stretch Strength&#x27;,.1,30,.1,3],red:[&#x27;Red&#x27;,.25,4,.01,1],green:[&#x27;Green&#x27;,.25,4,.01,1],blue:[&#x27;Blue&#x27;,.25,4,.01,1]};
+const detailDefs={denoise:[&#x27;Denoise (%)&#x27;,0,100,1,0],sharpen:[&#x27;Sharpen (%)&#x27;,0,100,1,0]}, allDefs={...defs,...detailDefs};
+const detailEdited=new Set();
+let denoiseCache=null;
 let before=false, data=null, mono=false, hist0=null, mask=null, raf=0, generation=0, live=false, timer=0, loading=false, lastFrameLabel=&#x27;Demo&#x27;, frameMeta=null;
 const moduleFileFrame = location.href===&#x27;about:srcdoc&#x27; &amp;&amp; window.frameElement?.hasAttribute(&#x27;data-image-studio-module&#x27;);
 const embedded=moduleFileFrame||new URLSearchParams(location.search||&#x27;&#x27;).get(&#x27;embedded&#x27;)===&#x27;1&#x27;;
@@ -130,17 +139,18 @@ function moduleContext(){
   const form=modal.querySelector(&#x27;#module-editor-settings-form&#x27;);
   const phase=window.parent.document.querySelector(&#x27;#module-editor-config&#x27;)?.value;
   if(!form||![&#x27;day&#x27;,&#x27;night&#x27;].includes(phase))return null;
-  return {form,phase,frame};
+  return {form,phase,frame,modal};
  }catch{return null}
 }
 function contextFields(c){
- const keys=[&#x27;stretch&#x27;,...Object.keys(defs),&#x27;apply&#x27;,&#x27;mode&#x27;];
+ const keys=[&#x27;stretch&#x27;,...Object.keys(allDefs),&#x27;apply&#x27;,&#x27;mode&#x27;];
  const fields=Object.fromEntries(keys.map(k=&gt;[k,c.form.elements.namedItem(&#x27;iq&#x27;+k)]));
  if(keys.some(k=&gt;!fields[k]||typeof fields[k].value!==&#x27;string&#x27;))return null;
  return fields;
 }
 const currentContext=moduleContext();
 const bindPhase=currentContext?.phase;
+const previewEdits=new Set();
 let histogramGrid=&#x27;#344256&#x27;, histogramOriginal=&#x27;#94a3b8&#x27;, histogramStretched=&#x27;#60a5fa&#x27;;
 // An iframe does not inherit Allsky&#x27;s CSS custom properties. Read the palette
 // from this module&#x27;s own frame element, without changing the parent WebUI.
@@ -168,11 +178,62 @@ const hosted=moduleFileFrame ? !!currentContext : /^https?:$/.test(location.prot
 const phaseName=p=&gt;p===&#x27;day&#x27;?&#x27;Daytime Capture&#x27;:&#x27;Nighttime Capture&#x27;;
 
 const canvas=$(&#x27;image&#x27;),ctx=canvas.getContext(&#x27;2d&#x27;,{willReadFrequently:true}),hc=$(&#x27;hist&#x27;).getContext(&#x27;2d&#x27;),src=document.createElement(&#x27;canvas&#x27;),sc=src.getContext(&#x27;2d&#x27;,{willReadFrequently:true});
-for(const [key,[label,min,max,step,value]] of Object.entries(defs)){
-  const l=document.createElement(&#x27;label&#x27;),o=document.createElement(&#x27;output&#x27;),i=document.createElement(&#x27;input&#x27;);
-  l.htmlFor=key;l.append(document.createTextNode(label));o.id=key+&#x27;o&#x27;;l.append(o);i.id=key;i.type=&#x27;range&#x27;;i.min=min;i.max=max;i.step=step;i.value=value;l.append(i);$(&#x27;sliders&#x27;).append(l);i.addEventListener(&#x27;input&#x27;,()=&gt;{$(&#x27;autofollow&#x27;).checked=false;queue()});
+const typing=new Set();
+function formatValue(key,v){
+ return Number(v).toFixed(key===&#x27;black&#x27;||key===&#x27;white&#x27;?3:key in detailDefs?0:2);
 }
-function profile(){const p={stretch:$(&#x27;stretch&#x27;).value};for(const k of Object.keys(defs))p[k]=mono&amp;&amp;[&#x27;red&#x27;,&#x27;green&#x27;,&#x27;blue&#x27;].includes(k)?1:Number($(k).value);p.white=Math.max(p.white,p.black+.001);return p}
+function setToneDraft(key){
+ noteEdit(key);
+ if(key in detailDefs)detailEdited.add(key);else $(&#x27;autofollow&#x27;).checked=false;
+ queue();
+}
+for(const [key,[label,min,max,step,value]] of Object.entries(allDefs)){
+ const row=document.createElement(&#x27;div&#x27;),l=document.createElement(&#x27;label&#x27;);
+ const n=document.createElement(&#x27;input&#x27;),i=document.createElement(&#x27;input&#x27;);
+ row.className=&#x27;studio-slider&#x27;;
+ l.htmlFor=key;l.append(document.createTextNode(label));
+ n.id=key+&#x27;o&#x27;;n.type=&#x27;text&#x27;;n.inputMode=key in detailDefs?&#x27;numeric&#x27;:&#x27;decimal&#x27;;
+ n.className=&#x27;numeric&#x27;;n.setAttribute(&#x27;aria-label&#x27;,label+&#x27; numeric value&#x27;);
+ n.autocomplete=&#x27;off&#x27;;n.spellcheck=false;n.value=formatValue(key,value);
+ i.id=key;i.type=&#x27;range&#x27;;i.min=min;i.max=max;i.step=step;i.value=value;
+ row.append(l,n,i);$(key in detailDefs?&#x27;detailSliders&#x27;:&#x27;sliders&#x27;).append(row);
+ i.addEventListener(&#x27;input&#x27;,()=&gt;{typing.delete(key);setToneDraft(key)});
+ n.addEventListener(&#x27;focus&#x27;,()=&gt;typing.add(key));
+ n.addEventListener(&#x27;input&#x27;,()=&gt;{
+  const text=n.value.trim().replace(&#x27;,&#x27;,&#x27;.&#x27;);
+  const num=/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(text)?Number(text):NaN;
+  if(!Number.isFinite(num)||num&lt;min||num&gt;max){n.setAttribute(&#x27;aria-invalid&#x27;,&#x27;true&#x27;);return}
+  n.setAttribute(&#x27;aria-invalid&#x27;,&#x27;false&#x27;);i.value=String(num);setToneDraft(key);
+ });
+ n.addEventListener(&#x27;blur&#x27;,()=&gt;{typing.delete(key);n.setAttribute(&#x27;aria-invalid&#x27;,&#x27;false&#x27;);queue()});
+ n.addEventListener(&#x27;keydown&#x27;,e=&gt;{if(e.key===&#x27;Enter&#x27;){e.preventDefault();n.blur()}});
+}
+function noteEdit(key){if(currentContext)previewEdits.add(key)}
+function profile(){const p={stretch:$(&#x27;stretch&#x27;).value};for(const k of Object.keys(allDefs))p[k]=mono&amp;&amp;[&#x27;red&#x27;,&#x27;green&#x27;,&#x27;blue&#x27;].includes(k)?1:Number($(k).value);p.white=Math.max(p.white,p.black+.001);return p}
+function selectedDetail(key,manual){
+ const saved=frameMeta?.detail?.[key];
+ return !currentContext&amp;&amp;!detailEdited.has(key)&amp;&amp;Number.isFinite(saved)?Math.min(100,Math.max(0,saved)):manual[key];
+}
+function detailRgba(src,w,h,amount,sharp){
+ if(!amount)return src;
+ const out=new Uint8ClampedArray(src.length);
+ const weight=sharp ? .35*amount/100 : -.65*amount/100;
+ for(let y=0;y&lt;h;y++){
+  const row=y*w*4, up=Math.max(0,y-1)*w*4, down=Math.min(h-1,y+1)*w*4;
+  for(let x=0;x&lt;w;x++){
+   const j=x*4,l=Math.max(0,x-1)*4,r=Math.min(w-1,x+1)*4,i=row+j;
+   if(Math.max(src[i],src[i+1],src[i+2])&lt;=2||Math.max(src[i],src[i+1],src[i+2])===255){
+    out[i]=src[i];out[i+1]=src[i+1];out[i+2]=src[i+2];out[i+3]=255;continue;
+   }
+   const residual=c=&gt;src[i+c]-((src[up+l+c]+2*src[up+j+c]+src[up+r+c]+2*src[row+l+c]+4*src[i+c]+2*src[row+r+c]+src[down+l+c]+2*src[down+j+c]+src[down+r+c]+8)&gt;&gt;4);
+   const a=residual(0),b=residual(1),c=residual(2),peak=Math.max(Math.abs(a),Math.abs(b),Math.abs(c));
+   const gain=weight*(sharp?Math.max(0,Math.min(1,(peak-3)/3)):Math.max(0,1-(peak/12)**2));
+   const delta=v=&gt;sharp?Math.max(-5,Math.min(5,v*gain)):v*gain;
+   out[i]=Math.floor(src[i]+delta(a)+.5);out[i+1]=Math.floor(src[i+1]+delta(b)+.5);out[i+2]=Math.floor(src[i+2]+delta(c)+.5);out[i+3]=255;
+  }
+ }
+ return out;
+}
 function table(p,wb){const a=new Uint8ClampedArray(256);const clip=x=&gt;Math.max(0,Math.min(1,x));const s=p.strength,m=1/(1+s);for(let i=0;i&lt;256;i++){let x=clip((i/255*2**p.ev*wb-p.black)/(p.white-p.black));if(p.stretch===&#x27;Asinh&#x27;)x=Math.asinh(s*x)/Math.asinh(s);if(p.stretch===&#x27;Gamma&#x27;)x=x**(1/s);if(p.stretch===&#x27;Log&#x27;)x=Math.log1p(s*x)/Math.log1p(s);if(p.stretch===&#x27;Midtones&#x27;)x=(1-m)*x/(m+(1-2*m)*x);a[i]=Math.round(255*x)}return a}
 function queue(){if(!raf)raf=requestAnimationFrame(draw)}
 // Reject only near-black pixels connected to the outside of the frame.
@@ -186,19 +247,35 @@ function borderMask(frame){
  return out;
 }
 function stats(d,exclude){let count=0;const bin=new Uint32Array(256);let low=0,high=0;for(let i=0;i&lt;d.length;i+=4){if(exclude?.[i/4])continue;count++;bin[Math.round(.2126*d[i]+.7152*d[i+1]+.0722*d[i+2])]++;if(Math.max(d[i],d[i+1],d[i+2])===0)low++;if(Math.max(d[i],d[i+1],d[i+2])===255)high++}return {bin,low,high,count}}
-function capture(message){lastFrameLabel=message;data=sc.getImageData(0,0,src.width,src.height);mono=true;for(let i=0;i&lt;data.data.length;i+=4){if(data.data[i]!==data.data[i+1]||data.data[i]!==data.data[i+2]){mono=false;break}}for(const k of [&#x27;red&#x27;,&#x27;green&#x27;,&#x27;blue&#x27;])$(k).disabled=mono;mask=borderMask(data);hist0=stats(data.data,$(&#x27;border&#x27;).checked?mask:null);canvas.width=src.width;canvas.height=src.height;$(&#x27;source&#x27;).textContent=message+(mono?&#x27; &#183; Mono&#x27;:&#x27; &#183; RGB&#x27;);queue()}
+function capture(message){lastFrameLabel=message;denoiseCache=null;data=sc.getImageData(0,0,src.width,src.height);mono=true;for(let i=0;i&lt;data.data.length;i+=4){if(data.data[i]!==data.data[i+1]||data.data[i]!==data.data[i+2]){mono=false;break}}for(const k of [&#x27;red&#x27;,&#x27;green&#x27;,&#x27;blue&#x27;])$(k).disabled=mono;mask=borderMask(data);hist0=stats(data.data,$(&#x27;border&#x27;).checked?mask:null);canvas.width=src.width;canvas.height=src.height;$(&#x27;source&#x27;).textContent=message+(mono?&#x27; &#183; Mono&#x27;:&#x27; &#183; RGB&#x27;);queue()}
 function draw(){raf=0;const manual=profile(),auto=frameMeta?.mode===&#x27;Automatic&#x27;&amp;&amp;frameMeta?.profile;
- const p=$(&#x27;autofollow&#x27;).checked&amp;&amp;auto?{...manual,...auto}:manual;
- for(const k of Object.keys(defs))$(k+&#x27;o&#x27;).textContent=p[k].toFixed(k===&#x27;black&#x27;||k===&#x27;white&#x27;?3:2);$(&#x27;profile&#x27;).textContent=JSON.stringify({...manual,apply:&#x27;false&#x27;},null,2);if(!data)return;
- const dst=ctx.createImageData(data.width,data.height),d=dst.data,s=data.data;const [r,g,b]=[p.red,p.green,p.blue].map(v=&gt;table(p,v));
- for(let i=0;i&lt;d.length;i+=4){d[i]=r[s[i]];d[i+1]=g[s[i+1]];d[i+2]=b[s[i+2]];d[i+3]=255}ctx.putImageData(before?data:dst,0,0);
+ const detail=Object.fromEntries(Object.keys(detailDefs).map(k=&gt;[k,selectedDetail(k,manual)]));
+ const p={...manual,...($(&#x27;autofollow&#x27;).checked&amp;&amp;auto?auto:{}),...detail};
+ for(const k of Object.keys(allDefs)){
+  const input=$(k+&#x27;o&#x27;);input.disabled=$(k).disabled;
+  if(!typing.has(k))input.value=formatValue(k,p[k]);
+  if(k in detailDefs&amp;&amp;!currentContext&amp;&amp;!detailEdited.has(k))$(k).value=p[k];
+ }
+ $(&#x27;profile&#x27;).textContent=JSON.stringify({...manual,...detail,apply:&#x27;false&#x27;},null,2);if(!data)return;
+ const dst=ctx.createImageData(data.width,data.height),w0=data.width,h0=data.height;
+ if(p.denoise&amp;&amp;denoiseCache?.amount!==p.denoise)denoiseCache={amount:p.denoise,data:detailRgba(data.data,w0,h0,p.denoise,false)};
+ const srcData=p.denoise?denoiseCache.data:data.data;
+ const [r,g,b]=[p.red,p.green,p.blue].map(v=&gt;table(p,v));
+ for(let i=0;i&lt;dst.data.length;i+=4){dst.data[i]=r[srcData[i]];dst.data[i+1]=g[srcData[i+1]];dst.data[i+2]=b[srcData[i+2]];dst.data[i+3]=255}
+ if(p.sharpen)dst.data.set(detailRgba(dst.data,w0,h0,p.sharpen,true));
+ const d=dst.data;ctx.putImageData(before?data:dst,0,0);
  const h=stats(d,$(&#x27;border&#x27;).checked?mask:null),w=768,ht=140;hc.clearRect(0,0,w,ht);hc.strokeStyle=histogramGrid;for(let j=1;j&lt;4;j++){hc.beginPath();hc.moveTo(w*j/4,0);hc.lineTo(w*j/4,ht);hc.stroke()}
  const top=Math.max(1,...h.bin,...hist0.bin);
  for(const [a,c] of [[hist0.bin,histogramOriginal],[h.bin,histogramStretched]]){hc.strokeStyle=c;hc.lineWidth=2;hc.beginPath();for(let j=0;j&lt;256;j++){const y=ht-4-Math.log1p(a[j])/Math.log1p(top)*(ht-9);hc[j?&#x27;lineTo&#x27;:&#x27;moveTo&#x27;](j/255*(w-1),y)}hc.stroke()}
- const n=h.count;$(&#x27;clip&#x27;).textContent=n?&#x27;After stretch: &#x27;+(h.low/n*100).toFixed(1)+&#x27;% black pixels &#183; &#x27;+(h.high/n*100).toFixed(1)+&#x27;% of pixels have at least one clipped channel.&#x27;:&#x27;No pixels to measure. Try turning off the outer-edge filter.&#x27;;
+ const n=h.count;$(&#x27;clip&#x27;).textContent=n?&#x27;After processing: &#x27;+(h.low/n*100).toFixed(1)+&#x27;% black pixels &#183; &#x27;+(h.high/n*100).toFixed(1)+&#x27;% of pixels have at least one clipped channel.&#x27;:&#x27;No pixels to measure. Try turning off the outer-edge filter.&#x27;;
 }
-function setImage(img,message,metadata=null){frameMeta=metadata;const telemetry=metadata?.camera||{};$(&#x27;telemetry&#x27;).textContent=metadata?[telemetry.exp_us!=null?&#x27;Exposure: &#x27;+(telemetry.exp_us/1000).toFixed(2)+&#x27; ms&#x27;:&#x27;&#x27;,telemetry.gain!=null?&#x27;Gain: &#x27;+telemetry.gain:&#x27;&#x27;,metadata.mode===&#x27;Automatic&#x27;?&#x27;Auto processing: &#x27;+({tracking:&#x27;tracking&#x27;,&#x27;tracking (mono)&#x27;:&#x27;tracking (mono)&#x27;,&#x27;held: abrupt brightness change&#x27;:&#x27;holding after a brightness jump&#x27;,&#x27;held: weak or clipped sky sample&#x27;:&#x27;holding: weak or clipped sky sample&#x27;,&#x27;held: mostly black or saturated&#x27;:&#x27;holding: mostly black or saturated&#x27;}[metadata.status]||&#x27;holding previous profile&#x27;):&#x27;Processing: manual&#x27;].filter(Boolean).join(&#x27; &#183; &#x27;):&#x27;&#x27;;$(&#x27;autolabel&#x27;).hidden=!(metadata?.mode===&#x27;Automatic&#x27;&amp;&amp;metadata?.profile);const f=Math.min(1,1050/(img.naturalWidth||img.width),750/(img.naturalHeight||img.height));src.width=Math.max(1,Math.round((img.naturalWidth||img.width)*f));src.height=Math.max(1,Math.round((img.naturalHeight||img.height)*f));sc.fillStyle=&#x27;#000&#x27;;sc.fillRect(0,0,src.width,src.height);sc.drawImage(img,0,0,src.width,src.height);capture(message)}
-function demo(){frameMeta=null;$(&#x27;autolabel&#x27;).hidden=true;$(&#x27;telemetry&#x27;).textContent=&#x27;&#x27;;src.width=900;src.height=600;const d=sc.createImageData(900,600);let seed=123456;const rnd=()=&gt;{seed=(1664525*seed+1013904223)&gt;&gt;&gt;0;return seed/4294967296};for(let y=0;y&lt;600;y++)for(let x=0;x&lt;900;x++){const i=(y*900+x)*4,v=7+22*Math.exp(-Math.pow((y-450+.37*x+38*Math.sin(x/110))/94,2))*(0.5+.5*rnd())+rnd()*5;d.data[i]=v*1.04;d.data[i+1]=v;d.data[i+2]=v*1.27;d.data[i+3]=255}sc.putImageData(d,0,0);for(let i=0;i&lt;1800;i++){const x=rnd()*900,y=rnd()*600,a=rnd()**6;sc.fillStyle=&#x27;rgba(225,234,255,&#x27;+(.03+a*.85)+&#x27;)&#x27;;sc.beginPath();sc.arc(x,y,.23+a*1.55,0,Math.PI*2);sc.fill()}capture(&#x27;Synthetic demo &#183; not a sky capture&#x27;)}
+function showPerformance(timing){
+ const keys={total_ms:&#x27;Pi processing&#x27;,auto_ms:&#x27;Auto&#x27;,guard_ms:&#x27;Contrast Guard (included)&#x27;,denoise_ms:&#x27;Denoise&#x27;,stretch_ms:&#x27;Output stretch&#x27;,sharpen_ms:&#x27;Sharpen&#x27;};
+ $(&#x27;performance&#x27;).textContent=Object.entries(keys).filter(([k])=&gt;Number.isFinite(timing?.[k])&amp;&amp;timing[k]&gt;=0)
+  .map(([k,label])=&gt;label+&#x27;: &#x27;+timing[k].toFixed(2)+&#x27; ms&#x27;).join(&#x27; &#183; &#x27;);
+}
+function setImage(img,message,metadata=null){frameMeta=metadata;showPerformance(metadata?.timing);const telemetry=metadata?.camera||{};$(&#x27;telemetry&#x27;).textContent=metadata?[telemetry.exp_us!=null?&#x27;Exposure: &#x27;+(telemetry.exp_us/1000).toFixed(2)+&#x27; ms&#x27;:&#x27;&#x27;,telemetry.gain!=null?&#x27;Gain: &#x27;+telemetry.gain:&#x27;&#x27;,metadata.mode===&#x27;Automatic&#x27;?&#x27;Auto processing: &#x27;+({tracking:&#x27;tracking&#x27;,&#x27;tracking (mono)&#x27;:&#x27;tracking (mono)&#x27;,&#x27;held: abrupt brightness change&#x27;:&#x27;holding after a brightness jump&#x27;,&#x27;held: weak or clipped sky sample&#x27;:&#x27;holding: weak or clipped sky sample&#x27;,&#x27;held: mostly black or saturated&#x27;:&#x27;holding: mostly black or saturated&#x27;}[metadata.status]||&#x27;holding previous profile&#x27;):&#x27;Processing: manual&#x27;].filter(Boolean).join(&#x27; &#183; &#x27;):&#x27;&#x27;;if(metadata?.contrast_guard)$(&#x27;telemetry&#x27;).textContent+=&#x27; &#183; &#x27;+metadata.contrast_guard;$(&#x27;autolabel&#x27;).hidden=!(metadata?.mode===&#x27;Automatic&#x27;&amp;&amp;metadata?.profile);const f=Math.min(1,1050/(img.naturalWidth||img.width),750/(img.naturalHeight||img.height));src.width=Math.max(1,Math.round((img.naturalWidth||img.width)*f));src.height=Math.max(1,Math.round((img.naturalHeight||img.height)*f));sc.fillStyle=&#x27;#000&#x27;;sc.fillRect(0,0,src.width,src.height);sc.drawImage(img,0,0,src.width,src.height);capture(message)}
+function demo(){frameMeta=null;showPerformance(null);$(&#x27;autolabel&#x27;).hidden=true;$(&#x27;telemetry&#x27;).textContent=&#x27;&#x27;;src.width=900;src.height=600;const d=sc.createImageData(900,600);let seed=123456;const rnd=()=&gt;{seed=(1664525*seed+1013904223)&gt;&gt;&gt;0;return seed/4294967296};for(let y=0;y&lt;600;y++)for(let x=0;x&lt;900;x++){const i=(y*900+x)*4,v=7+22*Math.exp(-Math.pow((y-450+.37*x+38*Math.sin(x/110))/94,2))*(0.5+.5*rnd())+rnd()*5;d.data[i]=v*1.04;d.data[i+1]=v;d.data[i+2]=v*1.27;d.data[i+3]=255}sc.putImageData(d,0,0);for(let i=0;i&lt;1800;i++){const x=rnd()*900,y=rnd()*600,a=rnd()**6;sc.fillStyle=&#x27;rgba(225,234,255,&#x27;+(.03+a*.85)+&#x27;)&#x27;;sc.beginPath();sc.arc(x,y,.23+a*1.55,0,Math.PI*2);sc.fill()}capture(&#x27;Synthetic demo &#183; not a sky capture&#x27;)}
 function stop(){live=false;generation++;clearTimeout(timer);$(&#x27;freeze&#x27;).hidden=true}
 function next(){clearTimeout(timer);if(live&amp;&amp;!document.hidden)timer=setTimeout(refresh,5000)}
 function readPngStudio(buffer){
@@ -262,35 +339,64 @@ $(&#x27;border&#x27;).onchange=()=&gt;{if(data)hist0=stats(data.data,$(&#x27;bor
 document.addEventListener(&#x27;visibilitychange&#x27;,()=&gt;{if(document.hidden)clearTimeout(timer);else refresh()});
 if(currentContext){
  const fields=contextFields(currentContext);
- if(fields){
+ const save=currentContext.modal?.querySelector(&#x27;#module-settings-dialog-save&#x27;);
+ if(fields&amp;&amp;save){
+  const read=(k,e)=&gt;k===&#x27;apply&#x27;?e.checked:e.value;
+  const control=k=&gt;$(k===&#x27;mode&#x27;?&#x27;modemode&#x27;:k===&#x27;apply&#x27;?&#x27;arm&#x27;:k);
+  // Only edits made in this preview are staged. Changes in native tabs keep
+  // priority, including when a native edit happened after opening the preview.
+  const baseline=Object.fromEntries(Object.entries(fields).map(([k,e])=&gt;[k,read(k,e)]));
+  for(const [k,e] of Object.entries(fields)){
+   e.addEventListener(&#x27;change&#x27;,()=&gt;{
+    previewEdits.delete(k);
+    baseline[k]=read(k,e);
+    if(k===&#x27;apply&#x27;)control(k).checked=e.checked;
+    else if(e.value!==&#x27;&#x27;)control(k).value=e.value;
+    if(k===&#x27;mode&#x27;)$(&#x27;autofollow&#x27;).checked=e.value===&#x27;Automatic&#x27;;
+    queue();
+   });
+  }
   $(&#x27;moduleBridge&#x27;).hidden=false;
   $(&#x27;arm&#x27;).checked=fields.apply.checked;
+  $(&#x27;arm&#x27;).onchange=()=&gt;noteEdit(&#x27;apply&#x27;);
   $(&#x27;modemode&#x27;).value=fields.mode.value;
   $(&#x27;autofollow&#x27;).checked=fields.mode.value===&#x27;Automatic&#x27;;
-  $(&#x27;modemode&#x27;).onchange=()=&gt;{$(&#x27;autofollow&#x27;).checked=$(&#x27;modemode&#x27;).value===&#x27;Automatic&#x27;;queue()};
+  $(&#x27;modemode&#x27;).onchange=()=&gt;{noteEdit(&#x27;mode&#x27;);$(&#x27;autofollow&#x27;).checked=$(&#x27;modemode&#x27;).value===&#x27;Automatic&#x27;;queue()};
   if([...$(&#x27;stretch&#x27;).options].some(o=&gt;o.value===fields.stretch.value)) $(&#x27;stretch&#x27;).value=fields.stretch.value;
-  for(const k of Object.keys(defs))if(fields[k].value!==&#x27;&#x27;)$(k).value=fields[k].value;
-  $(&#x27;bridgeStatus&#x27;).textContent=&#x27;Editing &#x27;+phaseName(bindPhase)+&#x27;. Copy your settings, then click Save and Save Flow.&#x27;;
-  $(&#x27;stage&#x27;).onclick=()=&gt;{
+  for(const k of Object.keys(allDefs))if(fields[k].value!==&#x27;&#x27;)$(k).value=fields[k].value;
+  $(&#x27;bridgeStatus&#x27;).textContent=&#x27;Editing &#x27;+phaseName(bindPhase)+&#x27;. Click Save here, then Save Flow in Allsky.&#x27;;
+  const stageOnSave=()=&gt;{
    const fresh=moduleContext(),dest=fresh&amp;&amp;contextFields(fresh);
-   if(!dest||fresh.phase!==bindPhase||fresh.form!==currentContext.form){
-    $(&#x27;bridgeStatus&#x27;).textContent=&#x27;The flow dialog has changed. Close it and open Image Studio again.&#x27;;return;
+   if(!dest||fresh.phase!==bindPhase||fresh.form!==currentContext.form)return;
+   for(const k of previewEdits){
+    const value=control(k);
+    if(!value||value.disabled||read(k,dest[k])!==baseline[k])continue;
+    if(k===&#x27;apply&#x27;)dest[k].checked=value.checked;
+    else dest[k].value=value.value;
    }
-   for(const [k,v] of Object.entries(profile())){
-    dest[k].value=String(v);
-    dest[k].dispatchEvent(new window.parent.Event(&#x27;change&#x27;,{bubbles:true}));
-   }
-   dest.mode.value=$(&#x27;modemode&#x27;).value;
-   dest.mode.dispatchEvent(new window.parent.Event(&#x27;change&#x27;,{bubbles:true}));
-   dest.apply.checked=$(&#x27;arm&#x27;).checked;
-   dest.apply.dispatchEvent(new window.parent.Event(&#x27;change&#x27;,{bubbles:true}));
-   $(&#x27;bridgeStatus&#x27;).textContent=&#x27;Copied to &#x27;+phaseName(bindPhase)+&#x27; but not saved. Click Save, then Save Flow.&#x27;;
+   $(&#x27;bridgeStatus&#x27;).textContent=&#x27;Settings copied to &#x27;+phaseName(bindPhase)+&#x27;. Finish with Save Flow in Allsky.&#x27;;
   };
+  // Allsky handles Save on a delegated bubbling listener. Stage these fields
+  // first on the actual Save button; never touch fields on Cancel or auto-save.
+  save.addEventListener(&#x27;click&#x27;,stageOnSave,true);
+  // Keep the native form controls for Allsky to persist. Hide their duplicate
+  // rows only once the preview and Save binding are ready.
+  const hiddenRows=[];
+  for(const k of [&#x27;stretch&#x27;,...Object.keys(allDefs)]){
+   const wrapper=fields[k].closest?.(&#x27;.form-group&#x27;);
+   if(wrapper?.id===fields[k].name+&#x27;-wrapper&#x27;&amp;&amp;!wrapper.contains(currentContext.frame)){
+    hiddenRows.push([wrapper,wrapper.hidden,wrapper.style.display]);wrapper.hidden=true;wrapper.style.display=&#x27;none&#x27;;
+   }
+  }
+  window.addEventListener(&#x27;pagehide&#x27;,()=&gt;{
+   save.removeEventListener(&#x27;click&#x27;,stageOnSave,true);
+   for(const [wrapper,wasHidden,display] of hiddenRows){wrapper.hidden=wasHidden;wrapper.style.display=display;}
+  },{once:true});
  }
 }
 
-$(&#x27;before&#x27;).onclick=()=&gt;{before=!before;$(&#x27;before&#x27;).setAttribute(&#x27;aria-pressed&#x27;,before);$(&#x27;before&#x27;).textContent=before?&#x27;Show Stretched&#x27;:&#x27;Show Original&#x27;;queue()};
-$(&#x27;reset&#x27;).onclick=()=&gt;{for(const k of Object.keys(defs))$(k).value=defs[k][4];$(&#x27;stretch&#x27;).value=&#x27;Linear&#x27;;$(&#x27;autofollow&#x27;).checked=false;queue()};$(&#x27;stretch&#x27;).onchange=()=&gt;{$(&#x27;autofollow&#x27;).checked=false;queue()};
+$(&#x27;before&#x27;).onclick=()=&gt;{before=!before;$(&#x27;before&#x27;).setAttribute(&#x27;aria-pressed&#x27;,before);$(&#x27;before&#x27;).textContent=before?&#x27;Show Processed&#x27;:&#x27;Show Original&#x27;;queue()};
+$(&#x27;reset&#x27;).onclick=()=&gt;{for(const k of Object.keys(allDefs)){if(!$(k).disabled){$(k).value=allDefs[k][4];noteEdit(k);if(k in detailDefs)detailEdited.add(k)}}$(&#x27;stretch&#x27;).value=&#x27;Linear&#x27;;noteEdit(&#x27;stretch&#x27;);$(&#x27;autofollow&#x27;).checked=false;queue()};$(&#x27;stretch&#x27;).onchange=()=&gt;{noteEdit(&#x27;stretch&#x27;);$(&#x27;autofollow&#x27;).checked=false;queue()};
 $(&#x27;export&#x27;).onclick=()=&gt;{const blob=new Blob([JSON.stringify({...profile(),apply:&#x27;false&#x27;},null,2)],{type:&#x27;application/json&#x27;}),url=URL.createObjectURL(blob),a=document.createElement(&#x27;a&#x27;);a.href=url;a.download=&#x27;allsky-image-studio-profile.json&#x27;;a.click();setTimeout(()=&gt;URL.revokeObjectURL(url),2000)};
 demo();
 if(currentContext&amp;&amp;hosted)$(&#x27;live&#x27;).onclick();
