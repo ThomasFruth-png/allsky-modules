@@ -1,5 +1,23 @@
 
 <style>
+/* Keep the native Variables table inside the Rotate Image dialog. */
+#module-settings-dialog:is([data-module="allsky_rotate.py"],[data-module="allsky_rotate"],[data-module="rotate"]) #as-module-var-list,
+#module-settings-dialog:is([data-module="allsky_rotate.py"],[data-module="allsky_rotate"],[data-module="rotate"]) #as-module-var-list-table_wrapper {
+    min-width: 0;
+    max-width: 100%;
+}
+#module-settings-dialog:is([data-module="allsky_rotate.py"],[data-module="allsky_rotate"],[data-module="rotate"]) #as-module-var-list-table {
+    table-layout: fixed;
+    width: 100% !important;
+    max-width: 100%;
+}
+#module-settings-dialog:is([data-module="allsky_rotate.py"],[data-module="allsky_rotate"],[data-module="rotate"]) #as-module-var-list-table :is(th,td) {
+    padding: .35em .55em;
+    vertical-align: top;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+}
+
 @font-face{font-family:RotCompass-ar;font-weight:700;src:url(/allsky/rotator-compass-fonts/ar.ttf) format('truetype');}
 @font-face{font-family:RotCompass-he;font-weight:700;src:url(/allsky/rotator-compass-fonts/he.ttf) format('truetype');}
 @font-face{font-family:RotCompass-hi;font-weight:700;src:url(/allsky/rotator-compass-fonts/hi.ttf) format('truetype');}
@@ -570,7 +588,7 @@
 
     <div id="rot-header">
         <h3>Rotate Image</h3>
-        <p id="rot-resolution-header">UI v1.0.0-dev.4 · Detecting resolution...</p>
+        <p id="rot-resolution-header">UI v1.0.0-dev.5 · Detecting resolution...</p>
     </div>
 
     <div id="rot-layout">
@@ -1223,7 +1241,7 @@
             );
 
             get(&#x27;rot-resolution-header&#x27;).textContent=
-                &#x27;UI v1.0.0-dev.4 | &#x27;+w+&#x27; x &#x27;+h+&#x27; px | &#x27;+
+                &#x27;UI v1.0.0-dev.5 | &#x27;+w+&#x27; x &#x27;+h+&#x27; px | &#x27;+
                 s.resolution_mode.toUpperCase();
 
             var lines=get(&#x27;rot-crosshair&#x27;).querySelectorAll(&#x27;line&#x27;);
@@ -1735,6 +1753,14 @@ function refineOpticalCircle(gray,w,h,seed){
         offset=get(&#x27;rot-mask-edge-offset&#x27;);
     var optical=null,proposal=null;
     function status(text){message.textContent=text;}
+    var maskEnabledBeforeDetection=null;
+    function restoreMaskAfterDetection(){
+        var previous=maskEnabledBeforeDetection;
+        maskEnabledBeforeDetection=null;
+        if(previous!==null &amp;&amp; root.state.mask_enabled!==previous){
+            root.update(&#x27;mask_enabled&#x27;,previous);
+        }
+    }
     function detectState(state,text){
         var labels={
             ready:&#x27;Detect Image Circle&#x27;,running:&#x27;Detecting…&#x27;,
@@ -1745,6 +1771,7 @@ function refineOpticalCircle(gray,w,h,seed){
         detect.textContent=labels[state];
         detect.disabled=state===&#x27;running&#x27;;
         detect.setAttribute(&#x27;aria-busy&#x27;,String(detect.disabled));
+        if(state===&#x27;failed&#x27;)restoreMaskAfterDetection();
         if(text!==undefined)status(text);
     }
     function edgePx(){
@@ -1761,6 +1788,7 @@ function refineOpticalCircle(gray,w,h,seed){
     function clear(){optical=null;proposal=null;setVisible(false);}
     root.clearMaskSuggestionForManualEdit=function(){
         if(optical || detect.dataset.detectState===&#x27;running&#x27;){
+            maskEnabledBeforeDetection=null;
             clear();
             detectState(&#x27;ready&#x27;,&#x27;Manual diameter adjustment. Run Detect Image Circle again for a new suggestion.&#x27;);
         }
@@ -1770,7 +1798,7 @@ function refineOpticalCircle(gray,w,h,seed){
         if(!optical)return;
         if(w!==optical.w || h!==optical.h ||
             !root.detected || w!==root.detected.width || h!==root.detected.height){
-            clear();detectState(&#x27;ready&#x27;,&#x27;Resolution changed. Run detection again.&#x27;);return;
+            clear();restoreMaskAfterDetection();detectState(&#x27;ready&#x27;,&#x27;Resolution changed. Run detection again.&#x27;);return;
         }
         var a=angle*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
         var x=optical.x-px,y=optical.y-py;
@@ -1801,6 +1829,10 @@ function refineOpticalCircle(gray,w,h,seed){
     offset.onkeydown=function(e){if(e.key===&#x27;Enter&#x27;){e.preventDefault();offset.blur();}};
     detect.onclick=function(){
         clear();
+        if(maskEnabledBeforeDetection===null){
+            maskEnabledBeforeDetection=root.state.mask_enabled;
+        }
+        if(!root.state.mask_enabled)root.update(&#x27;mask_enabled&#x27;,1);
         detectState(&#x27;running&#x27;,&#x27;Looking for the lens rim…&#x27;);
         // Paint the busy state before reading and analysing image pixels.
         requestAnimationFrame(function(){
@@ -1846,7 +1878,7 @@ function refineOpticalCircle(gray,w,h,seed){
     }
     use.onclick=function(){
         if(!proposal)return;
-        var p=proposal;clear();
+        var p=proposal;maskEnabledBeforeDetection=null;clear();
         root.update(&#x27;mask_diameter&#x27;,p.d);
         root.update(&#x27;mask_offset_x&#x27;,p.x);
         root.update(&#x27;mask_offset_y&#x27;,p.y);
@@ -1854,7 +1886,10 @@ function refineOpticalCircle(gray,w,h,seed){
         root.render();
         detectState(&#x27;applied&#x27;,&#x27;Added to this draft. Click Save and then Save Configuration to keep it.&#x27;);
     };
-    cancel.onclick=function(){clear();detectState(&#x27;ready&#x27;,&#x27;Suggestion discarded. Nothing changed.&#x27;);};
+    cancel.onclick=function(){
+        clear();restoreMaskAfterDetection();
+        detectState(&#x27;ready&#x27;,&#x27;Suggestion discarded. Nothing changed.&#x27;);
+    };
 })();
 
         (function(){
@@ -1868,7 +1903,7 @@ function refineOpticalCircle(gray,w,h,seed){
                 flowHint=get(&#x27;rot-cal-flow-hint&#x27;),
                 warning=get(&#x27;rot-cal-overwrite&#x27;), demoNotice=get(&#x27;rot-cal-demo-notice&#x27;);
             var serial=0, ticket=&#x27;&#x27;, busy=false, applying=false, demoResult=false;
-            var sourceRequest=null, sourceTimer=null, switchedDraftMode=false;
+            var sourceRequest=null, sourceTimer=null, switchedDraftMode=false, solveBlocked=&#x27;&#x27;;
             apply.dataset.northState=&#x27;ready&#x27;;
             function northState(button,state,label){
                 button.dataset.northState=state;
@@ -1881,7 +1916,7 @@ function refineOpticalCircle(gray,w,h,seed){
             }
             function demoSelected(){return frame.value===&#x27;__demo__&#x27;;}
             function buttons(){
-                run.disabled=busy || !frame.value || (!demoSelected() &amp;&amp; !yes.checked);
+                run.disabled=busy || !!solveBlocked || !frame.value || (!demoSelected() &amp;&amp; !yes.checked);
                 apply.disabled=busy || !ticket;
                 cancel.disabled=applying;
                 warning.hidden=!ticket &amp;&amp; !demoResult;
@@ -1909,7 +1944,7 @@ function refineOpticalCircle(gray,w,h,seed){
                     method:&#x27;POST&#x27;,credentials:&#x27;same-origin&#x27;,cache:&#x27;no-store&#x27;,
                     headers:headers,body:new URLSearchParams(items),signal:signal
                 }).then(function(r){
-                    if (r.status===404){throw new Error(&#x27;The Fisheye Calibration helper is not installed.&#x27;);}
+                    if (r.status===404){throw new Error(&#x27;Archive helper unavailable. Reinstall Rotate Image with the Package Manager.&#x27;);}
                     return r.json();
                 }).then(function(x){
                     if(!x.ok){throw new Error(x.error || &#x27;Calibration failed.&#x27;);}
@@ -2029,8 +2064,11 @@ function refineOpticalCircle(gray,w,h,seed){
                         return match ? match[1]+&#x27;-&#x27;+match[2]+&#x27;-&#x27;+match[3]+&#x27; &#x27;+match[4]+&#x27;:&#x27;+match[5]+&#x27;:&#x27;+match[6] : name;
                     });
                     if(x.demo){frame.add(new Option(&#x27;Demo: synthetic star field (1280 × 960)&#x27;,&#x27;__demo__&#x27;));}
+                    solveBlocked=x.solver_available===false
+                        ? &#x27;Photos are available. Install a compatible Meteor Detection (temporal) package to enable Find North.&#x27;
+                        : (x.calibration_allowed===false ? &#x27;Photos are available. Open Allsky directly at its local network address to use Find North.&#x27; : &#x27;&#x27;);
                     selectedPhoto();
-                    msg.textContent=x.frames.length ? &#x27;Pick a clear star photo, then tick the checkbox.&#x27; : &#x27;No archive photos are available for this selection.&#x27;;
+                    msg.textContent=solveBlocked || (x.frames.length ? &#x27;Pick a clear star photo, then tick the checkbox.&#x27; : &#x27;No archive photos are available for this selection.&#x27;);
                 }).catch(function(e){if(id===serial){sourceStatus.textContent=&#x27;Preview unavailable.&#x27;;feedback(e);}})
                 .finally(function(){if(id===serial)finish();});
             }

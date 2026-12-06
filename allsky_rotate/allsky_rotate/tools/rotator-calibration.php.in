@@ -1,0 +1,129 @@
+<?php
+declare(strict_types=1);
+// Rotate Image managed WebUI bridge, revision 1.
+function respond(int $status, string $message): never {
+    http_response_code($status);
+    echo json_encode(['ok' => false, 'error' => $message]);
+    exit;
+}
+function localPrivateAddress(string $address): bool {
+    $bin = @inet_pton($address);
+    if ($bin === false) return false;
+    $b = array_values(unpack('C*', $bin));
+    if (strlen($bin) === 16) return ($b[0] & 254) === 252;  // IPv6 unique-local.
+    return $b[0] === 10 || ($b[0] === 172 && $b[1] >= 16 && $b[1] <= 31)
+        || ($b[0] === 192 && $b[1] === 168);
+}
+function sharesSubnet(string $peer, string $address, int $prefix): bool {
+    $left = @inet_pton($peer); $right = @inet_pton($address);
+    if ($left === false || $right === false || strlen($left) !== strlen($right)
+        || $prefix <= 0 || $prefix > 8 * strlen($left)) return false;
+    $bytes = intdiv($prefix, 8); $bits = $prefix % 8;
+    if (substr($left, 0, $bytes) !== substr($right, 0, $bytes)) return false;
+    return $bits === 0 || (((ord($left[$bytes]) ^ ord($right[$bytes])) >> (8 - $bits)) === 0);
+}
+function directLocalCalibration(): bool {
+    foreach (array_keys($_SERVER) as $key) {
+        if ($key === 'HTTP_FORWARDED' || str_starts_with($key, 'HTTP_X_FORWARDED_')
+            || in_array($key, ['HTTP_X_REAL_IP','HTTP_VIA','HTTP_CF_CONNECTING_IP'], true)) return false;
+    }
+    $authority = strtolower((string)($_SERVER['HTTP_HOST'] ?? ''));
+    if (!preg_match('/^(\\[[0-9a-f:]+\\]|[a-z0-9][a-z0-9.-]*)(?::[0-9]{1,5})?$/D', $authority, $match)) return false;
+    $host = trim($match[1], '[]');
+    $scheme = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' ? 'https' : 'http';
+    if (!hash_equals($scheme . '://' . $authority, (string)($_SERVER['HTTP_ORIGIN'] ?? ''))) return false;
+    $peer = (string)($_SERVER['REMOTE_ADDR'] ?? '');
+    if (str_starts_with($peer, '::ffff:')) $peer = substr($peer, 7);
+    if ($peer === '127.0.0.1' || $peer === '::1') {
+        return in_array($host, ['127.0.0.1','::1','localhost'], true);
+    }
+    if (!localPrivateAddress($peer)) return false;
+    $machine = strtolower((string)gethostname());
+    $hostIsDeviceName = $machine !== '' && in_array($host, [$machine, $machine . '.local'], true);
+    $server = (string)($_SERVER['SERVER_ADDR'] ?? '');
+    if (str_starts_with($server, '::ffff:')) $server = substr($server, 7);
+    $proc = @proc_open(['/usr/bin/timeout','1s','/usr/bin/ip','-j','address','show','up','scope','global'],
+        [0=>['file','/dev/null','r'],1=>['pipe','w'],2=>['file','/dev/null','w']], $pipes);
+    if (!is_resource($proc)) return false;
+    $raw = stream_get_contents($pipes[1], 65536);
+    fclose($pipes[1]);
+    if (proc_close($proc) !== 0 || !is_string($raw)) return false;
+    $links = json_decode($raw, true);
+    if (!is_array($links)) return false;
+    foreach ($links as $link) {
+        foreach (($link['addr_info'] ?? []) as $address) {
+            $local = $address['local'] ?? '';
+            $prefix = $address['prefixlen'] ?? 0;
+            if (!is_string($local) || !is_int($prefix) || !localPrivateAddress($local)) continue;
+            $localBin = inet_pton($local);
+            if ($server !== '' && @inet_pton($server) !== $localBin) continue;
+            if (!$hostIsDeviceName && @inet_pton($host) !== $localBin) continue;
+            if (sharesSubnet($peer, $local, $prefix)) return true;
+        }
+    }
+    return false;
+}
+header('Content-Type: application/json; charset=utf-8');
+header('Cache-Control: no-store');
+header('X-Content-Type-Options: nosniff');
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') respond(405, 'POST required.');
+if ((int)($_SERVER['CONTENT_LENGTH'] ?? 0) > 1024) respond(413, 'Request is too large.');
+require_once __DIR__ . '/functions.php';
+initialize_variables();
+$action = $_POST['action'] ?? '';
+$frame = $_POST['frame'] ?? '';
+$ticket = $_POST['ticket'] ?? '';
+$confirm = $_POST['confirmed'] ?? '';
+if (!is_string($action) || !in_array($action, ['list','preview','solve','apply','history','restore'], true)
+    || !is_string($frame) || strlen($frame)>64
+    || !is_string($ticket) || strlen($ticket)>48 || !is_string($confirm) || strlen($confirm)>3) {
+    respond(400, 'Invalid calibration request.');
+}
+if (($_SERVER['HTTP_X_ALLSKY_ROTATOR'] ?? '') !== 'calibrate'
+    || (isset($_SERVER['HTTP_SEC_FETCH_SITE']) && $_SERVER['HTTP_SEC_FETCH_SITE'] !== 'same-origin')) {
+    respond(403, 'Open this tool from the Allsky WebUI.');
+}
+$key = str_repeat('0', 64);
+$mayCalibrate = false;
+if ($useLogin) {
+    useLogin();
+    if (!is_logged_in()) respond(403, 'Sign in to the Allsky WebUI.');
+    $csrf = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
+    if (!is_string($csrf) || $csrf === '' || !CSRFValidate()) respond(403, 'Reload the Allsky WebUI and try again.');
+    if (session_status() !== PHP_SESSION_ACTIVE || session_id() === '') respond(503, 'Could not open a calibration session.');
+    $key = hash('sha256', session_id());
+    $mayCalibrate = true;
+    session_write_close();
+} elseif (directLocalCalibration()) {
+    // Bind solve results to this browser without asking for credentials.
+    startAllskySession();
+    if (session_status() === PHP_SESSION_ACTIVE && session_id() !== '') {
+        $key = hash('sha256', 'rotator-local|' . session_id() . '|' . (string)$_SERVER['REMOTE_ADDR']);
+        $mayCalibrate = true;
+        session_write_close();
+    }
+}
+if (!in_array($action, ['list','preview'], true) && !$mayCalibrate) {
+    respond(403, 'Open Allsky directly on its local network address to solve or save a calibration.');
+}
+$home = (string)ALLSKY_HOME;
+$modules = rtrim((string)ALLSKY_MYFILES_DIR, '/') . '/modules';
+$runner = $modules . '/moduledata/data/allsky_rotate/tools/rotator-calibrate.py';
+$python = $home . '/venv/bin/python3';
+if (!defined('ALLSKY_IMAGES') || !is_readable($runner) || !is_executable($python)) {
+    respond(503, 'Rotate Image archive helper is unavailable. Reinstall Rotate Image from the Package Manager.');
+}
+set_time_limit(55);
+$duration = in_array($action, ['list','preview'], true) ? '12s' : '48s';
+$command = ['/usr/bin/timeout','--kill-after=2s',$duration,'/usr/bin/nice','-n','10',$python,
+    '-B',$runner,$home,(string)ALLSKY_IMAGES,$key,$action,$frame,$ticket,$confirm,$modules];
+$spec = [0 => ['file','/dev/null','r'],1=>['pipe','w'],2=>['file','/dev/null','w']];
+$process = proc_open($command, $spec, $pipes);
+if (!is_resource($process)) respond(503, 'Could not start the calibration helper.');
+$data = stream_get_contents($pipes[1], 6000000);
+fclose($pipes[1]);
+$status = proc_close($process);
+$result = is_string($data) ? json_decode($data, true) : null;
+if ($status !== 0 || !is_array($result)) respond(503,'The Rotate Image helper failed or timed out.');
+if ($action === 'list') $result['calibration_allowed'] = $mayCalibrate;
+echo json_encode($result, JSON_INVALID_UTF8_SUBSTITUTE);

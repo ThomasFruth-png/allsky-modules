@@ -8,7 +8,6 @@ from datetime import datetime, timedelta
 FRAME = re.compile(r"(\d{8})/image-(\d{14})\.jpg")
 HEX = re.compile(r"[0-9a-f]{48}")
 TTL = 900
-DEMO = "__demo__"
 class Rejected(Exception): pass
 
 def bounded_json(path, limit=65536):
@@ -59,7 +58,9 @@ def valid_archive_key(frame):
 def resolve_frame(images, frame):
     if not valid_archive_key(frame): raise Rejected("Select a valid archive frame.")
     try:
-        p=(images/frame).resolve(strict=True)
+        candidate=images/frame
+        if candidate.is_symlink() or candidate.parent.is_symlink(): raise OSError()
+        p=candidate.resolve(strict=True)
         if not p.is_relative_to(images) or not p.is_file(): raise OSError()
         if not 512<=p.stat().st_size<=32*1024*1024: raise OSError()
         with p.open("rb") as f:
@@ -225,11 +226,26 @@ def source_preview(source):
     except (OSError,ValueError,Image.DecompressionBombError):
         raise Rejected("The selected photo could not be previewed.") from None
 
-def execute(home, images, session, action, frame, ticket, confirmed):
-    stage=home/".rotator-calibration-stage"
-    modules=home/"config/myFiles/modules"
+def execute(home, images, session, action, frame, ticket, confirmed, modules=None):
+    modules=modules or home/"config/myFiles/modules"
     target=modules/"calibration.json"
+    stage=home/".rotator-calibration-stage"
+    tool=modules/"moduledata/data/allsky_meteordetect/tools/calibrate_fisheye.py"
+    python=home/"venv/bin/python"
+    solver=tool.is_file() and os.access(python,os.X_OK)
+    if action in ("list","preview","solve"):
+        images=images.resolve(strict=True)
+    if action=="list":
+        return {**archive_selection(images,frame),"solver_available":solver,"demo":False}
+    if action=="preview":
+        return {"preview":source_preview(resolve_frame(images,frame))}
     if not re.fullmatch(r"[a-f0-9]{64}",session): raise Rejected("Invalid web session.")
+    if action=="solve" and not solver:
+        raise Rejected("Ben's calibration tool is missing. Install a compatible Meteor Detection (temporal) package.")
+    if action=="history" and not stage.exists() and not stage.is_symlink():
+        return calibration_history(stage,target)
+    if action=="solve":
+        stage.mkdir(mode=0o700,exist_ok=True)
     st=stage.lstat()
     if not stat.S_ISDIR(st.st_mode) or st.st_uid!=os.geteuid() or st.st_mode&0o077:
         raise Rejected("The private calibration staging folder is unavailable.")
@@ -239,21 +255,6 @@ def execute(home, images, session, action, frame, ticket, confirmed):
             except BlockingIOError: raise Rejected("A calibration is running. Please wait.") from None
             if action=="history": return calibration_history(stage,target)
             return restore_calibration(home,stage,target,frame,ticket,confirmed)
-    images=images.resolve(strict=True)
-    tool=modules/"moduledata/data/allsky_meteordetect/tools/calibrate_fisheye.py"
-    python=home/"venv/bin/python"
-    if not tool.is_file() or not os.access(python,os.X_OK):
-        raise Rejected("Ben’s calibration tool is missing. Install a compatible Meteor Detection (temporal) package.")
-    sample=home/".rotator-calibration-code/image-20261204220000.jpg"
-    if action=="preview":
-        if frame==DEMO:
-            if not sample.is_file() or sample.is_symlink(): raise Rejected("The demo frame is unavailable.")
-            source=sample
-        else:
-            source=resolve_frame(images,frame)
-        return {"preview":source_preview(source)}
-    if action=="list":
-        return {**archive_selection(images,frame),"demo":sample.is_file() and not sample.is_symlink()}
     with (stage/"lock").open("a") as lock:
         try: fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
         except BlockingIOError: raise Rejected("A calibration is running. Please wait.") from None
@@ -262,15 +263,13 @@ def execute(home, images, session, action, frame, ticket, confirmed):
             if p.is_dir() and not p.is_symlink() and HEX.fullmatch(p.name) and now-p.stat().st_mtime>TTL:
                 shutil.rmtree(p)
         if action=="solve":
-            demo=frame==DEMO
-            if not demo and not confirmed: raise Rejected("Confirm that the frame was not rotated, masked or overlaid.")
+            if not confirmed: raise Rejected("Confirm that the frame was not rotated, masked or overlaid.")
             size=active_size(home)
-            if demo and (not sample.is_file() or sample.is_symlink()): raise Rejected("The demo frame is unavailable.")
-            source=sample if demo else resolve_frame(images,frame)
+            source=resolve_frame(images,frame)
             token=secrets.token_hex(24)
             task=stage/token;task.mkdir(mode=0o700)
             try:
-                original=None if demo else version(target)
+                original=version(target)
                 local=task/source.name
                 shutil.copyfile(source,local)
                 work=task/"calibration.json";preview=task/"check.jpg"
@@ -283,9 +282,6 @@ def execute(home, images, session, action, frame, ticket, confirmed):
                 metrics=validate(bounded_json(work),size)
                 with preview.open("rb") as f: photo=f.read(4*1024*1024+1)
                 if not photo.startswith(b"\xff\xd8") or len(photo)>4*1024*1024: raise Rejected("The control image is invalid or too large.")
-                if demo:
-                    shutil.rmtree(task)
-                    return {"demo":True,"metrics":metrics,"preview":"data:image/jpeg;base64,"+base64.b64encode(photo).decode("ascii")}
                 (task/"meta.json").write_text(json.dumps({"session":session,"previous":original,"at":now}))
                 local.unlink()
                 return {"ticket":token,"metrics":metrics,"preview":"data:image/jpeg;base64,"+base64.b64encode(photo).decode("ascii")}
@@ -310,8 +306,8 @@ def execute(home, images, session, action, frame, ticket, confirmed):
 if __name__=="__main__":
     os.umask(0o077)
     try:
-        _,home,images,session,action,frame,ticket,confirmed=sys.argv
-        data=execute(Path(home).resolve(strict=True),Path(images),session,action,frame,ticket,confirmed=="yes")
+        _,home,images,session,action,frame,ticket,confirmed,modules=sys.argv
+        data=execute(Path(home).resolve(strict=True),Path(images),session,action,frame,ticket,confirmed=="yes",Path(modules).resolve(strict=True))
         print(json.dumps({"ok":True,**data},allow_nan=False))
     except Rejected as e: print(json.dumps({"ok":False,"error":str(e)}))
     except (OSError,ValueError,KeyError,TypeError,OverflowError):

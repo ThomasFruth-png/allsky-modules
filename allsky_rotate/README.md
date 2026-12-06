@@ -2,7 +2,7 @@
 
 An interactive image rotation and orientation module for Allsky.
 
-**Version:** v1.0.0-dev.4
+**Version:** v1.0.0-dev.5
 **Author:** ThomasFruth-png
 **Status:** Development / Pre-release
 
@@ -37,7 +37,7 @@ To install the pre-release using the native Allsky Package Manager:
 1. Enable Developer Mode in Allsky.
 2. Set the developer module repository to:
    https://github.com/ThomasFruth-png/allsky-modules
-3. Set the repository branch to `rotate-image-dev4`.
+3. Set the repository branch to `rotate-image-dev5` once that test branch is published.
 4. Save the settings and open the Package Manager.
 5. Install Rotate Image.
 6. Add and enable the module in the desired processing flow.
@@ -45,11 +45,7 @@ To install the pre-release using the native Allsky Package Manager:
 Back up existing flow settings before uninstalling or replacing
 an earlier version.
 
-The Package Manager installs the module, not the separate WebUI
-calibration endpoint or help page. See the [optional WebUI setup](optional-webui/README.md)
-for browser plate solving, local help and the additional compass fonts.
-The core rotation and an existing compatible calibration work without
-installing that endpoint.
+The Package Manager installs the module and its archive helper. Archived photos and previews do not require Ben's solver. With Allsky login off, browser calibration works from a direct local-network connection without credentials. If Allsky login is already enabled, its existing protection stays in effect. Find North still needs Ben’s compatible solver package. See [WebUI notes](optional-webui/README.md) for the help page and fonts.
 
 ## Usage
 
@@ -75,7 +71,7 @@ the changes by clicking Save in the module dialog, then Save Configuration in th
 
 ## User Guide and Changes
 
-- [User Guide (Allsky HTML)](optional-webui/rotate_image.html)
+- [User Guide (Allsky HTML)](allsky_rotate/docs/rotate_image.html). Installed automatically; open it with **Help** in Rotate Image.
 - [v1.0.0-dev.4 Changelog](CHANGELOG.md)
 
 ## Fisheye Calibration

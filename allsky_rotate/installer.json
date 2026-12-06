@@ -1,0 +1,7 @@
+{
+  "requirements": [],
+  "packages": [],
+  "post-install": {
+    "run": "{install_data_dir}/tools/install_webui.py"
+  }
+}

@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+"""Install the manifest-covered Rotate Image WebUI bridge and User Guide."""
+import hashlib
+import os
+import pwd
+import re
+import stat
+from pathlib import Path
+import secrets
+import subprocess
+
+HERE=Path(__file__).resolve().parent
+ALLSKY=HERE.parents[6]
+WEB=ALLSKY/"html/includes"
+SRC=HERE/"rotator-calibration.php.in"
+DST=WEB/"rotator-calibration.php"
+STAGE=ALLSKY/".rotator-calibration-stage"
+MARKER=b"// Rotate Image managed WebUI bridge, revision "
+LEGACY_SHA="cc178a8899b8ecc1daca03c75de53152df973fda003e540f7803be54a1f6c56e"
+if HERE.parent.name!="allsky_rotate" or HERE.parent.parent.name!="data" or not (WEB/"functions.php").is_file() or WEB.resolve()!=WEB:
+    raise SystemExit("Cannot locate the Allsky WebUI for the Rotate Image archive helper.")
+if SRC.is_symlink() or not SRC.is_file() or MARKER not in SRC.read_bytes()[:150]:
+    raise SystemExit("Missing or invalid Rotate Image WebUI bridge.")
+if DST.is_symlink() or (DST.exists() and not DST.is_file()):
+    raise SystemExit("Refusing to overwrite an unexpected Rotate Image WebUI path.")
+DOC_DIR=ALLSKY/"html/docs/allsky_modules/extra"
+DOC_SRC=HERE.parent/"docs/rotate_image.html"
+DOC_DST=DOC_DIR/"rotate_image.html"
+DOC_MARKER=b"<!-- Rotate Image managed User Guide -->"
+DOC_LEGACY_SHA="b3c71a73591ef96d5377edc3f7dfab61a8ee49a7690d5942bd4ec1324ab40658"
+if not DOC_DIR.is_dir() or DOC_DIR.resolve()!=DOC_DIR:
+    raise SystemExit("Cannot locate the Allsky documentation directory.")
+if DOC_SRC.is_symlink() or not DOC_SRC.is_file() or DOC_MARKER not in DOC_SRC.read_bytes()[:150]:
+    raise SystemExit("Missing or invalid Rotate Image User Guide.")
+if DOC_DST.is_symlink() or (DOC_DST.exists() and not DOC_DST.is_file()):
+    raise SystemExit("Refusing to overwrite an unexpected Rotate Image User Guide path.")
+if DOC_DST.is_file():
+    existing=DOC_DST.read_bytes()
+    if DOC_MARKER not in existing[:150] and hashlib.sha256(existing).hexdigest()!=DOC_LEGACY_SHA:
+        # Keep an existing native or locally customised guide.
+        DOC_DST=None
+web_user=pwd.getpwnam("www-data")
+if not STAGE.exists() and not STAGE.is_symlink():
+    if os.geteuid()==0 or (os.geteuid()==web_user.pw_uid and os.access(ALLSKY,os.W_OK)):
+        STAGE.mkdir(mode=0o700)
+        if os.geteuid()==0:
+            os.chown(STAGE,web_user.pw_uid,web_user.pw_gid)
+    else:
+        subprocess.run(["/usr/bin/sudo","-n","/usr/bin/mkdir","-m","0700",str(STAGE)],check=True)
+        subprocess.run(["/usr/bin/sudo","-n","/usr/bin/chown","www-data:www-data",str(STAGE)],check=True)
+info=STAGE.lstat()
+if not stat.S_ISDIR(info.st_mode) or info.st_uid!=web_user.pw_uid or info.st_mode&0o077:
+    raise SystemExit("The existing Rotate Image calibration history directory has unexpected permissions.")
+if DST.is_file():
+    existing=DST.read_bytes()
+    if MARKER not in existing[:150] and hashlib.sha256(existing).hexdigest()!=LEGACY_SHA:
+        raise SystemExit("An unmanaged calibration helper already exists. Back it up and remove it before installing.")
+subprocess.run(["/usr/bin/php","-l",str(SRC)],check=True,capture_output=True)
+def install_file(source, destination, payload=None):
+    if payload is None:
+        payload=source.read_bytes()
+    if destination.is_file() and destination.read_bytes()==payload:
+        return
+    directory=destination.parent
+    temp=directory/(".rotate-install-"+secrets.token_hex(12)+".tmp")
+    try:
+        if os.access(directory,os.W_OK):
+            with temp.open("xb") as file:
+                file.write(payload)
+            temp.chmod(0o644)
+            os.replace(temp,destination)
+        else:
+            # Write the verified bytes through a private local temporary directory.
+            import tempfile
+            with tempfile.TemporaryDirectory(prefix="rotate-install-") as work:
+                pending=Path(work)/destination.name
+                pending.write_bytes(payload)
+                pending.chmod(0o644)
+                subprocess.run(["/usr/bin/sudo","-n","/usr/bin/cp","--",str(pending),str(temp)],check=True)
+            subprocess.run(["/usr/bin/sudo","-n","/usr/bin/mv","-T","--",str(temp),str(destination)],check=True)
+    finally:
+        if temp.exists():
+            try: temp.unlink()
+            except PermissionError:
+                subprocess.run(["/usr/bin/sudo","-n","/usr/bin/rm","--",str(temp)],check=False,capture_output=True)
+    if destination.read_bytes()!=payload:
+        raise SystemExit(f"Rotate Image installation failed verification: {destination.name}")
+
+install_file(SRC,DST)
+if DOC_DST is not None:
+    guide=DOC_SRC.read_bytes()
+    # Use this Allsky release's bundled documentation assets when needed.
+    sibling=DOC_DIR/"image_tuning.html"
+    reference=sibling.read_bytes() if sibling.is_file() else b""
+    for pattern in (
+        rb"../../assets/javascripts/bundle\.[0-9a-f]+\.min\.js",
+        rb"../../assets/javascripts/workers/search\.[0-9a-f]+\.min\.js",
+        rb"../../assets/stylesheets/main\.[0-9a-f]+\.min\.css",
+        rb"../../assets/stylesheets/palette\.[0-9a-f]+\.min\.css",
+    ):
+        current=re.search(pattern,guide)
+        compatible=re.search(pattern,reference)
+        if current and compatible and not (DOC_DIR/current[0].decode("ascii")).is_file():
+            if (DOC_DIR/compatible[0].decode("ascii")).is_file():
+                guide=guide.replace(current[0],compatible[0])
+    install_file(DOC_SRC,DOC_DST,guide)
+    print("Installed Rotate Image User Guide.")
+else:
+    print("Preserved existing Rotate Image User Guide.")
+print("Installed Rotate Image archive and calibration bridge.")

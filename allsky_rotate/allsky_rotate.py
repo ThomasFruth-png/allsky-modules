@@ -21,8 +21,8 @@ class ALLSKYROTATE(ALLSKYMODULEBASE):
         "name": "Rotate Image",
         "description": "Interactive image rotation, circular mask, a preview compass guide, dynamic camera resolution, selectable interpolation and performance statistics.",
         "module": "allsky_rotate",
-        "docs": "docs/allsky_modules/extra/rotate_image.html",
-        "version": "v1.0.0-dev.4",
+        "docs": "docs/allsky_modules/extra/rotate_image.html?v=1.0.0-dev.5-guide-2",
+        "version": "v1.0.0-dev.5",
         "centersettings": "false",
         "testable": "false",
         "group": "Image Adjustments",
@@ -318,7 +318,7 @@ class ALLSKYROTATE(ALLSKYMODULEBASE):
                 },
                 {
                     "author": "ThomasFruth-png",
-                    "changes": "Added Detect Image Circle with a +5 px default edge margin, a red preview outline on success, adjustable offsets and a separate Use Suggested Mask step. The outline starts off and turns on when the diameter is changed manually. Preview Mask starts on when Circular Mask is enabled and can be toggled for comparison."
+                    "changes": "Added Detect Image Circle with a +5 px default edge margin, a red preview outline on success, adjustable offsets and a separate Use Suggested Mask step. The outline starts off and turns on when the diameter is changed manually. Preview Mask starts on when Circular Mask is enabled and can be toggled for comparison. Detect Image Circle enables the mask in the draft and restores its previous state if detection fails or the suggestion is discarded."
                 },
                 {
                     "author": "ThomasFruth-png",
@@ -339,6 +339,16 @@ class ALLSKYROTATE(ALLSKYMODULEBASE):
                 {
                     "author": "ThomasFruth-png",
                     "changes": "Updated the English user guide for the new layout, archive calibration, circular mask and performance controls. Documented the stable photo area during loading, the Day/Night import save steps, and the difference between native Extra Data and current-frame variables."
+                }
+            ],
+            "v1.0.0-dev.5": [
+                {
+                    "author": "ThomasFruth-png",
+                    "changes": "The Package Manager now installs the Rotate Image archive helper and English User Guide. Photos and previews use the standard Allsky archive and work without the solver; Find North reports missing requirements separately and works without credentials on a direct local connection when Allsky login is off. The Variables table now wraps text within the settings dialog at narrow widths."
+                },
+                {
+                    "author": "ThomasFruth-png",
+                    "changes": "Starting Detect Image Circle enables the mask in the draft; failed or discarded detection restores the previous switch state."
                 }
             ]
         }
@@ -650,7 +660,7 @@ class ALLSKYROTATE(ALLSKYMODULEBASE):
                         }
 
                     payload = {
-                        "version": "v1.0.0-dev.4",
+                        "version": "v1.0.0-dev.5",
                         "flow": flow,
                         "updated": time.time(),
                         "samples": len(history),

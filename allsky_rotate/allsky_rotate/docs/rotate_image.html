@@ -1,4 +1,5 @@
-<!DOCTYPE html><html lang="en" class="no-js"><head>
+<!DOCTYPE html>
+<!-- Rotate Image managed User Guide --><html lang="en" class="no-js"><head>
     
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -6659,8 +6660,65 @@
 
 
 <h1 id="rotate-image">Rotate Image<a class="headerlink" href="#rotate-image" title="Permanent link">¶</a></h1>
+<aside id="rotate-guide-finder" hidden aria-label="Search this guide">
+  <label for="rotate-guide-query"><strong>Search this guide</strong></label>
+  <input id="rotate-guide-query" type="search" placeholder="e.g. circular mask" autocomplete="off">
+  <p id="rotate-guide-status" role="status"></p>
+  <ul id="rotate-guide-results"></ul>
+</aside>
+<style>
+#rotate-guide-finder { margin-block: 1.2em; padding: .8em; border: 1px solid var(--md-default-fg-color--lightest); border-radius: .35em; }
+#rotate-guide-query { display: block; width: 100%; margin-top: .35em; padding: .45em .65em; color: var(--md-default-fg-color); background: var(--md-default-bg-color); border: 1px solid var(--md-default-fg-color--light); border-radius: .25em; font: inherit; }
+#rotate-guide-finder p:empty, #rotate-guide-finder ul:empty { display: none; }
+</style>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const box = document.getElementById("rotate-guide-finder");
+  const input = document.getElementById("rotate-guide-query");
+  const results = document.getElementById("rotate-guide-results");
+  const status = document.getElementById("rotate-guide-status");
+  const article = box.closest("article");
+  const isHeading = (node) => /^H[1-6]$/.test(node.tagName);
+  const titleOf = (node) => node.textContent.replace(/¶/g, "").trim();
+  const sections = Array.from(article.querySelectorAll("h2[id], h3[id], h4[id], h5[id], h6[id]"), (heading) => {
+    const title = titleOf(heading);
+    const parts = [title];
+    for (let next = heading.nextElementSibling; next && !isHeading(next); next = next.nextElementSibling) {
+      parts.push(next.textContent);
+    }
+    return {heading, title, words: parts.join(" ").toLowerCase()};
+  });
+  const render = () => {
+    const words = input.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    results.replaceChildren();
+    status.textContent = "";
+    if (!words.length) return;
+    const matches = sections.filter((section) => words.every((word) => section.words.includes(word)));
+    matches.sort((a, b) => Number(words.every((word) => b.title.toLowerCase().includes(word))) -
+      Number(words.every((word) => a.title.toLowerCase().includes(word))));
+    status.textContent = matches.length === 0 ? "No matching sections." :
+      matches.length === 1 ? "1 matching section" : matches.length + " matching sections";
+    for (const {heading, title} of matches) {
+      const row = document.createElement("li");
+      const link = document.createElement("a");
+      link.href = "#" + encodeURIComponent(heading.id);
+      link.textContent = title;
+      row.append(link);
+      results.append(row);
+    }
+  };
+  input.addEventListener("input", render);
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && results.firstElementChild) {
+      event.preventDefault();
+      results.firstElementChild.firstElementChild.click();
+    }
+  });
+  box.hidden = false;
+}, {once: true});
+</script>
 <p>Rotate Image turns Allsky captures without resizing them. Align the image manually, or use one clear star photo to put true north at the top. An optional circular mask fills the area outside your lens image.</p>
-<p><strong>Guide for Rotate Image v1.0.0-dev.4.</strong> The compass, crosshair and red outline are guides in the browser, not overlays in saved images.</p>
+<p><strong>Guide for Rotate Image v1.0.0-dev.5.</strong> The compass, crosshair and red outline are guides in the browser, not overlays in saved images.</p>
 <h2 id="quick-start">Quick Start<a class="headerlink" href="#quick-start" title="Permanent link">¶</a></h2>
 <ol>
 <li>Add or enable <strong>Rotate Image</strong> in the Daytime or Nighttime flow. Put it after <strong>Load Image</strong> and before the final overlays and <strong>Save Image</strong>. Leave modules that need original camera coordinates before it unless they explicitly support the Rotator transform.</li>
@@ -6693,6 +6751,7 @@ can help align the image with north.</p>
 <h4 id="calibration-history">Calibration History</h4>
 <p>Open <strong>Calibration History…</strong> to see the active calibration and previous results labeled by date and time. Select a saved result and confirm with <strong>Restore Selected Calibration</strong>. Restore changes the shared calibration, not the individual Daytime or Nighttime settings. Any flow using <strong>North Up (from stars)</strong> with matching geometry uses the active calibration. Switching between identical saved results does not create duplicate backups.</p>
 <p>Thanks to <a href="https://github.com/EricClaeys">Eric Claeys</a> for the integration idea and to <a href="https://github.com/benhartwich">Benjamin Hartwich</a> for the fisheye plate solver, and to both for collaborating and testing.</p>
+<p>The archive browser is installed with Rotate Image and reads the standard Allsky archive. You can browse and preview without a plate solver. Find North requires the corresponding solver. With login disabled, use the direct local Allsky address to solve or change calibration without credentials. If Allsky login is enabled, its existing protection applies.</p>
 <h3 id="center-calibrated-result">Center Calibrated Result<a class="headerlink" href="#center-calibrated-result" title="Permanent link">¶</a></h3>
 <p><strong>Center the Calibrated Image (Advanced)</strong> is off by default and is available with a valid calibration in North Up mode.</p>
 <p><strong>Compatibility:</strong> Coordinate-dependent modules placed after Rotate Image may give unexpected results, such as misaligned overlays or detections, if they ignore the horizontal and vertical translations (<code>AS_ROTATETX</code> and <code>AS_ROTATETY</code>). Leave centering off unless you have confirmed compatibility. The visible image circle may not be centered by this option.</p>
@@ -6718,7 +6777,7 @@ circular image boundary.</p>
 <ol>
 <li>Refresh the preview and pick a frame with enough light to see the entire lens rim. You normally only need to detect it once unless the camera geometry changes.</li>
 <li>Click <strong>Detect Image Circle</strong>. The default <strong>Edge Offset</strong> of <strong>+5 px</strong> adds five pixels of margin to the radius (ten to the diameter before limits). Use 0 for no extra margin.</li>
-<li>On success, <strong>Show Outline</strong> switches on and draws the proposed circle as a dashed red line. Check that the circle preserves the useful image. Choose <strong>Use Suggested Mask</strong> to copy the proposal into the editor; review the numbers before saving. An unsuccessful detection does not replace your mask.</li>
+<li>Starting <strong>Detect Image Circle</strong> enables the mask in the editor draft. Failed detection or discarding the suggestion restores the previous enabled state. On success, <strong>Show Outline</strong> switches on and draws the proposed circle as a dashed red line. Check that the circle preserves the useful image. Choose <strong>Use Suggested Mask</strong> to copy the proposal into the editor; review the numbers before saving. An unsuccessful detection does not replace your mask.</li>
 <li>To make the mask affect new captures, keep <strong>Enabled</strong> checked and use <strong>Save → Save Configuration</strong>.</li>
 </ol>
 <p><strong>Show Outline</strong> starts off and turns on when you change <strong>Image Circle Diameter</strong> using the slider or number field. A manual diameter edit dismisses any pending circle suggestion. The red line is only a guide and never appears in saved images. <strong>Preview Mask</strong> starts on when Circular Mask is enabled. It simulates the fill in the browser and can be turned off to compare. Pick a contrasting colour to see it against a black border, or use the red outline to check the edge while leaving the actual mask colour black. If the diameter is near the frame's diagonal, the circle covers nearly the whole frame and may have little visible effect.</p>
@@ -7094,7 +7153,7 @@ updating configuration files.</p>
       <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.expand", "toc.integrate", "content.code.annotate", "header.autohide", "navigation.footer", "search.suggest"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": {"API Required": "api", "Data Capture": "data", "Experimental": "experimental", "Extra Module": "extra", "Hardware": "hw", "Hardware Required": "hardware", "Image Adjustments": "image", "MQTT": "mqtt", "Modules": "module", "Networking": "network", "Overlay Data": "overlay", "Overlays": "overlay", "Pipeline Day": "day", "Pipeline Night": "night", "Pipeline Periodic": "clock", "Power": "power", "Sensors": "sensor", "Software": "sw", "Weather": "weather"}, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      <script src="../../assets/javascripts/bundle.c21346df.min.js"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
       
