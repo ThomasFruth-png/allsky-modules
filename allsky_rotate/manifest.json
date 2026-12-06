@@ -1,17 +1,17 @@
 {
   "schema_version": 1,
   "module": "allsky_rotate",
-  "generated_utc": "2026-12-06T02:24:26Z",
+  "generated_utc": "2026-12-06T03:20:34Z",
   "hash_algorithm": "sha256",
   "files": {
     "CHANGELOG.md": {
-      "sha256": "15b722ee1f564eb21708e883e0f9c67612a22543cd217bda606be235398841dc",
-      "size": 2870,
+      "sha256": "809310a7d777f6f98c3881b8ee5e951b29de2a6fc0d930ef768abd10aebac8bc",
+      "size": 3970,
       "mode": "644"
     },
     "README.md": {
-      "sha256": "7a49baad5e51ef0cf4452949ddeb8124983184130f5e2108a6b644062181b0d4",
-      "size": 12614,
+      "sha256": "c38f302c9c3532ca8878b0578185451bbb387b9c81801caa1be3cbd2ecd31ae9",
+      "size": 13229,
       "mode": "644"
     },
     "allsky_rotate/camera_settings.html": {
@@ -90,8 +90,8 @@
       "mode": "644"
     },
     "allsky_rotate/docs/rotate_image.html": {
-      "sha256": "614c9d5354d0e413f43a9f0335e0ff17ee6d27115c7c3ed059ec66171ca37b4e",
-      "size": 135153,
+      "sha256": "5bb059822a88d3b56d5947af62e2b21a89dfbf6aa2ae56653a235490ca4f9aa7",
+      "size": 137282,
       "mode": "644"
     },
     "allsky_rotate/flow_settings.html": {
@@ -105,8 +105,8 @@
       "mode": "644"
     },
     "allsky_rotate/rotation_preview.html": {
-      "sha256": "c4479070006d1b8601f26cb4aa32e9b3a6dc2b57b798dcadf9d50444f7f43ae1",
-      "size": 104108,
+      "sha256": "e1c38544afc6c31f12dbb514a3059d5638651f8bbbe8a8c561118e9000054e80",
+      "size": 120145,
       "mode": "644"
     },
     "allsky_rotate/tools/install_webui.py": {
@@ -115,18 +115,18 @@
       "mode": "644"
     },
     "allsky_rotate/tools/rotator-calibrate.py": {
-      "sha256": "5d418db9e9e369cf74d7788ca0beabdec8a56697725a7c2711ceae63ee0a20ac",
-      "size": 15311,
+      "sha256": "150511407c600111e8da0ea2e3d869cc8d0f39a81e9a1a67721299608fbd84ab",
+      "size": 18899,
       "mode": "644"
     },
     "allsky_rotate/tools/rotator-calibration.php.in": {
-      "sha256": "6947b51066a27b52b95654fbe40aa5207b3a802fe981f7e9a84f024ce103f343",
-      "size": 6914,
+      "sha256": "6baa4ce446ddfac393be5a75612238697290915cfdf145409870168233a2f1b7",
+      "size": 8087,
       "mode": "644"
     },
     "allsky_rotate.py": {
-      "sha256": "b5a483136d2b7257275b20737d089ac08b76d1990a1224f5648f7d7022d02b13",
-      "size": 43213,
+      "sha256": "92bfc02402192751bfbc26235eac49d252e9b99d418da1c78b7ced9518e81e52",
+      "size": 45013,
       "mode": "644"
     },
     "installer.json": {

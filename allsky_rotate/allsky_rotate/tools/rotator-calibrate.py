@@ -5,7 +5,7 @@ import stat, subprocess, sys, tempfile, time
 from pathlib import Path
 from datetime import datetime, timedelta
 
-FRAME = re.compile(r"(\d{8})/image-(\d{14})\.jpg")
+NAME = re.compile(r"([A-Za-z0-9][A-Za-z0-9_. -]{0,47})[.](jpe?g|png)", re.IGNORECASE | re.ASCII)
 HEX = re.compile(r"[0-9a-f]{48}")
 TTL = 900
 class Rejected(Exception): pass
@@ -42,8 +42,37 @@ def active_size(home):
     except (OSError,ValueError,TypeError,KeyError): pass
     raise Rejected("Open a working Rotate Image preview before calibrating.")
 
-def valid_archive_key(frame):
-    match=FRAME.fullmatch(frame)
+def archive_pattern(home, custom=""):
+    if custom:
+        term = custom.strip()
+        named = NAME.fullmatch(term)
+        needle, ext = named.groups() if named else (term, None)
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_. -]{1,47}", needle) or ".." in needle:
+            raise Rejected("Enter at least two characters from the filename, without a folder.")
+        # Literal substring within the bounded filename stem, never a path or a glob.
+        suffix = re.escape(ext.lower()) if ext else r"(?:jpe?g|png)"
+        pattern = re.compile(r"([0-9]{8})/(?=[A-Za-z0-9][A-Za-z0-9_. -]{0,47}-[0-9]{14}[.])"
+                             r"[A-Za-z0-9_. -]*"+re.escape(needle)+r"[A-Za-z0-9_. -]*-([0-9]{14})[.]"+suffix,
+                             re.IGNORECASE | re.ASCII)
+        return pattern, term
+    configured = None
+    if not custom:
+        try:
+            configured = bounded_json(home/"config/settings.json", 1024*1024).get("filename", "image.jpg")
+        except (FileNotFoundError, AttributeError):
+            configured = "image.jpg"
+    match = NAME.fullmatch(configured) if isinstance(configured, str) else None
+    if not match:
+        raise Rejected("Enter a base filename such as sky.jpg or sky.png." if custom else
+                       "The current Allsky filename is not supported. Choose a JPEG or PNG filename under Advanced.")
+    stem, ext = match.groups()
+    if ".." in stem:
+        raise Rejected("Enter a base filename, not a path.")
+    pattern = re.compile(r"([0-9]{8})/"+re.escape(stem)+r"-([0-9]{14})(?i:[.]"+ext.lower()+r")")
+    return pattern, stem+"-"+ "YYYYMMDDHHMMSS."+ext.lower()
+
+def valid_archive_key(frame, pattern):
+    match=pattern.fullmatch(frame)
     if not match:
         return False
     folder, stamp=match.groups()
@@ -55,8 +84,8 @@ def valid_archive_key(frame):
     # Allsky keeps the same nightly folder when captures cross midnight.
     return (exposure-night).days in (0,1)
 
-def resolve_frame(images, frame):
-    if not valid_archive_key(frame): raise Rejected("Select a valid archive frame.")
+def resolve_frame(images, frame, pattern):
+    if not valid_archive_key(frame, pattern): raise Rejected("Select a valid archive frame.")
     try:
         candidate=images/frame
         if candidate.is_symlink() or candidate.parent.is_symlink(): raise OSError()
@@ -64,9 +93,12 @@ def resolve_frame(images, frame):
         if not p.is_relative_to(images) or not p.is_file(): raise OSError()
         if not 512<=p.stat().st_size<=32*1024*1024: raise OSError()
         with p.open("rb") as f:
-            if f.read(2)!=b"\xff\xd8": raise OSError()
+            header=f.read(8)
+            if p.suffix.lower()==".png":
+                if header!=b"\x89PNG\r\n\x1a\n": raise OSError()
+            elif not header.startswith(b"\xff\xd8"): raise OSError()
         return p
-    except OSError: raise Rejected("The selected JPEG no longer exists or is invalid.") from None
+    except OSError: raise Rejected("The selected photo no longer exists or is invalid.") from None
 
 def atomic_write(dst, data):
     fd, filename=tempfile.mkstemp(prefix=".rotator-cal-",dir=dst.parent)
@@ -143,19 +175,20 @@ def restore_calibration(home,stage,target,revision,ticket,confirmed):
         atomic_write(target,content)
     return {"metrics":metrics,**calibration_history(stage,target)}
 
-def archive_jpeg(folder, entry):
+def archive_photo(folder, entry, pattern):
     key=folder+"/"+entry.name
-    if not valid_archive_key(key):
+    match=pattern.fullmatch(key)
+    if not match or not valid_archive_key(key, pattern):
         return None
     try:
         info=entry.stat(follow_symlinks=False)
     except OSError:
         return None
     if stat.S_ISREG(info.st_mode) and 512<=info.st_size<=32*1024*1024:
-        return key
+        return key, match.group(2)
     return None
 
-def archive_selection(images, selector):
+def archive_selection(images, selector, pattern):
     match=re.fullmatch(r"([0-9]{8})(?:/([0-9]{10}))?", selector) if selector else None
     if selector and match is None:
         raise Rejected("Select a valid capture date and hour.")
@@ -177,11 +210,11 @@ def archive_selection(images, selector):
         try:
             with os.scandir(path) as entries:
                 for entry in entries:
-                    name=entry.name
-                    captured=name[6:14]
-                    if not name.startswith("image-") or captured not in missing:
+                    match=pattern.fullmatch(path.name+"/"+entry.name)
+                    if not match or match[2][:8] not in missing:
                         continue
-                    if archive_jpeg(path.name,entry):
+                    captured=match[2][:8]
+                    if archive_photo(path.name,entry,pattern):
                         folders.setdefault(captured,[]).append(path)
                         missing.remove(captured)
                         if not missing:
@@ -197,24 +230,26 @@ def archive_selection(images, selector):
         try:
             with os.scandir(folder) as entries:
                 for entry in entries:
-                    if not entry.name.startswith("image-"+date):
+                    match=pattern.fullmatch(folder.name+"/"+entry.name)
+                    if not match or match[2][:8]!=date:
                         continue
-                    key=archive_jpeg(folder.name,entry)
-                    if key:
-                        groups.setdefault(entry.name[6:16],[]).append(key)
+                    item=archive_photo(folder.name,entry,pattern)
+                    if item:
+                        key, stamp=item
+                        groups.setdefault(stamp[:10],[]).append(key)
         except (FileNotFoundError,NotADirectoryError):
             continue
     hours=sorted(groups,reverse=True)
     picked=hour or (hours[0] if hours else "")
     frames=sorted(groups.get(picked,[]),
-                  key=lambda key:(key.split("/",1)[1],key[:8]),reverse=True)
+                  key=lambda key:(pattern.fullmatch(key)[2], key),reverse=True)
     return dict(days=days,day=date,hours=hours,hour=picked,frames=frames)
 
 def source_preview(source):
     from io import BytesIO
     from PIL import Image, ImageOps
     try:
-        with Image.open(source, formats=("JPEG",)) as image:
+        with Image.open(source, formats=("JPEG","PNG")) as image:
             if image.width*image.height>48_000_000:
                 raise Rejected("This photo is too large to preview.")
             image.draft("RGB",(1100,1100))
@@ -226,19 +261,20 @@ def source_preview(source):
     except (OSError,ValueError,Image.DecompressionBombError):
         raise Rejected("The selected photo could not be previewed.") from None
 
-def execute(home, images, session, action, frame, ticket, confirmed, modules=None):
+def execute(home, images, session, action, frame, ticket, confirmed, modules=None, custom="", upload=""):
     modules=modules or home/"config/myFiles/modules"
     target=modules/"calibration.json"
     stage=home/".rotator-calibration-stage"
     tool=modules/"moduledata/data/allsky_meteordetect/tools/calibrate_fisheye.py"
     python=home/"venv/bin/python"
     solver=tool.is_file() and os.access(python,os.X_OK)
-    if action in ("list","preview","solve"):
+    if action in ("list","preview","solve") and not upload:
         images=images.resolve(strict=True)
+        pattern, label=archive_pattern(home,custom)
     if action=="list":
-        return {**archive_selection(images,frame),"solver_available":solver,"demo":False}
+        return {**archive_selection(images,frame,pattern),"pattern":label,"solver_available":solver,"demo":False}
     if action=="preview":
-        return {"preview":source_preview(resolve_frame(images,frame))}
+        return {"preview":source_preview(resolve_frame(images,frame,pattern))}
     if not re.fullmatch(r"[a-f0-9]{64}",session): raise Rejected("Invalid web session.")
     if action=="solve" and not solver:
         raise Rejected("Ben's calibration tool is missing. Install a compatible Meteor Detection (temporal) package.")
@@ -265,12 +301,34 @@ def execute(home, images, session, action, frame, ticket, confirmed, modules=Non
         if action=="solve":
             if not confirmed: raise Rejected("Confirm that the frame was not rotated, masked or overlaid.")
             size=active_size(home)
-            source=resolve_frame(images,frame)
+            if upload:
+                try:
+                    if not re.fullmatch(r"[0-9]{14}",frame): raise ValueError()
+                    stamp=datetime.strptime(frame,"%Y%m%d%H%M%S")
+                    if stamp.year<1970: raise ValueError()
+                except ValueError:
+                    raise Rejected("Enter the original capture date and local time.") from None
+                source=Path(upload)
+                with source.open("rb") as f: header=f.read(8)
+                if header==b"\x89PNG\r\n\x1a\n": ext="png"
+                elif header.startswith(b"\xff\xd8"): ext="jpg"
+                else: raise Rejected("Choose a valid JPEG or PNG photo.")
+                if not 512<=source.stat().st_size<=16*1024*1024: raise Rejected("Invalid photo size.")
+                source_name=f"upload-{frame}.{ext}"
+            else:
+                source=resolve_frame(images,frame,pattern)
+                source_name=source.name
+            from PIL import Image
+            try:
+                with Image.open(source, formats=("JPEG","PNG")) as photo:
+                    if photo.size!=size: raise Rejected("The input frame does not match the live camera resolution.")
+            except (OSError,ValueError,Image.DecompressionBombError):
+                raise Rejected("The selected photo cannot be decoded.") from None
             token=secrets.token_hex(24)
             task=stage/token;task.mkdir(mode=0o700)
             try:
                 original=version(target)
-                local=task/source.name
+                local=task/source_name
                 shutil.copyfile(source,local)
                 work=task/"calibration.json";preview=task/"check.jpg"
                 args=[str(python),str(tool),str(local),"--out",str(work),"--preview",str(preview)]
@@ -306,8 +364,8 @@ def execute(home, images, session, action, frame, ticket, confirmed, modules=Non
 if __name__=="__main__":
     os.umask(0o077)
     try:
-        _,home,images,session,action,frame,ticket,confirmed,modules=sys.argv
-        data=execute(Path(home).resolve(strict=True),Path(images),session,action,frame,ticket,confirmed=="yes",Path(modules).resolve(strict=True))
+        _,home,images,session,action,frame,ticket,confirmed,modules,*custom=sys.argv
+        data=execute(Path(home).resolve(strict=True),Path(images),session,action,frame,ticket,confirmed=="yes",Path(modules).resolve(strict=True),custom[0] if custom else "",custom[1] if len(custom)>1 else "")
         print(json.dumps({"ok":True,**data},allow_nan=False))
     except Rejected as e: print(json.dumps({"ok":False,"error":str(e)}))
     except (OSError,ValueError,KeyError,TypeError,OverflowError):

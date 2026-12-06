@@ -2,6 +2,14 @@
 
 ## v1.0.0-dev.5
 
+- Live Preview shows when the displayed picture was last updated. Before a picture is available, the preview shows Waiting for picture.
+
+- Added an Archive filter that uses the configured JPEG or PNG filename in Auto. Search for part of a different name without typing the extension. No matches preserve the current photo selection; Use Auto resets the filter.
+- Made Archive filter a visible button with an Auto or Custom indicator. Opening it does not resize the calibration dialog or shift the photo preview.
+- Added Choose photo from PC for JPEG or PNG files up to 16 MB. The original capture time is taken from the filename when recognised or entered in Pi local time. Photos are sent only on Find North and are not added to the archive. Dismissing the file picker leaves calibration setup open.
+- Kept the pending Circular Mask fill aligned with its red outline when switching between Manual Rotation and North Up. Center Mask and manual offsets dismiss the pending proposal.
+- Updated the English guide with archive search, PC photo requirements and the unchanged save-confirmation workflow.
+
 - Keeps the Variables table inside the settings dialog and wraps descriptions on narrow screens.
 
 - Installs the English User Guide automatically so the existing Help button works on a clean installation. Restores the native documentation search and light/dark toggle, and adds a search for sections within the Rotate Image guide.

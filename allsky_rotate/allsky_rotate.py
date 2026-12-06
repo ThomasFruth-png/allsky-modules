@@ -21,7 +21,7 @@ class ALLSKYROTATE(ALLSKYMODULEBASE):
         "name": "Rotate Image",
         "description": "Interactive image rotation, circular mask, a preview compass guide, dynamic camera resolution, selectable interpolation and performance statistics.",
         "module": "allsky_rotate",
-        "docs": "docs/allsky_modules/extra/rotate_image.html?v=1.0.0-dev.5-guide-2",
+        "docs": "docs/allsky_modules/extra/rotate_image.html?v=1.0.0-dev.5-guide-3",
         "version": "v1.0.0-dev.5",
         "centersettings": "false",
         "testable": "false",
@@ -344,11 +344,35 @@ class ALLSKYROTATE(ALLSKYMODULEBASE):
             "v1.0.0-dev.5": [
                 {
                     "author": "ThomasFruth-png",
+                    "changes": "Live Preview shows when the displayed picture was last updated. Before a picture is available, the preview shows Waiting for picture."
+                },
+                {
+                    "author": "ThomasFruth-png",
                     "changes": "The Package Manager now installs the Rotate Image archive helper and English User Guide. Photos and previews use the standard Allsky archive and work without the solver; Find North reports missing requirements separately and works without credentials on a direct local connection when Allsky login is off. The Variables table now wraps text within the settings dialog at narrow widths."
                 },
                 {
                     "author": "ThomasFruth-png",
                     "changes": "Starting Detect Image Circle enables the mask in the draft; failed or discarded detection restores the previous switch state."
+                },
+                {
+                    "author": "ThomasFruth-png",
+                    "changes": "Added an Archive filter that uses the configured JPEG or PNG filename in Auto. Search for part of a different name without typing the extension. No matches preserve the current photo selection; Use Auto resets the filter."
+                },
+                {
+                    "author": "ThomasFruth-png",
+                    "changes": "Made Archive filter a visible button with an Auto or Custom indicator. Opening it does not resize the calibration dialog or shift the photo preview."
+                },
+                {
+                    "author": "ThomasFruth-png",
+                    "changes": "Added Choose photo from PC for JPEG or PNG files up to 16 MB. The original capture time is taken from the filename when recognised or entered in Pi local time. Photos are sent only on Find North and are not added to the archive. Dismissing the file picker leaves calibration setup open."
+                },
+                {
+                    "author": "ThomasFruth-png",
+                    "changes": "Kept the pending Circular Mask fill aligned with its red outline when switching between Manual Rotation and North Up. Center Mask and manual offsets dismiss the pending proposal."
+                },
+                {
+                    "author": "ThomasFruth-png",
+                    "changes": "Updated the English guide with archive search, PC photo requirements and the unchanged save-confirmation workflow."
                 }
             ]
         }

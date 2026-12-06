@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-// Rotate Image managed WebUI bridge, revision 1.
+// Rotate Image managed WebUI bridge, revision 2.
 function respond(int $status, string $message): never {
     http_response_code($status);
     echo json_encode(['ok' => false, 'error' => $message]);
@@ -67,16 +67,25 @@ header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') respond(405, 'POST required.');
-if ((int)($_SERVER['CONTENT_LENGTH'] ?? 0) > 1024) respond(413, 'Request is too large.');
+$uploadStamp = $_SERVER['HTTP_X_ALLSKY_ROTATOR_UPLOAD'] ?? '';
+$isUpload = $uploadStamp !== '';
+$length = (int)($_SERVER['CONTENT_LENGTH'] ?? 0);
+if ($length > ($isUpload ? 16777216 : 1024)) respond(413, 'The photo is too large (maximum 16 MB).');
+if ($isUpload && (!is_string($uploadStamp) || !preg_match('/\A[0-9]{14}\z/D', $uploadStamp)
+    || ($_SERVER['CONTENT_TYPE'] ?? '') !== 'application/octet-stream' || $length < 512)) {
+    respond(400, 'Choose a JPEG or PNG and enter the original capture time.');
+}
 require_once __DIR__ . '/functions.php';
 initialize_variables();
-$action = $_POST['action'] ?? '';
-$frame = $_POST['frame'] ?? '';
+$action = $isUpload ? 'solve' : ($_POST['action'] ?? '');
+$frame = $isUpload ? $uploadStamp : ($_POST['frame'] ?? '');
 $ticket = $_POST['ticket'] ?? '';
-$confirm = $_POST['confirmed'] ?? '';
+$confirm = $isUpload ? ($_SERVER['HTTP_X_ALLSKY_ROTATOR_CONFIRMED'] ?? '') : ($_POST['confirmed'] ?? '');
+$archive = $_POST['archive'] ?? '';
 if (!is_string($action) || !in_array($action, ['list','preview','solve','apply','history','restore'], true)
-    || !is_string($frame) || strlen($frame)>64
-    || !is_string($ticket) || strlen($ticket)>48 || !is_string($confirm) || strlen($confirm)>3) {
+    || !is_string($frame) || strlen($frame)>96
+    || !is_string($ticket) || strlen($ticket)>48 || !is_string($confirm) || strlen($confirm)>3
+    || !is_string($archive) || strlen($archive)>64) {
     respond(400, 'Invalid calibration request.');
 }
 if (($_SERVER['HTTP_X_ALLSKY_ROTATOR'] ?? '') !== 'calibrate'
@@ -114,15 +123,26 @@ if (!defined('ALLSKY_IMAGES') || !is_readable($runner) || !is_executable($python
     respond(503, 'Rotate Image archive helper is unavailable. Reinstall Rotate Image from the Package Manager.');
 }
 set_time_limit(55);
+$uploadPath = '';
+if ($isUpload) {
+    $incoming = fopen('php://input', 'rb');
+    $temporary = tmpfile();
+    if ($incoming === false || $temporary === false) respond(503, 'Could not open a temporary photo.');
+    $bytes = stream_copy_to_stream($incoming, $temporary, 16777217);
+    fclose($incoming);
+    if ($bytes !== $length || $bytes > 16777216 || !fflush($temporary)) respond(400, 'The photo upload was incomplete.');
+    $uploadPath = stream_get_meta_data($temporary)['uri'];
+}
 $duration = in_array($action, ['list','preview'], true) ? '12s' : '48s';
 $command = ['/usr/bin/timeout','--kill-after=2s',$duration,'/usr/bin/nice','-n','10',$python,
-    '-B',$runner,$home,(string)ALLSKY_IMAGES,$key,$action,$frame,$ticket,$confirm,$modules];
+    '-B',$runner,$home,(string)ALLSKY_IMAGES,$key,$action,$frame,$ticket,$confirm,$modules,$archive,$uploadPath];
 $spec = [0 => ['file','/dev/null','r'],1=>['pipe','w'],2=>['file','/dev/null','w']];
 $process = proc_open($command, $spec, $pipes);
 if (!is_resource($process)) respond(503, 'Could not start the calibration helper.');
 $data = stream_get_contents($pipes[1], 6000000);
 fclose($pipes[1]);
 $status = proc_close($process);
+if ($isUpload) fclose($temporary);
 $result = is_string($data) ? json_decode($data, true) : null;
 if ($status !== 0 || !is_array($result)) respond(503,'The Rotate Image helper failed or timed out.');
 if ($action === 'list') $result['calibration_allowed'] = $mayCalibrate;

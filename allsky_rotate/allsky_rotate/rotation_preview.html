@@ -1,5 +1,30 @@
 
 <style>
+#rot-cal-archive-advanced { position:relative; margin:8px 0; }
+#rot-cal-archive-advanced > summary { display:flex; align-items:center; gap:8px; min-height:40px;
+    padding:6px 12px; cursor:pointer; color:#fff; background:#245e89; border:1px solid #377fba;
+    border-radius:6px; list-style:none; font-weight:600; }
+#rot-cal-archive-advanced > summary::-webkit-details-marker { display:none; }
+#rot-cal-archive-advanced > summary:hover, #rot-cal-archive-advanced[open] > summary { background:#194a70; }
+#rot-cal-archive-advanced > summary:focus-visible { outline:2px solid #58a6df; outline-offset:2px; }
+.rot-cal-filter-chevron { width:8px; height:8px; flex:none; margin-right:2px;
+    border-right:2px solid currentColor; border-bottom:2px solid currentColor; transform:rotate(45deg); }
+#rot-cal-archive-advanced[open] .rot-cal-filter-chevron { transform:rotate(225deg); }
+#rot-cal-archive-mode { margin-left:auto; max-width:55%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    padding:1px 7px; color:#fff; background:rgba(0,0,0,.24); border-radius:10px; font-size:12px; }
+#rot-cal-archive-panel { position:absolute; z-index:5; inset-inline:0; top:calc(100% + 4px);
+    max-height:min(310px,46vh); overflow:auto; overscroll-behavior:contain;
+    padding:10px 12px; border:1px solid var(--rot-border); border-radius:6px;
+    color:var(--rot-text); background:var(--rot-panel); box-shadow:0 6px 16px rgba(0,0,0,.30); }
+#rot-cal-archive-panel > label { margin:0 0 4px; }
+#rot-cal-archive-panel > p { margin:6px 0 0; overflow-wrap:anywhere; font-size:12px; }
+.rot-cal-archive-controls { display:flex; flex-wrap:wrap; gap:5px; align-items:center; }
+.rot-cal-archive-controls input { flex:1 1 105px; width:auto; min-width:90px; }
+#rot-cal-archive-help, #rot-cal-archive-feedback { margin:4px 0 0; font-size:12px; }
+#rot-cal-archive-feedback { overflow-wrap:anywhere; }
+#rot-cal-archive-feedback:empty { display:none; }
+#rot-cal-archive-name[aria-invalid="true"] { border-color:#e87979; }
+
 /* Keep the native Variables table inside the Rotate Image dialog. */
 #module-settings-dialog:is([data-module="allsky_rotate.py"],[data-module="allsky_rotate"],[data-module="rotate"]) #as-module-var-list,
 #module-settings-dialog:is([data-module="allsky_rotate.py"],[data-module="allsky_rotate"],[data-module="rotate"]) #as-module-var-list-table_wrapper {
@@ -459,7 +484,7 @@
     }
 }
 
-#rot-cal-dialog { width:min(820px,96vw); max-height:90vh; overflow:auto;
+#rot-cal-dialog { width:min(820px,96vw); height:min(660px,90vh); max-height:90vh; overflow:auto;
  border:1px solid var(--rot-border); border-radius:10px; padding:16px;
  background:var(--rot-panel); color:var(--rot-text); }
 #rot-history-dialog::backdrop, #rot-cal-dialog::backdrop { background:rgba(0,0,0,.68); }
@@ -473,6 +498,8 @@
 #rot-cal-dialog .rot-cal-photo p:empty { display:none; }
 #rot-cal-dialog #rot-cal-message { min-height:2.8em; }
 #rot-cal-dialog select { margin:6px 0; }
+#rot-cal-source-caption { overflow-wrap:anywhere; }
+#rot-cal-dialog #rot-cal-use-archive[hidden], #rot-cal-dialog #rot-cal-upload-file[hidden], #rot-cal-dialog #rot-cal-upload-info[hidden] { display:none !important; }
 @media(max-width:680px){#rot-cal-dialog .rot-cal-grid{grid-template-columns:minmax(0,1fr);}}
 [hidden]#rot-cal-result,[hidden]#rot-cal-credit,[hidden]#rot-cal-image,[hidden]#rot-cal-source,[hidden]#rot-cal-source-image { display:none !important; }
 
@@ -491,6 +518,10 @@
     margin: 0 auto 10px !important;
 }
 #rot-root .rot-preview-refresh { padding: 5px 10px; }
+#rot-preview-updated { display:block; min-height:1.35em; margin:3px 0 8px; color:var(--rot-muted); font-size:11px; }
+#rot-preview-waiting { position:absolute; inset:0; z-index:2; display:grid; place-items:center;
+    padding:12px; color:#c8d3df; background:#0b1017; text-align:center; font-size:13px; pointer-events:none; }
+#rot-preview-waiting[hidden] { display:none !important; }
 #rot-root .rot-preview-tools {
     padding-top: 9px;
     border-top: 1px solid var(--rot-border);
@@ -604,6 +635,7 @@
         aspect-ratio:1;margin:15px auto;background:#000;
         overflow:hidden;">
 
+        <div id="rot-preview-waiting" role="status">Waiting for picture…</div>
         <div id="rot-mask-layer"
             style="position:absolute;inset:0;background:#000;">
 
@@ -663,6 +695,7 @@
 
 
 
+            <small id="rot-preview-updated" role="status"></small>
             <div class="rot-preview-tools">
                 <div class="rot-preview-guide-heading">
                     <span>Preview Guides</span><small>Not saved to images</small>
@@ -911,6 +944,7 @@
                             <button type="button" class="btn btn-default"
                                 onclick="
                                     var r=document.getElementById('rot-root');
+                                    if(r.clearMaskSuggestionForManualEdit){r.clearMaskSuggestionForManualEdit();}
                                     r.update('mask_offset_x',0);
                                     r.update('mask_offset_y',0);
                                 ">Center Mask</button>
@@ -918,6 +952,7 @@
                                 onclick="
                                     var r=document.getElementById('rot-root');
                                     r.update('mask_diameter',Math.round(Math.min(...r.geometry())*0.929));
+                                    if(r.clearMaskSuggestionForManualEdit){r.clearMaskSuggestionForManualEdit();}
                                     r.update('mask_offset_x',0);
                                     r.update('mask_offset_y',0);
                                 ">Reset Mask</button>
@@ -964,6 +999,31 @@
                     <div><label for="rot-cal-hour">Hour</label><select id="rot-cal-hour" class="form-control" disabled></select></div>
                 </div>
                 <select id="rot-cal-frame" aria-label="Archive photo" class="form-control" disabled></select>
+                <details id="rot-cal-archive-advanced" class="rot-cal-archive-filter">
+                    <summary><span class="rot-cal-filter-chevron" aria-hidden="true"></span><span>Archive filter</span><span id="rot-cal-archive-mode">Auto</span></summary>
+                    <div id="rot-cal-archive-panel">
+                    <label for="rot-cal-archive-name">Filename contains</label>
+                    <div class="rot-cal-archive-controls">
+                        <input id="rot-cal-archive-name" type="text" class="form-control" maxlength="53" autocomplete="off" placeholder="e.g. sky" aria-describedby="rot-cal-archive-help rot-cal-archive-example rot-cal-archive-feedback">
+                        <button id="rot-cal-archive-search" type="button" class="btn btn-primary btn-sm">Search</button>
+                        <button id="rot-cal-archive-auto" type="button" class="btn btn-default btn-sm">Use Auto</button>
+                    </div>
+                    <p id="rot-cal-archive-help"><strong>Auto</strong> uses the filename in your Allsky settings. With standard names like <code>image-20261206035326.jpg</code>, there is nothing to change.</p>
+                    <p id="rot-cal-archive-example">If your archive uses a different name, enter part of it and click <strong>Search</strong>. For example, <code>sky</code> finds <code>sky-test-20261206035326.jpg</code>. This changes only the search, not your Allsky settings.</p>
+                    <p>Files still need the Allsky timestamp format: <code>name-YYYYMMDDHHMMSS.jpg</code> (JPEG or PNG).</p>
+                    <p id="rot-cal-archive-feedback" role="status" aria-live="polite"></p>
+                    </div>
+                </details>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;">
+                    <button id="rot-cal-upload-button" type="button" class="btn btn-default btn-sm">Choose photo from PC…</button>
+                    <button id="rot-cal-use-archive" type="button" class="btn btn-default btn-sm" hidden>Use archive photo</button>
+                    <input id="rot-cal-upload-file" type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" hidden>
+                </div>
+                <div id="rot-cal-upload-info" hidden style="margin:6px 0;">
+                    <label for="rot-cal-upload-time">Original capture date and time (Pi local time)</label>
+                    <input id="rot-cal-upload-time" type="datetime-local" step="1" class="form-control">
+                    <p style="font-size:12px;margin:4px 0;">JPEG or PNG up to 16 MB, at the camera's original resolution. Check the original capture time before solving. The photo is not added to the archive.</p>
+                </div>
                 <label style="white-space:normal;">
                     <input type="checkbox" id="rot-cal-confirm">
                     This photo has visible stars and no rotation, mask, or overlays.
@@ -1174,7 +1234,7 @@
             slider.style.width=&#x27;100%&#x27;;
 
             function updateFromControl(value){
-                if(key===&#x27;mask_diameter&#x27;){
+                if([&#x27;mask_diameter&#x27;,&#x27;mask_offset_x&#x27;,&#x27;mask_offset_y&#x27;].includes(key)){
                     if(String(value).trim()===&#x27;&#x27; || !Number.isFinite(Number(value)) ||
                         root.normalize(key,value)===root.state[key]){
                         root.render();
@@ -1445,8 +1505,9 @@
                 (translationY/h*100)+&#x27;%) &#x27;+
                 &#x27;rotate(&#x27;+(-effectiveAngle)+&#x27;deg)&#x27;;
 
+            var suggestedMask;
             if(root.drawMaskSuggestion){
-                root.drawMaskSuggestion(w,h,effectiveAngle,
+                suggestedMask=root.drawMaskSuggestion(w,h,effectiveAngle,
                     calibrated &amp;&amp; matchingGeometry ? calibration.cx : (w-1)/2,
                     calibrated &amp;&amp; matchingGeometry ? calibration.cy : (h-1)/2,
                     translationX,translationY);
@@ -1455,6 +1516,11 @@
             var cx=w/2+s.mask_offset_x;
             var cy=h/2+s.mask_offset_y;
             var radius=Math.max(1,Math.min(s.mask_diameter,maxMaskDiameter))/2;
+            // The proposal is in output coordinates for the current transform.
+            // Use it for clipping without writing it into the saved controls.
+            var fillCx=suggestedMask ? w/2+suggestedMask.x : cx;
+            var fillCy=suggestedMask ? h/2+suggestedMask.y : cy;
+            var fillRadius=suggestedMask ? suggestedMask.d/2 : radius;
 
             var circle=get(&#x27;rot-mask-outline&#x27;);
 
@@ -1491,8 +1557,8 @@
             if(document.activeElement!==get(&#x27;rot-mask-colour-hex&#x27;))get(&#x27;rot-mask-colour-hex&#x27;).value=s.mask_color;
             get(&#x27;rot-mask-layer&#x27;).style.clipPath=
                 showMask
-                ?&#x27;ellipse(&#x27;+(radius/w*100)+&#x27;% &#x27;+(radius/h*100)+
-                    &#x27;% at &#x27;+(cx/w*100)+&#x27;% &#x27;+(cy/h*100)+&#x27;%)&#x27;
+                ?&#x27;ellipse(&#x27;+(fillRadius/w*100)+&#x27;% &#x27;+(fillRadius/h*100)+
+                    &#x27;% at &#x27;+(fillCx/w*100)+&#x27;% &#x27;+(fillCy/h*100)+&#x27;%)&#x27;
                 :&#x27;none&#x27;;
 
             var compass=get(&#x27;rot-compass&#x27;);
@@ -1590,7 +1656,9 @@
             root.update(key,root.state[key]+delta);
         };
 
+        var previewRequest=0, previewRetry=null;
         root.refresh=function(){
+            clearTimeout(previewRetry);
 
             fetch(&#x27;/allsky/rotation_geometry.json?t=&#x27;+Date.now(),
                 {cache:&#x27;no-store&#x27;})
@@ -1613,8 +1681,34 @@
                     root.renderCamera();
                 });
 
-            get(&#x27;rot-preview-img&#x27;).src=
-                &#x27;/allsky/rotation_preview.jpg?t=&#x27;+Date.now();
+            var request=++previewRequest, img=get(&#x27;rot-preview-img&#x27;),
+                status=get(&#x27;rot-preview-updated&#x27;), waiting=get(&#x27;rot-preview-waiting&#x27;);
+            fetch(&#x27;/allsky/rotation_preview.jpg?t=&#x27;+Date.now(),{cache:&#x27;no-store&#x27;})
+                .then(async function(response){
+                    if(!response.ok)throw new Error(&#x27;Preview unavailable&#x27;);
+                    var modified=response.headers.get(&#x27;Last-Modified&#x27;);
+                    var blob=await response.blob();
+                    if(!/^image\/jpeg(?:;|$)/i.test(blob.type))throw new Error(&#x27;Preview is not a JPEG&#x27;);
+                    var source=await new Promise(function(resolve,reject){
+                        var reader=new FileReader();
+                        reader.onload=function(){resolve(reader.result);};
+                        reader.onerror=reject;reader.readAsDataURL(blob);
+                    });
+                    var probe=new Image();probe.src=source;await probe.decode();
+                    if(request!==previewRequest || !root.isConnected)return;
+                    img.src=source;waiting.hidden=true;
+                    var when=modified ? new Date(modified) : null;
+                    status.textContent=when &amp;&amp; Number.isFinite(when.getTime())
+                        ? &#x27;Picture updated: &#x27;+when.toLocaleString(undefined,{dateStyle:&#x27;short&#x27;,timeStyle:&#x27;medium&#x27;})
+                        : &#x27;Picture update time unavailable&#x27;;
+                    status.title=when &amp;&amp; Number.isFinite(when.getTime()) ? when.toISOString() : &#x27;&#x27;;
+                }).catch(function(){
+                    if(request!==previewRequest || !root.isConnected || waiting.hidden)return;
+                    waiting.hidden=false;
+                    previewRetry=setTimeout(function(){
+                        if(root.isConnected &amp;&amp; root.getClientRects().length)root.refresh();
+                    },15000);
+                });
         };
 
         (function(){
@@ -1790,7 +1884,7 @@ function refineOpticalCircle(gray,w,h,seed){
         if(optical || detect.dataset.detectState===&#x27;running&#x27;){
             maskEnabledBeforeDetection=null;
             clear();
-            detectState(&#x27;ready&#x27;,&#x27;Manual diameter adjustment. Run Detect Image Circle again for a new suggestion.&#x27;);
+            detectState(&#x27;ready&#x27;,&#x27;Manual mask adjustment. Run Detect Image Circle again for a new suggestion.&#x27;);
         }
     };
     function signed(value){return (value&gt;0?&#x27;+&#x27;:&#x27;&#x27;)+value;}
@@ -1819,7 +1913,8 @@ function refineOpticalCircle(gray,w,h,seed){
         guide.setAttribute(&#x27;stroke-width&#x27;,Math.max(3,Math.min(w,h)*.003));
         guide.setAttribute(&#x27;stroke-dasharray&#x27;,Math.max(10,Math.min(w,h)*.012)+&#x27; &#x27;+Math.max(6,Math.min(w,h)*.006));
         setVisible(true);
-        detectState(&#x27;found&#x27;,&#x27;Suggested: &#x27;+values.d+&#x27; px, X &#x27;+signed(ox)+&#x27; px, Y &#x27;+signed(oy)+&#x27; px. Dashed red outline; nothing saved.&#x27;);
+        detectState(&#x27;found&#x27;,&#x27;Suggested: &#x27;+values.d+&#x27; px, X &#x27;+signed(ox)+&#x27; px, Y &#x27;+signed(oy)+&#x27; px. Preview only; nothing saved.&#x27;);
+        return values;
     };
     offset.oninput=function(){if(optical)root.render();};
     offset.onchange=function(){
@@ -1902,8 +1997,67 @@ function refineOpticalCircle(gray,w,h,seed){
                 sourceCaption=get(&#x27;rot-cal-source-caption&#x27;), sourceImage=get(&#x27;rot-cal-source-image&#x27;), sourceStatus=get(&#x27;rot-cal-source-status&#x27;),
                 flowHint=get(&#x27;rot-cal-flow-hint&#x27;),
                 warning=get(&#x27;rot-cal-overwrite&#x27;), demoNotice=get(&#x27;rot-cal-demo-notice&#x27;);
-            var serial=0, ticket=&#x27;&#x27;, busy=false, applying=false, demoResult=false;
+            var serial=0, ticket=&#x27;&#x27;, busy=false, applying=false, demoResult=false, pcAllowed=null;
             var sourceRequest=null, sourceTimer=null, switchedDraftMode=false, solveBlocked=&#x27;&#x27;;
+            var archiveName=get(&#x27;rot-cal-archive-name&#x27;), archiveSearch=get(&#x27;rot-cal-archive-search&#x27;),
+                archiveAuto=get(&#x27;rot-cal-archive-auto&#x27;), archiveMode=get(&#x27;rot-cal-archive-mode&#x27;),
+                archiveFeedback=get(&#x27;rot-cal-archive-feedback&#x27;), archiveFilter=&#x27;&#x27;;
+            var uploadButton=get(&#x27;rot-cal-upload-button&#x27;), uploadInput=get(&#x27;rot-cal-upload-file&#x27;),
+                uploadInfo=get(&#x27;rot-cal-upload-info&#x27;), uploadTime=get(&#x27;rot-cal-upload-time&#x27;),
+                useArchive=get(&#x27;rot-cal-use-archive&#x27;), uploadFile=null, uploadURL=&#x27;&#x27;;
+            function uploadStamp(){
+                var value=uploadTime.value;
+                if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/.test(value))return &#x27;&#x27;;
+                var digits=value.replace(/\D/g,&#x27;&#x27;);
+                return digits.length===12 ? digits+&#x27;00&#x27; : digits;
+            }
+            function clearUpload(){
+                if(uploadURL)URL.revokeObjectURL(uploadURL);
+                uploadFile=null;uploadURL=&#x27;&#x27;;uploadInput.value=&#x27;&#x27;;uploadTime.value=&#x27;&#x27;;
+                uploadInfo.hidden=true;useArchive.hidden=true;
+            }
+            function showUpload(){
+                hideSource();
+                sourceCaption.textContent=&#x27;PC photo: &#x27;+uploadFile.name;
+                sourceImage.src=uploadURL;sourceImage.hidden=false;
+            }
+            uploadButton.onclick=function(){uploadInput.click();};
+            uploadInput.addEventListener(&#x27;cancel&#x27;,function(e){
+                e.stopPropagation();
+                if(box.open)uploadButton.focus({preventScroll:true});
+            });
+            uploadInput.onchange=function(){
+                var file=uploadInput.files[0];
+                if(!file)return;
+                if(!/\.(jpe?g|png)$/i.test(file.name) || file.size&lt;512 || file.size&gt;16777216){
+                    msg.textContent=&#x27;Choose a JPEG or PNG up to 16 MB.&#x27;;uploadInput.value=&#x27;&#x27;;return;
+                }
+                var url=URL.createObjectURL(file), probe=new Image(), request=++serial;
+                busy=true;buttons();msg.textContent=&#x27;Checking PC photo…&#x27;;
+                probe.onload=function(){
+                    if(request!==serial || !box.open){URL.revokeObjectURL(url);return;}
+                    if(probe.naturalWidth*probe.naturalHeight&gt;48000000){
+                        URL.revokeObjectURL(url);msg.textContent=&#x27;This photo is too large to preview.&#x27;;finish();return;
+                    }
+                    clear();clearUpload();uploadFile=file;uploadURL=url;
+                    var m=file.name.match(/(?:^|[^0-9])(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})(?!\d)/);
+                    if(m)uploadTime.value=m[1]+&#x27;-&#x27;+m[2]+&#x27;-&#x27;+m[3]+&#x27;T&#x27;+m[4]+&#x27;:&#x27;+m[5]+&#x27;:&#x27;+m[6];
+                    get(&#x27;rot-cal-archive-advanced&#x27;).open=false;
+                    uploadInfo.hidden=false;useArchive.hidden=false;yes.checked=false;
+                    showUpload();msg.textContent=&#x27;Confirm the original capture time and that this is an unprocessed star photo.&#x27;;finish();
+                };
+                probe.onerror=function(){
+                    URL.revokeObjectURL(url);
+                    if(request===serial){uploadInput.value=&#x27;&#x27;;msg.textContent=&#x27;The PC photo could not be opened.&#x27;;finish();}
+                };
+                probe.src=url;
+            };
+            useArchive.onclick=function(){clear();clearUpload();yes.checked=false;selectedPhoto();msg.textContent=&#x27;Pick a clear star photo from the archive.&#x27;;buttons();};
+            uploadTime.oninput=function(){if(!uploadFile)return;clear();showUpload();buttons();};
+            function archiveNotice(text,invalid){
+                archiveFeedback.textContent=text;
+                archiveName.setAttribute(&#x27;aria-invalid&#x27;,invalid?&#x27;true&#x27;:&#x27;false&#x27;);
+            }
             apply.dataset.northState=&#x27;ready&#x27;;
             function northState(button,state,label){
                 button.dataset.northState=state;
@@ -1914,9 +2068,9 @@ function refineOpticalCircle(gray,w,h,seed){
                 northState(run,&#x27;ready&#x27;,&#x27;2. Find North&#x27;);
                 northState(apply,&#x27;ready&#x27;,&#x27;3. Save Calibration&#x27;);
             }
-            function demoSelected(){return frame.value===&#x27;__demo__&#x27;;}
+            function demoSelected(){return !uploadFile &amp;&amp; frame.value===&#x27;__demo__&#x27;;}
             function buttons(){
-                run.disabled=busy || !!solveBlocked || !frame.value || (!demoSelected() &amp;&amp; !yes.checked);
+                run.disabled=busy || !!solveBlocked || (uploadFile ? (!uploadStamp() || !yes.checked) : (!frame.value || (!demoSelected() &amp;&amp; !yes.checked)));
                 apply.disabled=busy || !ticket;
                 cancel.disabled=applying;
                 warning.hidden=!ticket &amp;&amp; !demoResult;
@@ -1924,6 +2078,8 @@ function refineOpticalCircle(gray,w,h,seed){
                 flowHint.hidden=!ticket;
                 cancel.textContent=demoResult ? &#x27;Close Demo&#x27; : (ticket ? &#x27;Keep Current Calibration&#x27; : &#x27;Cancel&#x27;);
                 frame.disabled=busy || !frame.options.length;
+                uploadButton.disabled=busy || pcAllowed===false;useArchive.disabled=busy;uploadTime.disabled=busy;
+                archiveName.disabled=busy; archiveSearch.disabled=busy; archiveAuto.disabled=busy;
                 day.disabled=busy || !day.options.length;
                 hour.disabled=busy || !hour.options.length;
                 yes.disabled=busy || demoSelected();
@@ -1935,14 +2091,16 @@ function refineOpticalCircle(gray,w,h,seed){
             }
             function clear(){restoreDraftMode();resetNorth();ticket=&#x27;&#x27;;demoResult=false;warning.hidden=true;demoNotice.hidden=true;credit.hidden=true;cancel.textContent=&#x27;Cancel&#x27;;photo.hidden=true;photo.removeAttribute(&#x27;src&#x27;);result.hidden=true;}
             function finish(){busy=false;applying=false;buttons();}
-            function api(items, signal){
+            function api(items, signal, file){
                 var tag=document.querySelector(&#x27;meta[name=csrf-token]&#x27;);
+                if(archiveFilter &amp;&amp; !Object.prototype.hasOwnProperty.call(items,&#x27;archive&#x27;) &amp;&amp; [&#x27;list&#x27;,&#x27;preview&#x27;,&#x27;solve&#x27;].includes(items.action)){items.archive=archiveFilter;}
                 var key=window.csrfToken || (tag &amp;&amp; tag.content);
                 var headers={&#x27;X-Allsky-Rotator&#x27;:&#x27;calibrate&#x27;};
                 if(key)headers[&#x27;X-CSRF-Token&#x27;]=key;
+                if(file){headers[&#x27;Content-Type&#x27;]=&#x27;application/octet-stream&#x27;;headers[&#x27;X-Allsky-Rotator-Upload&#x27;]=items.frame;headers[&#x27;X-Allsky-Rotator-Confirmed&#x27;]=items.confirmed;}
                 return fetch(&#x27;/includes/rotator-calibration.php&#x27;,{
                     method:&#x27;POST&#x27;,credentials:&#x27;same-origin&#x27;,cache:&#x27;no-store&#x27;,
-                    headers:headers,body:new URLSearchParams(items),signal:signal
+                    headers:headers,body:file || new URLSearchParams(items),signal:signal
                 }).then(function(r){
                     if (r.status===404){throw new Error(&#x27;Archive helper unavailable. Reinstall Rotate Image with the Package Manager.&#x27;);}
                     return r.json();
@@ -2024,6 +2182,7 @@ function refineOpticalCircle(gray,w,h,seed){
                 sourceImage.removeAttribute(&#x27;src&#x27;);
             }
             function selectedPhoto(){
+                if(uploadFile){showUpload();return;}
                 hideSource();
                 var key=frame.value;
                 if(!key){sourceStatus.textContent=&#x27;No photo selected.&#x27;;return;}
@@ -2049,39 +2208,81 @@ function refineOpticalCircle(gray,w,h,seed){
                 values.forEach(function(value){select.add(new Option(label(value),value));});
                 if(active)select.value=active;
             }
+            function archiveResult(x){
+                pcAllowed=x.calibration_allowed!==false;
+                fillOptions(day,x.days || [],x.day,archiveDate);
+                fillOptions(hour,x.hours || [],x.hour,function(h){
+                    var label=h.slice(8,10)+&#x27;:00–&#x27;+h.slice(8,10)+&#x27;:59&#x27;;
+                    return h.slice(0,8)===x.day ? label : archiveDate(h)+&#x27; · &#x27;+label;
+                });
+                fillOptions(frame,x.frames,&#x27;&#x27;,function(name){
+                    var match=/-(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})[.](?:jpe?g|png)$/i.exec(name);
+                    return match ? match[1]+&#x27;-&#x27;+match[2]+&#x27;-&#x27;+match[3]+&#x27; &#x27;+match[4]+&#x27;:&#x27;+match[5]+&#x27;:&#x27;+match[6] : name;
+                });
+                if(x.demo){frame.add(new Option(&#x27;Demo: synthetic star field (1280 × 960)&#x27;,&#x27;__demo__&#x27;));}
+                solveBlocked=x.solver_available===false
+                    ? &#x27;Photos are available. Install a compatible Meteor Detection (temporal) package to enable Find North.&#x27;
+                    : (x.calibration_allowed===false ? &#x27;Photos are available. Open Allsky directly at its local network address to use Find North.&#x27; : &#x27;&#x27;);
+                selectedPhoto();
+                msg.textContent=x.frames.length ? x.frames.length+&#x27; matching &#x27;+(x.frames.length===1 ? &#x27;photo. &#x27; : &#x27;photos. &#x27;)+
+                    (solveBlocked || &#x27;Pick a clear star photo, then tick the checkbox.&#x27;) :
+                    &#x27;No matching photos for &#x27;+(x.pattern || &#x27;this selection&#x27;)+&#x27;. If your archive uses a different filename, open Archive filter and search for part of its name.&#x27;;
+            }
             function loadArchive(selector){
-                var id=++serial;clear();hideSource();busy=true;applying=false;yes.checked=false;
+                var id=++serial;clear();clearUpload();hideSource();busy=true;applying=false;yes.checked=false;
                 frame.replaceChildren();sourceStatus.textContent=&#x27;Loading selected photo…&#x27;;msg.textContent=&#x27;Loading archive images…&#x27;;buttons();
                 api({action:&#x27;list&#x27;,frame:selector}).then(function(x){
                     if(id!==serial)return;
-                    fillOptions(day,x.days || [],x.day,archiveDate);
-                    fillOptions(hour,x.hours || [],x.hour,function(h){
-                        var label=h.slice(8,10)+&#x27;:00–&#x27;+h.slice(8,10)+&#x27;:59&#x27;;
-                        return h.slice(0,8)===x.day ? label : archiveDate(h)+&#x27; · &#x27;+label;
-                    });
-                    fillOptions(frame,x.frames,&#x27;&#x27;,function(name){
-                        var match=/image-(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})[.]jpg$/.exec(name);
-                        return match ? match[1]+&#x27;-&#x27;+match[2]+&#x27;-&#x27;+match[3]+&#x27; &#x27;+match[4]+&#x27;:&#x27;+match[5]+&#x27;:&#x27;+match[6] : name;
-                    });
-                    if(x.demo){frame.add(new Option(&#x27;Demo: synthetic star field (1280 × 960)&#x27;,&#x27;__demo__&#x27;));}
-                    solveBlocked=x.solver_available===false
-                        ? &#x27;Photos are available. Install a compatible Meteor Detection (temporal) package to enable Find North.&#x27;
-                        : (x.calibration_allowed===false ? &#x27;Photos are available. Open Allsky directly at its local network address to use Find North.&#x27; : &#x27;&#x27;);
-                    selectedPhoto();
-                    msg.textContent=solveBlocked || (x.frames.length ? &#x27;Pick a clear star photo, then tick the checkbox.&#x27; : &#x27;No archive photos are available for this selection.&#x27;);
+                    archiveResult(x);
                 }).catch(function(e){if(id===serial){sourceStatus.textContent=&#x27;Preview unavailable.&#x27;;feedback(e);}})
                 .finally(function(){if(id===serial)finish();});
             }
-            start.onclick=function(){day.replaceChildren();hour.replaceChildren();box.showModal();loadArchive(&#x27;&#x27;);};
+            function searchArchive(useAuto){
+                if(busy)return;
+                var proposed=useAuto?&#x27;&#x27;:archiveName.value.trim();
+                if(!useAuto &amp;&amp; (!/^[A-Za-z0-9][A-Za-z0-9_. -]{1,47}(?:[.](?:jpe?g|png))?$/i.test(proposed) || proposed.includes(&#x27;..&#x27;))){
+                    archiveNotice(&#x27;Enter at least two characters from the filename, e.g. sky. Your photo selection is unchanged.&#x27;,true);
+                    archiveName.focus();
+                    return;
+                }
+                var id=++serial;
+                busy=true;buttons();archiveNotice(&#x27;Searching archive…&#x27;,false);
+                api({action:&#x27;list&#x27;,frame:&#x27;&#x27;,archive:proposed}).then(function(x){
+                    if(id!==serial)return;
+                    if(!x.frames.length &amp;&amp; frame.options.length){
+                        archiveNotice(&#x27;No matching photos for &#x27;+(x.pattern || proposed)+&#x27;. Previous selection kept.&#x27;,false);
+                        return;
+                    }
+                    archiveFilter=proposed;
+                    if(useAuto)archiveName.value=&#x27;&#x27;;
+                    archiveMode.textContent=proposed?&#x27;Custom: &#x27;+proposed:&#x27;Auto&#x27;;
+                    clear();clearUpload();hideSource();yes.checked=false;archiveResult(x);
+                    archiveNotice(x.frames.length?&#x27;&#x27;:&#x27;No matching photos.&#x27;,false);
+                }).catch(function(e){
+                    if(id===serial)archiveNotice(e.message || &#x27;Archive search failed.&#x27;,!useAuto);
+                }).finally(function(){if(id===serial)finish();});
+            }
+            archiveSearch.onclick=function(){searchArchive(false);};
+            archiveAuto.onclick=function(){searchArchive(true);};
+            archiveName.oninput=function(){archiveNotice(&#x27;&#x27;,false);};
+            archiveName.onkeydown=function(e){if(e.key===&#x27;Enter&#x27;){e.preventDefault();searchArchive(false);}};
+            start.onclick=function(){
+                archiveFilter=&#x27;&#x27;;archiveName.value=&#x27;&#x27;;archiveMode.textContent=&#x27;Auto&#x27;;archiveNotice(&#x27;&#x27;,false);
+                get(&#x27;rot-cal-archive-advanced&#x27;).open=false;
+                day.replaceChildren();hour.replaceChildren();box.showModal();loadArchive(&#x27;&#x27;);
+            };
             day.onchange=function(){if(day.value)loadArchive(day.value);};
             hour.onchange=function(){if(day.value &amp;&amp; hour.value)loadArchive(day.value+&#x27;/&#x27;+hour.value);};
-            frame.onchange=function(){clear();yes.checked=false;selectedPhoto();buttons();};
+            frame.onchange=function(){clear();clearUpload();yes.checked=false;selectedPhoto();buttons();};
             yes.onchange=function(){if(!yes.checked){var hadResult=!result.hidden;clear();if(hadResult)selectedPhoto();}buttons();};
-            function close(){if(applying)return; ++serial;box.close();hideSource();clear();start.focus();}
+            function close(){if(applying)return; ++serial;box.close();hideSource();clear();clearUpload();start.focus();}
             box.addEventListener(&#x27;keydown&#x27;,function(e){
                 if(e.key===&#x27;Escape&#x27;){e.preventDefault();e.stopPropagation();close();}
             });
-            box.addEventListener(&#x27;cancel&#x27;,function(e){e.preventDefault();close();});
+            box.addEventListener(&#x27;cancel&#x27;,function(e){
+                if(e.target!==box)return;
+                e.preventDefault();close();
+            });
             cancel.onclick=function(){
                 if(applying)return;
                 if(ticket &amp;&amp; !demoResult)switchedDraftMode=false;
@@ -2091,7 +2292,7 @@ function refineOpticalCircle(gray,w,h,seed){
                 if(run.disabled)return;var id=++serial;clear();busy=true;buttons();
                 northState(run,&#x27;running&#x27;,&#x27;Matching Stars…&#x27;);
                 msg.textContent=&#x27;Matching stars. This takes up to 40 seconds…&#x27;;
-                api({action:&#x27;solve&#x27;,frame:frame.value,confirmed:&#x27;yes&#x27;}).then(function(x){
+                api({action:&#x27;solve&#x27;,frame:uploadFile?uploadStamp():frame.value,confirmed:&#x27;yes&#x27;},undefined,uploadFile).then(function(x){
                     if(id!==serial)return;
                     var m=x.metrics;
                     demoResult=x.demo===true;ticket=demoResult ? &#x27;&#x27; : x.ticket;hideSource();sourceCaption.textContent=&#x27;Control Image&#x27;;photo.src=x.preview;photo.hidden=false;

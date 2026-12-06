@@ -333,3 +333,7 @@ are welcome.
 
 Discussion:
 https://github.com/AllskyTeam/allsky/discussions/5706
+
+**Archive filter → Auto** uses your configured Allsky filename. For older files with a different name, search by a partial name, e.g. **sky**. JPEG and PNG files must still use the Allsky capture timestamp format. **Use Auto** restores the default filter. Neither mode changes your archive or settings.
+
+**Choose photo from PC…** accepts an unprocessed JPEG or PNG up to 16 MB in the camera's original geometry. Check or enter its original capture time in the Pi's local time. The photo is sent for solving only and is not archived; the current calibration stays active until you confirm **Save Calibration**.
