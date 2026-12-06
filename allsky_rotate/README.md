@@ -72,7 +72,7 @@ the changes by clicking Save in the module dialog, then Save Configuration in th
 ## User Guide and Changes
 
 - [User Guide (Allsky HTML)](allsky_rotate/docs/rotate_image.html). Installed automatically; open it with **Help** in Rotate Image.
-- [v1.0.0-dev.4 Changelog](CHANGELOG.md)
+- [Changelog](CHANGELOG.md)
 
 ## Fisheye Calibration
 
@@ -146,8 +146,7 @@ image after the 300-second refresh interval.
 Unchanged values do not require a write on every image.
 No additional database or background service is required.
 
-The module-specific Variables tab documents the available
-variables. Runtime Extra Data is intended for the global
+The module-specific Variables tab shows the last exported values and lets you copy the variable names. Save in Rotate Image, then click Save Configuration in the Allsky Module Manager. The values update after the next image is loaded and processed. Runtime Extra Data is intended for the global
 Allsky variable manager.
 
 Extra Data represents the latest successful transformation,

@@ -23,6 +23,19 @@ if SRC.is_symlink() or not SRC.is_file() or MARKER not in SRC.read_bytes()[:150]
     raise SystemExit("Missing or invalid Rotate Image WebUI bridge.")
 if DST.is_symlink() or (DST.exists() and not DST.is_file()):
     raise SystemExit("Refusing to overwrite an unexpected Rotate Image WebUI path.")
+VAR_SRC=HERE/"rotator-variables.php.in"
+VAR_DST=WEB/"rotator-variables.php"
+VAR_MARKER='// Rotate Image managed Variables helper, revision 1'.encode("ascii")
+VAR_LEGACY_SHA='69555f46b90fedaab36e5525ad584fcfc2132e0734eff9cc0fb92d2bb23536ee'
+if VAR_SRC.is_symlink() or not VAR_SRC.is_file() or VAR_MARKER not in VAR_SRC.read_bytes()[:150]:
+    raise SystemExit("Missing or invalid Rotate Image Variables helper.")
+if VAR_DST.is_symlink() or (VAR_DST.exists() and not VAR_DST.is_file()):
+    raise SystemExit("Refusing to overwrite an unexpected Rotate Image Variables path.")
+if VAR_DST.is_file():
+    existing=VAR_DST.read_bytes()
+    if VAR_MARKER not in existing[:150] and hashlib.sha256(existing).hexdigest()!=VAR_LEGACY_SHA:
+        raise SystemExit("An unmanaged Rotate Image Variables helper already exists.")
+subprocess.run(["/usr/bin/php","-l",str(VAR_SRC)],check=True,capture_output=True)
 DOC_DIR=ALLSKY/"html/docs/allsky_modules/extra"
 DOC_SRC=HERE.parent/"docs/rotate_image.html"
 DOC_DST=DOC_DIR/"rotate_image.html"
@@ -106,6 +119,7 @@ def install_file(source, destination, payload=None):
         raise SystemExit(f"Rotate Image installation failed verification: {destination.name}")
 
 install_file(SRC,DST)
+install_file(VAR_SRC,VAR_DST)
 if DOC_DST is not None:
     guide=DOC_SRC.read_bytes()
     # Use this Allsky release's bundled documentation assets when needed.

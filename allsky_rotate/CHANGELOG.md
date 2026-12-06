@@ -2,6 +2,10 @@
 
 ## v1.0.0-dev.5
 
+- Kept the settings layout steady when switching between Manual Rotation and North Up. Fisheye calibration details appear only when using North Up.
+- Let the Live Preview and North Alignment footer scroll normally so they do not cover controls.
+- Grouped the five Rotate Image exports in the Variables tab and added their latest processed values, copy buttons and a refresh hint. The exports themselves are unchanged.
+
 - Added English video guides for North Up, Circular Mask and Flow Settings Import to the User Guide, with Watch guide buttons in the corresponding Rotate Image panels.
 - Added deletion of individual inactive calibration backups and a temporary Manual 0° preview while setting up North Alignment.
 - Added an optional Package Manager shortcut when the Meteor Detection solver is missing.

@@ -119,8 +119,6 @@
 /* Keep the preview beside the controls without covering the settings column. */
 @media (min-width: 768px) {
     #rot-image-column {
-        position: sticky;
-        top: 12px;
         align-self: start;
     }
     #rot-image-column #rot-frame {
@@ -545,7 +543,7 @@
 @media(max-width:680px){
     #rot-cal-dialog:has(#rot-cal-result:not([hidden])) .rot-cal-review-column { order:1; }
     #rot-cal-dialog:has(#rot-cal-result:not([hidden])) .rot-cal-photo { max-height:min(220px,32vh); }
-    #rot-cal-dialog .rot-cal-footer { position:sticky; bottom:0; z-index:1; padding:6px 0; background:var(--rot-panel); }
+    #rot-cal-dialog .rot-cal-footer { padding:6px 0; background:var(--rot-panel); }
 }
 #rot-cal-source-caption { overflow-wrap:anywhere; }
 #rot-cal-dialog #rot-cal-use-archive[hidden], #rot-cal-dialog #rot-cal-upload-file[hidden], #rot-cal-dialog #rot-cal-upload-info[hidden] { display:none !important; }
@@ -610,9 +608,33 @@
     padding: 6px 8px;
     overflow-wrap: anywhere;
 }
-#rot-root #rot-status:empty, #rot-root #rot-warning:empty { display: none; }
+#rot-root #rot-status:has(#rot-status-text:empty), #rot-root #rot-warning:empty { display: none; }
+#rot-root #rot-status { display: grid; }
+#rot-root #rot-status > span { grid-area: 1 / 1; min-width: 0; }
+#rot-root .rot-status-layout-reference { visibility: hidden; }
 #rot-root #rot-warning { margin: 6px 0 0; }
 #rot-root .rot-calibration-actions button { flex: 0 1 auto; }
+#rot-root #rot-center-warning[data-center-state="off"] {
+    color: var(--rot-muted);
+    background-color: var(--rot-panel);
+    border-color: var(--rot-border);
+}
+#rot-root #rot-center-warning[data-center-state="off"] code {
+    color: inherit;
+    background-color: transparent;
+}
+/* The mode-specific controls share one slot sized by the larger set. */
+#rot-root .rot-mode-controls { display: grid; margin-top: 12px; }
+#rot-root .rot-mode-controls > div { grid-area: 1 / 1; min-width: 0; align-self: start; }
+#rot-root .rot-manual-controls { visibility: hidden; }
+#rot-root #rot-calibration-translation { min-height: 1lh; }
+#rot-root #rot-calibration-status { display: grid; }
+#rot-root #rot-calibration-status > span,
+#rot-root #rot-calibration-status::before { grid-area: 1 / 1; min-width: 0; }
+#rot-root #rot-calibration-status::before {
+    content: attr(data-other-mode) / "";
+    visibility: hidden;
+}
 #rot-root .rot-manual-angle-actions button { white-space: normal; }
 #rot-root .rot-manual-angle-actions .rot-reset-angle { flex: 1.8; }
 #rot-root .rot-mask-wide-row { gap: 8px 16px; }
@@ -846,7 +868,7 @@
             </div>
 
             </div>
-            <p id="rot-status"></p>
+            <p id="rot-status"><span id="rot-status-text"></span><span class="rot-status-layout-reference" aria-hidden="true">Rotation: -180.0° | Calibrated | Centered | Mask: OFF | Compass Guide: OFF</span></p>
             <p id="rot-warning"></p>
         </section>
 
@@ -882,8 +904,8 @@
             This rotates the image, not the camera.
         </p>
 
-        <div id="rot-centering-options"
-            style="display:none;margin-top:12px;">
+        <div class="rot-mode-controls">
+        <div id="rot-centering-options" style="visibility:hidden;">
 
             <label class="rot-switch"
                 style="white-space:normal;">
@@ -897,7 +919,7 @@
                 Moves the calibrated optical center to the middle of the image, not necessarily
                 the visible image circle. Leave off for north-up rotation only.
             </p>
-            <p id="rot-center-warning" class="alert alert-warning" style="font-size:11px;margin:6px 0;padding:7px 9px;">
+            <p id="rot-center-warning" class="alert alert-warning" data-center-state="off" style="font-size:11px;margin:6px 0;padding:7px 9px;">
                 <strong>Compatibility:</strong> Modules that run after Rotate Image and use image
                 coordinates can produce unexpected results (such as misaligned overlays or detections)
                 if they do not account for both translation values
@@ -907,9 +929,40 @@
 
         </div>
 
+            <div class="rot-manual-controls">
+                <div id="rot-controls-angle" style="visibility:hidden;"></div>
+
+                <div class="rot-actions rot-manual-angle-actions" style="visibility:hidden;">
+                    <button type="button" class="btn btn-default"
+                        onclick="document.getElementById('rot-root').adjust('angle',-1)">
+                        -1°
+                    </button>
+
+                    <button type="button" class="btn btn-default"
+                        onclick="document.getElementById('rot-root').adjust('angle',-0.1)">
+                        -0.1°
+                    </button>
+
+                    <button type="button" class="btn btn-default"
+                        onclick="document.getElementById('rot-root').adjust('angle',0.1)">
+                        +0.1°
+                    </button>
+
+                    <button type="button" class="btn btn-default"
+                        onclick="document.getElementById('rot-root').adjust('angle',1)">
+                        +1°
+                    </button>
+                    <button type="button" class="btn btn-default rot-reset-angle"
+                        onclick="document.getElementById('rot-root').update('angle',0)">
+                        Reset Rotation
+                    </button>
+                </div>
+            </div>
+        </div>
+
         <div id="rot-calibration-status"
             style="margin-top:10px;font-size:12px;">
-            Waiting for calibration information...
+            <span id="rot-calibration-status-text">Waiting for calibration information...</span>
         </div>
 
         <p style="font-size:12px;margin:6px 0 0;">
@@ -940,33 +993,6 @@
 
     </div>
 
-    <div id="rot-controls-angle"></div>
-
-                <div class="rot-actions rot-manual-angle-actions">
-                    <button type="button" class="btn btn-default"
-                        onclick="document.getElementById('rot-root').adjust('angle',-1)">
-                        -1°
-                    </button>
-
-                    <button type="button" class="btn btn-default"
-                        onclick="document.getElementById('rot-root').adjust('angle',-0.1)">
-                        -0.1°
-                    </button>
-
-                    <button type="button" class="btn btn-default"
-                        onclick="document.getElementById('rot-root').adjust('angle',0.1)">
-                        +0.1°
-                    </button>
-
-                    <button type="button" class="btn btn-default"
-                        onclick="document.getElementById('rot-root').adjust('angle',1)">
-                        +1°
-                    </button>
-                    <button type="button" class="btn btn-default rot-reset-angle"
-                        onclick="document.getElementById('rot-root').update('angle',0)">
-                        Reset Rotation
-                    </button>
-                </div>
             </section>
 
         </div>
@@ -1498,14 +1524,17 @@ $(settings).modal(&#x27;hide&#x27;);">Find Meteor Detection in Package Manager</
             var translationY=centering
                 ?(h-1)/2-calibration.cy:0;
 
-            get(&#x27;rot-centering-options&#x27;).style.display=
-                s.rotation_mode===&#x27;calibrated&#x27;?&#x27;&#x27;:&#x27;none&#x27;;
+            get(&#x27;rot-centering-options&#x27;).style.visibility=
+                s.rotation_mode===&#x27;calibrated&#x27;?&#x27;visible&#x27;:&#x27;hidden&#x27;;
 
             get(&#x27;rot-center-calibrated&#x27;).checked=
                 s.center_calibrated===1;
 
             get(&#x27;rot-center-calibrated&#x27;).disabled=
                 !calibrated || !matchingGeometry;
+
+            get(&#x27;rot-center-warning&#x27;).dataset.centerState=
+                s.center_calibrated===1?&#x27;on&#x27;:&#x27;off&#x27;;
 
             get(&#x27;rot-calibration-translation&#x27;).textContent=
                 calibrated &amp;&amp; matchingGeometry
@@ -1521,10 +1550,11 @@ $(settings).modal(&#x27;hide&#x27;);">Find Meteor Detection in Package Manager</
 
             get(&#x27;rot-rotation-mode&#x27;).value=s.rotation_mode;
 
-            var status=get(&#x27;rot-calibration-status&#x27;);
+            var status=get(&#x27;rot-calibration-status-text&#x27;);
             var details=get(&#x27;rot-calibration-details&#x27;);
 
             details.style.display=available?&#x27;&#x27;:&#x27;none&#x27;;
+            details.style.visibility=calibrated?&#x27;visible&#x27;:&#x27;hidden&#x27;;
 
             if(available){
 
@@ -1579,13 +1609,30 @@ $(settings).modal(&#x27;hide&#x27;);">Find Meteor Detection in Package Manager</
                 }
             }
 
+            // Size the status row for either mode, even when the text wraps.
+            var manualStatus=available
+                ?&#x27;Star calibration ready. Select North Up (from stars) to use it.&#x27;
+                :(calibration
+                    ?(calibration.reason || &#x27;Calibration unavailable&#x27;)
+                    :&#x27;Waiting for calibration information&#x27;);
+            var northStatus=available
+                ?(matchingGeometry
+                    ?&#x27;Using star calibration to put north at the top.&#x27;
+                    :&#x27;The preview has a different size. Select the camera resolution used for calibration.&#x27;)
+                :manualStatus+&#x27; The manual angle is used for now.&#x27;;
+            get(&#x27;rot-calibration-status&#x27;).dataset.otherMode=
+                s.rotation_mode===&#x27;calibrated&#x27;?manualStatus:northStatus;
+
             get(&#x27;rot-range-angle&#x27;).disabled=calibrated;
             get(&#x27;rot-number-angle&#x27;).disabled=calibrated;
 
             var anglePanel=get(&#x27;rot-controls-angle&#x27;)
                 .closest(&#x27;.rot-panel&#x27;);
 
+            var angleVisibility=s.rotation_mode===&#x27;manual&#x27;?&#x27;visible&#x27;:&#x27;hidden&#x27;;
+            get(&#x27;rot-controls-angle&#x27;).style.visibility=angleVisibility;
             if(anglePanel){
+                anglePanel.querySelector(&#x27;.rot-manual-angle-actions&#x27;).style.visibility=angleVisibility;
                 anglePanel.querySelectorAll(&#x27;.rot-manual-angle-actions button&#x27;)
                     .forEach(function(button){
                         button.disabled=calibrated;
@@ -1701,7 +1748,7 @@ $(settings).modal(&#x27;hide&#x27;);">Find Meteor Detection in Package Manager</
                 }
             }
 
-            get(&#x27;rot-status&#x27;).textContent=
+            get(&#x27;rot-status-text&#x27;).textContent=
                 &#x27;Rotation: &#x27;+displayAngle.toFixed(1)+&#x27;° | &#x27;+
                 (calibrated?&#x27;Calibrated&#x27;:&#x27;Manual&#x27;)+&#x27; | &#x27;+
                 (centering?&#x27;Centered | &#x27;:&#x27;&#x27;)+
@@ -2572,6 +2619,150 @@ function refineOpticalCircle(gray,w,h,seed){
         root.refresh();
 
         var dialog=$(&#x27;#module-settings-dialog&#x27;);
+        (function() {
+            const pane = dialog.find(&#x27;#as-module-var-list&#x27;).get(0);
+            if (!pane || pane.querySelector(&#x27;.rotator-vars-card&#x27;)) return;
+            const groups = [
+                [&#x27;Rotation&#x27;, [[&#x27;AS_ROTATEANGLE&#x27;, &#x27;°&#x27;, &#x27;Applied angle from −180° to less than 180°. Positive is counterclockwise.&#x27;]]],
+                [&#x27;Rotation Center&#x27;, [[&#x27;AS_ROTATECX&#x27;, &#x27;px&#x27;, &#x27;Center X in full-resolution pixels.&#x27;], [&#x27;AS_ROTATECY&#x27;, &#x27;px&#x27;, &#x27;Center Y in full-resolution pixels.&#x27;]]],
+                [&#x27;Image Shift&#x27;, [[&#x27;AS_ROTATETX&#x27;, &#x27;px&#x27;, &#x27;Horizontal shift after rotation. Positive moves right.&#x27;], [&#x27;AS_ROTATETY&#x27;, &#x27;px&#x27;, &#x27;Vertical shift after rotation. Positive moves down.&#x27;]]]
+            ];
+            function make(tag, cls, label) {
+                const node = document.createElement(tag);
+                if (cls) node.className = cls;
+                if (label) node.textContent = label;
+                return node;
+            }
+            const card = make(&#x27;section&#x27;,&#x27;rotator-vars-card&#x27;);
+            const css = make(&#x27;style&#x27;,&#x27;&#x27;, `
+              #as-module-var-list.rotator-vars-enhanced &gt; :not(.rotator-vars-card) { display:none !important; }
+              #as-module-var-list .rotator-vars-card { padding:9px 5px 2px; }
+              #as-module-var-list .rotator-vars-top { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; }
+              #as-module-var-list .rotator-vars-top h3 { margin:0; font-size:20px; font-weight:700; }
+              #as-module-var-list .rotator-vars-refresh { display:flex; flex-wrap:wrap; gap:5px 10px; align-items:center; }
+              #as-module-var-list .rotator-vars-refresh-hint { font-size:11px; max-width:32ch; line-height:1.35; }
+              #as-module-var-list .rotator-vars-note { margin:7px 0 15px; max-width:64ch; }
+              #as-module-var-list .rotator-vars-group { margin:0; border-top:1px solid var(--bs3-panel-default-border,#344155); }
+              #as-module-var-list .rotator-vars-group:nth-child(2) { border-top:1px solid var(--bs3-panel-default-border,#344155); }
+              #as-module-var-list .rotator-vars-heading { margin:0; padding:8px 14px; font-size:13px; font-weight:700; background:var(--bs3-panel-default-heading-bg,#e8ebee); color:var(--bs3-panel-default-heading-text,inherit); }
+              #as-module-var-list .rotator-vars-card .panel { border:1px solid var(--bs3-panel-default-border,#344155); border-radius:5px; overflow:hidden; margin-bottom:0; }
+              #as-module-var-list :is(.rotator-vars-row,.rotator-vars-columns) { display:grid; grid-template-columns:minmax(160px,24%) minmax(104px,17%) minmax(0,1fr); align-items:center; column-gap:18px; padding:9px 14px; }
+              #as-module-var-list .rotator-vars-columns { color:var(--bs3-text-muted-color,inherit); font-size:10px; text-transform:uppercase; font-weight:700; letter-spacing:.075em; }
+              #as-module-var-list .rotator-vars-desc { font-size:12px; line-height:1.45; color:var(--bs3-text-muted-color,inherit); }
+              #as-module-var-list .rotator-vars-row + .rotator-vars-row { border-top:1px solid var(--bs3-panel-default-border,#344155); }
+              #as-module-var-list .rotator-vars-name { display:grid; grid-template-columns:minmax(112px,126px) auto; align-items:center; gap:6px; justify-content:start; }
+              #as-module-var-list .rotator-vars-name code { color:inherit; background:none; padding:0; white-space:nowrap; font-size:12px; font-weight:600; }
+              #as-module-var-list .rotator-vars-value { justify-self:start; padding:3px 8px; border:1px solid var(--bs3-panel-default-border,#344155); border-radius:4px; background:var(--bs3-panel-default-heading-bg,#e8ebee); color:var(--bs3-panel-default-heading-text,inherit); font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; }
+              #as-module-var-list .rotator-vars-copy { padding:2px 5px; width:24px; min-height:24px; }
+              #as-module-var-list .rotator-vars-status { margin:9px 1px 0; min-height:18px; font-size:11px; }
+              @media(max-width:600px) {
+                #as-module-var-list .rotator-vars-row { grid-template-columns:minmax(0,1fr) auto; gap:5px 10px; }
+                #as-module-var-list .rotator-vars-columns { display:none; }
+                #as-module-var-list .rotator-vars-value { justify-self:end; }
+                #as-module-var-list .rotator-vars-desc { grid-column:1/-1; }
+              }
+            `);
+            const head = make(&#x27;div&#x27;,&#x27;rotator-vars-top&#x27;);
+            const refresh = make(&#x27;button&#x27;,&#x27;btn btn-default btn-sm&#x27;,&#x27;Refresh values&#x27;);
+            refresh.type = &#x27;button&#x27;;
+            const refreshGroup = make(&#x27;div&#x27;,&#x27;rotator-vars-refresh&#x27;);
+            const refreshHint = make(&#x27;span&#x27;,&#x27;text-muted rotator-vars-refresh-hint&#x27;,&#x27;Click Save in Rotate Image, then Save Configuration in the Allsky Module Manager. Variable values update after the next image is loaded and processed.&#x27;);
+            refreshHint.id = &#x27;rotator-vars-refresh-hint&#x27;;
+            refresh.setAttribute(&#x27;aria-describedby&#x27;,refreshHint.id);
+            refreshGroup.append(refreshHint,refresh);
+            head.append(make(&#x27;h3&#x27;,&#x27;&#x27;,&#x27;Variables&#x27;),refreshGroup);
+            const main = make(&#x27;div&#x27;,&#x27;panel panel-default&#x27;);
+            const columns = make(&#x27;div&#x27;,&#x27;rotator-vars-columns&#x27;);
+            [&#x27;Variable&#x27;,&#x27;Reported value&#x27;,&#x27;Description&#x27;].forEach(function(text) { columns.appendChild(make(&#x27;span&#x27;,&#x27;&#x27;,text)); });
+            main.appendChild(columns);
+            const out = new Map();
+            function copyLegacy(value) {
+                const field = make(&#x27;textarea&#x27;);
+                field.value = value;
+                field.readOnly = true;
+                field.style.cssText = &#x27;position:fixed;left:0;top:0;opacity:0;pointer-events:none&#x27;;
+                card.appendChild(field);
+                field.select();
+                try { return document.execCommand(&#x27;copy&#x27;); }
+                finally { field.remove(); }
+            }
+            groups.forEach(function(group) {
+                const block = make(&#x27;section&#x27;,&#x27;rotator-vars-group&#x27;);
+                block.appendChild(make(&#x27;h4&#x27;,&#x27;rotator-vars-heading&#x27;,group[0]));
+                group[1].forEach(function(spec) {
+                    const [key, unit, desc] = spec;
+                    const row = make(&#x27;div&#x27;,&#x27;rotator-vars-row&#x27;);
+                    const label = make(&#x27;span&#x27;,&#x27;rotator-vars-name&#x27;);
+                    const button = make(&#x27;button&#x27;,&#x27;btn btn-default btn-xs rotator-vars-copy&#x27;);
+                    button.type = &#x27;button&#x27;;
+                    button.title = &#x27;Copy &#x27; + key;
+                    button.setAttribute(&#x27;aria-label&#x27;, button.title);
+                    const icon = make(&#x27;i&#x27;,&#x27;fa-regular fa-copy&#x27;);
+                    icon.setAttribute(&#x27;aria-hidden&#x27;,&#x27;true&#x27;);
+                    button.appendChild(icon);
+                    button.addEventListener(&#x27;click&#x27;, async function() {
+                        let copied = false;
+                        try {
+                            if (navigator.clipboard &amp;&amp; window.isSecureContext) {
+                                await navigator.clipboard.writeText(key);
+                                copied = true;
+                            } else copied = copyLegacy(key);
+                        } catch (e) { try { copied = copyLegacy(key); } catch (ignored) {} }
+                        button.focus();
+                        copyStatus.textContent = copied ? &#x27;Copied &#x27; + key : &#x27;Clipboard unavailable. Select and copy the name.&#x27;;
+                    });
+                    label.append(make(&#x27;code&#x27;,&#x27;&#x27;,key),button);
+                    const value = make(&#x27;span&#x27;,&#x27;rotator-vars-value&#x27;,&#x27;—&#x27;);
+                    value.dataset.variable = key;
+                    out.set(key, [value,unit]);
+                    row.append(label,value,make(&#x27;span&#x27;,&#x27;rotator-vars-desc&#x27;,desc));
+                    block.appendChild(row);
+                });
+                main.appendChild(block);
+            });
+            const status = make(&#x27;p&#x27;,&#x27;text-muted rotator-vars-status&#x27;,&#x27;Open this tab to read the latest values.&#x27;);
+            status.setAttribute(&#x27;role&#x27;,&#x27;status&#x27;);
+            const copyStatus = make(&#x27;span&#x27;,&#x27;sr-only&#x27;);
+            copyStatus.setAttribute(&#x27;role&#x27;,&#x27;status&#x27;);
+            card.append(css,head,make(&#x27;p&#x27;,&#x27;text-muted rotator-vars-note&#x27;,&#x27;Latest values reported by the running flow. Preview changes do not affect these values.&#x27;),main,status,copyStatus);
+            pane.prepend(card);
+            pane.classList.add(&#x27;rotator-vars-enhanced&#x27;);
+
+            let pending = false;
+            async function loadValues() {
+                if (pending) return;
+                pending = true;
+                refresh.disabled = true;
+                status.textContent = &#x27;Reading values…&#x27;;
+                try {
+                    const response = await fetch(&#x27;/includes/rotator-variables.php&#x27;, {
+                        credentials:&#x27;same-origin&#x27;, cache:&#x27;no-store&#x27;,
+                        headers:{&#x27;X-Allsky-Rotator&#x27;:&#x27;variables&#x27;}, signal:AbortSignal.timeout(6000)
+                    });
+                    if (!response.ok) throw new Error(&#x27;Value lookup failed&#x27;);
+                    const data = await response.json();
+                    let count = 0;
+                    out.forEach(function(entry,key) {
+                        const n = data.values &amp;&amp; data.values[key];
+                        const valid = typeof n === &#x27;number&#x27; &amp;&amp; Number.isFinite(n);
+                        entry[0].textContent = valid ? new Intl.NumberFormat(&#x27;en-US&#x27;,{useGrouping:false,maximumFractionDigits:2}).format(n) + (entry[1] === &#x27;°&#x27; ? &#x27;°&#x27; : &#x27; px&#x27;) : &#x27;—&#x27;;
+                        entry[0].title = valid ? String(n) + &#x27; &#x27; + entry[1] : &#x27;No value reported&#x27;;
+                        if (valid) count++;
+                    });
+                    status.textContent = count ? &#x27;Source: Variable Manager · Last reported values&#x27; : &#x27;No values reported yet.&#x27;;
+                } catch (e) {
+                    out.forEach(function(entry) { entry[0].textContent = &#x27;—&#x27;; entry[0].removeAttribute(&#x27;title&#x27;); });
+                    status.textContent = &#x27;Could not load values. Try Refresh values.&#x27;;
+                } finally {
+                    refresh.disabled = false;
+                    pending = false;
+                }
+            }
+            refresh.addEventListener(&#x27;click&#x27;,loadValues);
+            dialog.on(&#x27;shown.bs.tab.rotatorValues&#x27;,&#x27;a[href=&quot;#as-module-var-list&quot;]&#x27;,loadValues);
+            if (pane.classList.contains(&#x27;active&#x27;)) loadValues();
+        })();
+
 
         dialog.off(&#x27;.rotatePreview&#x27;);
 
