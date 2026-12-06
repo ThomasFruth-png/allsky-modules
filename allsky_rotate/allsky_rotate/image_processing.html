@@ -276,7 +276,7 @@
 <div id="rot-processing">
 
     <h3>Image Processing</h3>
-    <p class="rp-muted">UI v1.0.0-dev.3</p>
+    <p class="rp-muted">UI v1.0.0-dev.4</p>
 
     <div class="rp-layout">
 
@@ -403,7 +403,7 @@
 
                 <h4>Processing Performance</h4>
 
-                <label>Statistics Flow</label>
+                <label for="rp-flow">Statistics Flow</label>
 
                 <select id="rp-flow"
                     class="form-control"
@@ -412,6 +412,7 @@
                         if(p.refresh){p.refresh();}
                     ">
 
+                    <option value="auto" selected>Current Capture</option>
                     <option value="day">Daytime</option>
                     <option value="night">Nighttime</option>
 
@@ -494,8 +495,8 @@
                 </p>
 
                 <p class="rp-muted">
-                    Statistics Flow only changes the displayed
-                    measurements, not the configuration being edited.
+                    Current Capture follows Allsky’s Day/Night mode.
+                    Select Daytime or Nighttime to inspect that history without changing the flow configuration.
                 </p>
 
             </section>
@@ -646,7 +647,13 @@
 
             p.sync();
 
-            var flow=get('rp-flow').value;
+            var picker=get('rp-flow');
+            var active=document.querySelector('#as-daynight-status .header-daynight-card .header-status-row-value .label');
+            var mode=active ? active.textContent.trim().toLowerCase() : '';
+            var liveFlow=mode==='day' || mode==='night' ? mode : '';
+            picker.options[0].textContent=liveFlow ?
+                'Current Capture ('+(liveFlow==='night'?'Nighttime':'Daytime')+')' : 'Current Capture';
+            var flow=picker.value==='auto' ? liveFlow : picker.value;
 
             if(p.controller){
                 p.controller.abort();
@@ -659,6 +666,12 @@
             var request=(p.request || 0)+1;
 
             p.request=request;
+
+            if(!flow){
+                p.lastFlow=null;
+                p.clear('Waiting for Allsky to report the current capture mode.');
+                return;
+            }
 
             if(p.lastFlow!==flow){
 
@@ -730,7 +743,6 @@
                     ['Total','total_ms'],
                     ['Rotation','rotation_ms'],
                     ['Circular Mask','mask_ms'],
-                    ['Compass','compass_ms'],
                     ['Preview','preview_ms'],
                     ['Geometry','geometry_ms'],
                     ['Overhead','overhead_ms']

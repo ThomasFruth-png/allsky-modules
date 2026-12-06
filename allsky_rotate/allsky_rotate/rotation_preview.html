@@ -1,5 +1,12 @@
 
 <style>
+@font-face{font-family:RotCompass-ar;font-weight:700;src:url(/allsky/rotator-compass-fonts/ar.ttf) format('truetype');}
+@font-face{font-family:RotCompass-he;font-weight:700;src:url(/allsky/rotator-compass-fonts/he.ttf) format('truetype');}
+@font-face{font-family:RotCompass-hi;font-weight:700;src:url(/allsky/rotator-compass-fonts/hi.ttf) format('truetype');}
+@font-face{font-family:RotCompass-ja;font-weight:700;src:url(/allsky/rotator-compass-fonts/ja.ttf) format('truetype');}
+@font-face{font-family:RotCompass-ko;font-weight:700;src:url(/allsky/rotator-compass-fonts/ko.ttf) format('truetype');}
+@font-face{font-family:RotCompass-zh;font-weight:700;src:url(/allsky/rotator-compass-fonts/zh.ttf) format('truetype');}
+@font-face{font-family:RotCompass-zh-tw;font-weight:700;src:url(/allsky/rotator-compass-fonts/zh-tw.ttf) format('truetype');}
 #rot-root {
     --rot-bg: var(--bs3-surface-2, #111827);
     --rot-panel: var(--bs3-panel-bg, #1b2535);
@@ -46,6 +53,36 @@
 
 #rot-image-column {
     min-width: 0;
+}
+
+/* Measure the module panel instead of the browser: Allsky's modal width steps at 992px. */
+#rot-root {
+    container: rotator-layout / inline-size;
+}
+
+@container rotator-layout (width < 700px) {
+    #rot-layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+    }
+    #rot-root #rot-layout #rot-image-column {
+        position: static;
+    }
+    #rot-root #rot-layout #rot-image-column #rot-frame {
+        max-width: min(100%, 480px) !important;
+    }
+}
+
+/* Keep the preview beside the controls without covering the settings column. */
+@media (min-width: 768px) {
+    #rot-image-column {
+        position: sticky;
+        top: 12px;
+        align-self: start;
+    }
+    #rot-image-column #rot-frame {
+        max-width: min(100%, calc(54vh * var(--rot-aspect, 1))) !important;
+    }
 }
 
 #rot-frame {
@@ -248,6 +285,49 @@
     margin: 12px 0;
 }
 
+
+#rot-root #rot-mask-panel {
+    grid-column: 1 / -1;
+    min-width: 0;
+}
+#rot-mask-panel .rot-mask-wide-row,
+#rot-mask-panel .rot-mask-tool-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+}
+#rot-mask-panel .rot-mask-wide-row {
+    justify-content: space-between;
+}
+#rot-mask-panel .rot-mask-tool-group {
+    min-width: 0;
+}
+#rot-mask-panel label {
+    margin-bottom: 0;
+}
+#rot-mask-panel .rot-mask-help {
+    margin: 6px 0;
+    font-size: 11px;
+}
+#rot-mask-panel .rot-mask-geometry {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+    gap: 0 16px;
+}
+#rot-mask-panel .rot-mask-geometry > * {
+    min-width: 0;
+}
+#rot-mask-panel .rot-mask-footer .rot-options,
+#rot-mask-panel .rot-mask-footer .rot-actions {
+    margin: 4px 0 0;
+}
+#rot-root .rot-mask-suggestion-actions:not(:has(button:not([hidden]))) { display:none !important; }
+#rot-root #rot-mask-use[hidden], #rot-root #rot-mask-dismiss[hidden],
+#rot-root #rot-mask-detect-message:empty, #rot-root #rot-mask-limit-warning:empty {
+    display: none !important;
+}
+
 #rot-root #rot-warning {
     color: var(--bs3-alert-danger-text, #f87171);
     font-size: 12px;
@@ -361,25 +441,153 @@
     }
 }
 
+#rot-cal-dialog { width:min(820px,96vw); max-height:90vh; overflow:auto;
+ border:1px solid var(--rot-border); border-radius:10px; padding:16px;
+ background:var(--rot-panel); color:var(--rot-text); }
+#rot-history-dialog::backdrop, #rot-cal-dialog::backdrop { background:rgba(0,0,0,.68); }
+#rot-cal-dialog { box-sizing:border-box; scrollbar-gutter:stable; }
+#rot-cal-dialog .rot-cal-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+#rot-cal-dialog .rot-cal-photo { position:relative; width:100%; aspect-ratio:1/1; max-height:54vh;
+    overflow:hidden; background:var(--rot-canvas, #111827); border:1px solid var(--rot-border); border-radius:6px; }
+#rot-cal-dialog .rot-cal-photo img, #rot-cal-dialog .rot-cal-photo p { position:absolute; inset:0; margin:0; }
+#rot-cal-dialog .rot-cal-photo img { width:100%; height:100%; object-fit:contain; }
+#rot-cal-dialog .rot-cal-photo p { display:grid; place-items:center; padding:12px; text-align:center; }
+#rot-cal-dialog .rot-cal-photo p:empty { display:none; }
+#rot-cal-dialog #rot-cal-message { min-height:2.8em; }
+#rot-cal-dialog select { margin:6px 0; }
+@media(max-width:680px){#rot-cal-dialog .rot-cal-grid{grid-template-columns:minmax(0,1fr);}}
+[hidden]#rot-cal-result,[hidden]#rot-cal-credit,[hidden]#rot-cal-image,[hidden]#rot-cal-source,[hidden]#rot-cal-source-image { display:none !important; }
+
+/* Shared panel rhythm for the live controls. Scoped to this dialog. */
+#rot-header { padding: 2px 0 12px; }
+#rot-header p { margin: 0; font-size: 11px; }
+#rot-root #rot-layout { gap: 12px; align-items: stretch; }
+#rot-root #rot-image-column { align-self: stretch; }
+#rot-root .rot-panel-header {
+    min-height: 46px;
+    padding-block: 7px;
+    margin-bottom: 12px;
+}
+#rot-root #rot-image-column #rot-frame {
+    border-radius: 4px;
+    margin: 0 auto 10px !important;
+}
+#rot-root .rot-preview-refresh { padding: 5px 10px; }
+#rot-root .rot-preview-tools {
+    padding-top: 9px;
+    border-top: 1px solid var(--rot-border);
+}
+#rot-root .rot-preview-guide-heading {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    column-gap: 12px;
+    font-weight: 600;
+    font-size: 12px;
+}
+#rot-root .rot-preview-guide-heading small {
+    color: var(--rot-muted);
+    font-size: 11px;
+    font-weight: 400;
+}
+#rot-root .rot-preview-tools .rot-options { margin: 7px 0; }
+#rot-root .rot-preview-guide-settings,
+#rot-root .rot-preview-language,
+#rot-root .rot-mask-edge-field {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    min-width: 0;
+    max-width: 100%;
+}
+#rot-root .rot-preview-language label { margin: 0; font-size: 11px; }
+#rot-root #rot-language { width: auto; min-width: 0; max-width: min(185px, 100%); height: 30px; padding: 3px 6px; }
+#rot-root .rot-options label,
+#rot-root .rot-switch { font-size: 12px; font-weight: 500; }
+#rot-root #rot-status {
+    text-align: left;
+    margin: 9px 0 0;
+    padding: 6px 8px;
+    overflow-wrap: anywhere;
+}
+#rot-root #rot-status:empty, #rot-root #rot-warning:empty { display: none; }
+#rot-root #rot-warning { margin: 6px 0 0; }
+#rot-root .rot-calibration-actions button { flex: 0 1 auto; }
+#rot-root .rot-manual-angle-actions button { white-space: normal; }
+#rot-root .rot-manual-angle-actions .rot-reset-angle { flex: 1.8; }
+#rot-root .rot-mask-wide-row { gap: 8px 16px; }
+#rot-root .rot-mask-tool-group label { font-size: 12px; }
+#rot-root .rot-mask-geometry .rot-control { margin: 5px 0 !important; }
+#rot-root #rot-mask-colour {
+    width: 35px; height: 30px; padding: 2px; border-radius: 4px;
+    border: 1px solid var(--rot-border);
+    background: var(--bs3-input-bg, #101827); cursor: pointer;
+}
+#rot-root #rot-mask-colour-hex {
+    height: 30px; padding: 4px 6px; border-radius: 4px;
+    border: 1px solid var(--bs3-input-border, #435269);
+    background: var(--bs3-input-bg, #101827);
+    color: var(--bs3-input-text, #e5edf7);
+    font-variant-numeric: tabular-nums;
+}
+#rot-root .rot-save-hint { margin: 10px 0 0; font-size: 11px; }
+
+#rot-root #rot-mask-detect[data-detect-state="ready"] {
+    background: #216548; border-color: #1c583f; color: #fff;
+}
+#rot-root #rot-mask-detect[data-detect-state="ready"]:hover { background: #1b563d; }
+#rot-root #rot-mask-detect[data-detect-state="running"] {
+    background: #875600; border-color: #744900; color: #fff; opacity: 1;
+}
+#rot-root #rot-mask-detect[data-detect-state="found"],
+#rot-root #rot-mask-detect[data-detect-state="applied"] {
+    background: #187438; border-color: #136230; color: #fff;
+}
+#rot-root #rot-mask-detect[data-detect-state="failed"] {
+    background: #a53438; border-color: #8d282c; color: #fff;
+}
+#rot-root #rot-mask-detect:focus-visible { outline: 2px solid var(--rot-blue); outline-offset: 2px; }
+
+#rot-root [data-north-state="ready"]:not(:disabled) {
+    background: #216548; border-color: #1c583f; color: #fff;
+}
+#rot-root [data-north-state="ready"]:not(:disabled):hover { background: #1b563d; }
+#rot-root [data-north-state="running"] {
+    background: #875600; border-color: #744900; color: #fff; opacity: 1;
+}
+#rot-root [data-north-state="found"], #rot-root [data-north-state="saved"] {
+    background: #187438; border-color: #136230; color: #fff;
+}
+#rot-root [data-north-state="failed"] {
+    background: #a53438; border-color: #8d282c; color: #fff;
+}
+#rot-root [data-north-state]:focus-visible { outline: 2px solid var(--rot-blue); outline-offset: 2px; }
 </style>
 
 <div id="rot-root">
 
     <div id="rot-header">
         <h3>Rotate Image</h3>
-        <p id="rot-resolution-header">UI v1.0.0-dev.3 · Detecting resolution...</p>
+        <p id="rot-resolution-header">UI v1.0.0-dev.4 · Detecting resolution...</p>
     </div>
 
     <div id="rot-layout">
 
-        <div id="rot-image-column">
+        <section id="rot-image-column" class="rot-panel" aria-labelledby="rot-preview-title">
+            <div class="rot-panel-header">
+                <h4 id="rot-preview-title">Live Preview</h4>
+                <button type="button" class="btn btn-default rot-preview-refresh"
+                    onclick="document.getElementById('rot-root').refresh()">Refresh</button>
+            </div>
                 <div id="rot-frame"
         style="position:relative;width:100%;max-width:500px;
         aspect-ratio:1;margin:15px auto;background:#000;
         overflow:hidden;">
 
         <div id="rot-mask-layer"
-            style="position:absolute;inset:0;">
+            style="position:absolute;inset:0;background:#000;">
 
             <img id="rot-preview-img"
                 style="position:absolute;inset:0;
@@ -395,7 +603,7 @@
             width:100%;height:100%;
             pointer-events:none;">
 
-            <g id="rot-crosshair"
+            <g id="rot-crosshair" style="display:none"
                 stroke="#ffffff" stroke-width="5"
                 opacity="0.4">
                 <line x1="1776" y1="0"
@@ -404,7 +612,7 @@
                     x2="3552" y2="1776"/>
             </g>
 
-            <g id="rot-mask-guide"
+            <g id="rot-mask-guide" style="display:none"
                 stroke="#ff3030" stroke-width="12"
                 fill="none">
 
@@ -415,16 +623,19 @@
 
             </g>
 
-            <g id="rot-compass"
+            <circle id="rot-mask-suggestion" fill="none" stroke="#ff3030"
+                style="display:none;pointer-events:none;" />
+
+            <g id="rot-compass" style="display:none"
                 font-family="Arial,sans-serif"
-                font-weight="500"
+                font-weight="700"
                 text-anchor="middle"
                 dominant-baseline="central">
 
                 <text id="rot-north">N</text>
                 <text id="rot-south">S</text>
                 <text id="rot-west">W</text>
-                <text id="rot-east">O</text>
+                <text id="rot-east">E</text>
 
             </g>
 
@@ -434,36 +645,79 @@
 
 
 
-            <button type="button"
-                class="btn btn-primary btn-block"
-                onclick="document.getElementById('rot-root').refresh()">
-                Refresh Preview
-            </button>
-
-            <div class="rot-options">
+            <div class="rot-preview-tools">
+                <div class="rot-preview-guide-heading">
+                    <span>Preview Guides</span><small>Not saved to images</small>
+                </div>
+                <div class="rot-options">
                 <label>
                     <input id="rot-show-crosshair"
-                        type="checkbox" checked
-                        onchange="document.getElementById('rot-root').render()">
+                        type="checkbox">
                     Crosshair
                 </label>
 
                 <label>
                     <input id="rot-show-guide"
-                        type="checkbox" checked
-                        onchange="document.getElementById('rot-root').render()">
+                        type="checkbox">
                     Compass Guide
                 </label>
             </div>
 
+            <div class="rot-preview-guide-settings">
+                <div class="rot-preview-language">
+                    <label for="rot-language">Guide Language</label>
+                    <select id="rot-language" class="form-control">
+                        <option value="en" selected>English (N / E / S / W)</option>
+                        <option value="de">German (N / O / S / W)</option>
+                        <option value="fr">French (N / E / S / O)</option>
+                        <option value="es">Spanish (N / E / S / O)</option>
+                        <option value="pt">Portuguese (N / L / S / O)</option>
+                        <option value="it">Italian (N / E / S / O)</option>
+                        <option value="nl">Dutch (N / O / Z / W)</option>
+                        <option value="sv">Swedish (N / Ö / S / V)</option>
+                        <option value="da">Danish (N / Ø / S / V)</option>
+                        <option value="no">Norwegian (N / Ø / S / V)</option>
+                        <option value="fi">Finnish (P / I / E / L)</option>
+                        <option value="is">Icelandic (N / A / S / V)</option>
+                        <option value="pl">Polish (Pn / W / Pd / Z)</option>
+                        <option value="cs">Czech (S / V / J / Z)</option>
+                        <option value="sk">Slovak (S / V / J / Z)</option>
+                        <option value="hu">Hungarian (É / K / D / Ny)</option>
+                        <option value="ro">Romanian (N / E / S / V)</option>
+                        <option value="hr">Croatian (S / I / J / Z)</option>
+                        <option value="sl">Slovenian (S / V / J / Z)</option>
+                        <option value="et">Estonian (P / I / Lõ / Lä)</option>
+                        <option value="lt">Lithuanian (Š / R / P / V)</option>
+                        <option value="lv">Latvian (Z / A / D / R)</option>
+                        <option value="tr">Turkish (K / D / G / B)</option>
+                        <option value="el">Greek (Β / Α / Ν / Δ)</option>
+                        <option value="ru">Russian (С / В / Ю / З)</option>
+                        <option value="uk">Ukrainian (Пн / Сх / Пд / Зх)</option>
+                        <option value="bg">Bulgarian (С / И / Ю / З)</option>
+                        <option value="ar">Arabic (شمال / شرق / جنوب / غرب)</option>
+                        <option value="he">Hebrew (צפון / מזרח / דרום / מערב)</option>
+                        <option value="zh">Chinese (Simplified) (北 / 东 / 南 / 西)</option>
+                        <option value="zh-tw">Chinese (Traditional) (北 / 東 / 南 / 西)</option>
+                        <option value="ja">Japanese (北 / 東 / 南 / 西)</option>
+                        <option value="ko">Korean (북 / 동 / 남 / 서)</option>
+                        <option value="hi">Hindi (उ / पू / द / प)</option>
+                        <option value="id">Indonesian (U / T / S / B)</option>
+                        <option value="vi">Vietnamese (B / Đ / N / T)</option>
+                        <option value="ca">Catalan (N / E / S / O)</option>
+                    </select>
+                </div>
+
+                <label class="rot-switch">
+                    <input id="rot-swap" type="checkbox">
+                    Swap East / West
+                </label>
+
+            </div>
+
+            </div>
             <p id="rot-status"></p>
             <p id="rot-warning"></p>
-
-            <p style="font-size:11px;">
-                Preview guides are not saved to the image.
-                Click Save in the module dialog, then click Save Configuration in the Module Manager.
-            </p>
-        </div>
+        </section>
 
         <div id="rot-settings-column">
 
@@ -487,25 +741,37 @@
             </option>
 
             <option value="calibrated">
-                Fisheye Calibration
+                North Up (from stars)
             </option>
 
         </select>
+
+        <p style="font-size:12px;margin:8px 0 0;">
+            Turn the image by hand, or use a star calibration to put true north at the top.
+            This rotates the image, not the camera.
+        </p>
 
         <div id="rot-centering-options"
             style="display:none;margin-top:12px;">
 
             <label class="rot-switch"
                 style="white-space:normal;">
-                <input id="rot-center-calibrated"
+                <input id="rot-center-calibrated" aria-describedby="rot-center-explanation rot-center-warning"
                     type="checkbox" checked
                     onchange="document.getElementById('rot-root').update('center_calibrated',this.checked?1:0)">
-                Center Calibrated Result
+                Center the Calibrated Image <span class="label label-warning">(Advanced)</span>
             </label>
 
-            <p style="font-size:11px;margin:6px 0;">
-                Align the calibrated optical center with
-                the geometric image center.
+            <p id="rot-center-explanation" style="font-size:11px;margin:6px 0;">
+                Moves the calibrated optical center to the middle of the image, not necessarily
+                the visible image circle. Leave off for north-up rotation only.
+            </p>
+            <p id="rot-center-warning" class="alert alert-warning" style="font-size:11px;margin:6px 0;padding:7px 9px;">
+                <strong>Compatibility:</strong> Modules that run after Rotate Image and use image
+                coordinates can produce unexpected results (such as misaligned overlays or detections)
+                if they do not account for both translation values
+                (<code>AS_ROTATETX</code> and <code>AS_ROTATETY</code>).
+                Leave this off unless compatibility is confirmed.
             </p>
 
         </div>
@@ -515,11 +781,20 @@
             Waiting for calibration information...
         </div>
 
+        <p style="font-size:12px;margin:6px 0 0;">
+            North alignment needs a clear night photo with many visible stars.
+        </p>
+
+        <div class="rot-actions rot-calibration-actions">
+            <button id="rot-cal-open" type="button" class="btn btn-success" data-north-state="ready" aria-haspopup="dialog">Set Up North Alignment…</button>
+            <button id="rot-history-open" type="button" class="btn btn-default">Calibration History…</button>
+        </div>
+
         <div id="rot-calibration-details"
             class="well well-sm"
             style="display:none;margin-top:10px;margin-bottom:0;font-size:12px;line-height:1.8;">
 
-            <strong>Fisheye Calibration</strong>
+            <strong>Fisheye Calibration Details</strong>
 
             <div id="rot-calibration-angle"></div>
             <div id="rot-calibration-center"></div>
@@ -533,7 +808,7 @@
 
     <div id="rot-controls-angle"></div>
 
-                <div class="rot-actions">
+                <div class="rot-actions rot-manual-angle-actions">
                     <button type="button" class="btn btn-default"
                         onclick="document.getElementById('rot-root').adjust('angle',-1)">
                         -1°
@@ -553,20 +828,18 @@
                         onclick="document.getElementById('rot-root').adjust('angle',1)">
                         +1°
                     </button>
-                </div>
-
-                <div class="rot-actions">
-                    <button type="button" class="btn btn-default"
+                    <button type="button" class="btn btn-default rot-reset-angle"
                         onclick="document.getElementById('rot-root').update('angle',0)">
                         Reset Rotation
                     </button>
                 </div>
             </section>
 
-            <section class="rot-panel">
+        </div>
+
+            <section class="rot-panel" id="rot-mask-panel">
                 <div class="rot-panel-header">
                     <h4>Circular Mask</h4>
-
                     <label class="rot-switch">
                         <input id="rot-mask-enabled" type="checkbox"
                             onchange="document.getElementById('rot-root').update('mask_enabled',this.checked?1:0)">
@@ -574,168 +847,150 @@
                     </label>
                 </div>
 
+                <div class="rot-mask-wide-row">
+                    <div class="rot-mask-tool-group">
+                        <button id="rot-mask-detect" type="button" class="btn btn-success" data-detect-state="ready" aria-busy="false" aria-describedby="rot-mask-edge-help">Detect Image Circle</button>
+                        <div class="rot-mask-edge-field">
+                            <label for="rot-mask-edge-offset">Edge Offset (px)</label>
+                            <input id="rot-mask-edge-offset" type="number" min="-200" max="200" step="1" value="5"
+                                aria-describedby="rot-mask-edge-help">
+                        </div>
+                    </div>
+                    <div class="rot-mask-tool-group">
+                        <label for="rot-mask-colour">Mask Colour</label>
+                        <input id="rot-mask-colour" type="color" value="#000000">
+                        <input id="rot-mask-colour-hex" type="text" value="#000000" maxlength="7"
+                            aria-label="Mask Colour hex" spellcheck="false" style="width:79px;">
+                        <button id="rot-mask-colour-reset" type="button" class="btn btn-default btn-sm">Reset to Black</button>
+                    </div>
+                </div>
+                <p id="rot-mask-edge-help" class="rot-mask-help">Use a visible lens rim. Default +5 px adds a small margin around the detected rim; 0 adds nothing. Match the Add Border hex to use the same fill.</p>
+                <div class="rot-actions rot-mask-suggestion-actions">
+                    <button id="rot-mask-use" type="button" class="btn btn-primary" hidden>Use Suggested Mask</button>
+                    <button id="rot-mask-dismiss" type="button" class="btn btn-default" hidden>Discard Suggestion</button>
+                </div>
+                <p id="rot-mask-detect-message" role="status" aria-live="polite" class="rot-mask-help"></p>
+
                 <div id="rot-mask-options">
-
-                    <div id="rot-controls-mask_diameter"></div>
-
-                    <p id="rot-mask-limit-warning"
-                        style="color:var(--bs3-alert-warning-text, #fbbf24);font-size:11px;">
-                    </p>
-
-                    <div class="rot-grid">
+                    <div class="rot-mask-geometry">
+                        <div id="rot-controls-mask_diameter"></div>
                         <div id="rot-controls-mask_offset_x"></div>
                         <div id="rot-controls-mask_offset_y"></div>
                     </div>
-
-                    <div class="rot-options">
-                        <label>
-                            <input id="rot-show-outline"
-                                type="checkbox" checked
-                                onchange="document.getElementById('rot-root').render()">
-                            Red Outline
-                        </label>
-
-                        <label>
-                            <input id="rot-show-mask"
-                                type="checkbox" checked
-                                onchange="document.getElementById('rot-root').render()">
-                            Apply Mask
-                        </label>
+                    <p id="rot-mask-limit-warning" class="rot-mask-help"
+                        style="color:var(--bs3-alert-warning-text, #fbbf24);"></p>
+                    <div class="rot-mask-wide-row rot-mask-footer">
+                        <div class="rot-options">
+                            <label title="Preview only. The red outline is not drawn on saved images.">
+                                <input id="rot-show-outline" type="checkbox" aria-describedby="rot-outline-help"
+                                    onchange="document.getElementById('rot-root').render()"> Show Outline
+                            </label>
+                            <label>
+                                <input id="rot-show-mask" type="checkbox" aria-describedby="rot-mask-preview-help"> Preview Mask
+                            </label>
+                        </div>
+                        <div class="rot-actions">
+                            <button type="button" class="btn btn-default"
+                                onclick="
+                                    var r=document.getElementById('rot-root');
+                                    r.update('mask_offset_x',0);
+                                    r.update('mask_offset_y',0);
+                                ">Center Mask</button>
+                            <button type="button" class="btn btn-default"
+                                onclick="
+                                    var r=document.getElementById('rot-root');
+                                    r.update('mask_diameter',Math.round(Math.min(...r.geometry())*0.929));
+                                    r.update('mask_offset_x',0);
+                                    r.update('mask_offset_y',0);
+                                ">Reset Mask</button>
+                        </div>
                     </div>
-
-                    <div class="rot-actions">
-                        <button type="button" class="btn btn-default"
-                            onclick="
-                                var r=document.getElementById('rot-root');
-                                r.update('mask_offset_x',0);
-                                r.update('mask_offset_y',0);
-                            ">
-                            Center Mask
-                        </button>
-
-                        <button type="button" class="btn btn-default"
-                            onclick="
-                                var r=document.getElementById('rot-root');
-                                r.update('mask_diameter',Math.round(Math.min(...r.geometry())*0.929));
-                                r.update('mask_offset_x',0);
-                                r.update('mask_offset_y',0);
-                            ">
-                            Reset
-                        </button>
-                    </div>
+                    <p id="rot-outline-help" class="rot-mask-help">Show Outline: Off when opened. Changing Image Circle Diameter shows the red outline in the preview only, not in saved images.</p>
+                    <p id="rot-mask-preview-help" class="rot-mask-help">Preview Mask starts on when Circular Mask is enabled. Switch it off to compare, or pick a contrasting Mask Colour to see the fill on a black border.</p>
                 </div>
             </section>
-
-            <section class="rot-panel">
-                <div class="rot-panel-header">
-                    <h4>Compass Overlay</h4>
-
-                    <label class="rot-switch">
-                        <input id="rot-compass-enabled"
-                            type="checkbox"
-                            onchange="document.getElementById('rot-root').update('compass_enabled',this.checked?1:0)">
-                        Enabled
-                    </label>
+    </div>
+    <p class="rot-save-hint">To keep your changes, click <strong>Save</strong> here, then <strong>Save Configuration</strong> in the Module Manager.</p>
+    <dialog id="rot-history-dialog" aria-labelledby="rot-history-title"
+        style="width:min(580px,94vw);max-height:88vh;overflow:auto;padding:16px;border:1px solid var(--rot-border);border-radius:10px;background:var(--rot-panel);color:var(--rot-text)">
+        <h3 id="rot-history-title">Calibration History</h3>
+        <p>Choose a version to see its date and settings. This does not change the active calibration.</p>
+        <label for="rot-history-versions">Saved calibrations</label>
+        <select id="rot-history-versions" class="form-control" disabled></select>
+        <p id="rot-history-detail" style="margin:10px 0;white-space:pre-line"></p>
+        <p id="rot-history-msg" role="status" aria-live="polite"></p>
+        <div id="rot-history-confirm-panel" hidden>
+            <p>This replaces the calibration used by all flows set to <strong>North Up (from stars)</strong>. The current version will be backed up. Only restore versions from the same camera setup.</p>
+            <label><input id="rot-history-confirm" type="checkbox"> Use this calibration</label>
+        </div>
+        <div class="rot-actions">
+            <button type="button" id="rot-history-close" class="btn btn-default">Close</button>
+            <button type="button" id="rot-history-restore" class="btn btn-primary" disabled>Restore Selected Calibration</button>
+        </div>
+    </dialog>
+    <dialog id="rot-cal-dialog" aria-labelledby="rot-cal-title">
+        <h3 id="rot-cal-title">Align North Using Stars</h3>
+        <p>The fisheye calibration matches stars in one photo to a star catalog.
+            It finds true north and where the lens is centered in the image.
+            It does not move the camera or mirror the image.</p>
+        <p class="alert alert-info" style="margin:10px 0;">
+            <strong>Clear night sky required.</strong> Use a photo with many clearly visible stars.
+            If clouds or fog hide the stars, wait for a clear night or pick an older clear photo
+            from the same camera setup.
+        </p>
+        <div class="rot-cal-grid">
+            <section>
+                <label for="rot-cal-frame">1. Choose a clear night photo</label>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:8px;">
+                    <div><label for="rot-cal-day">Capture Date</label><select id="rot-cal-day" class="form-control" disabled></select></div>
+                    <div><label for="rot-cal-hour">Hour</label><select id="rot-cal-hour" class="form-control" disabled></select></div>
                 </div>
-
-                <div id="rot-compass-options">
-
-                    <div class="rot-grid">
-                        <div id="rot-controls-compass_size"></div>
-                        <div id="rot-controls-compass_offset"></div>
-                    </div>
-
-                    <p id="rot-compass-limit-warning"
-                        style="color:var(--bs3-alert-warning-text, #fbbf24);font-size:11px;">
-                    </p>
-
-                    <label>Font Color</label>
-
-                    <div class="rot-colors">
-
-                        <button type="button"
-                            class="rot-color-dot"
-                            data-color="#FFFFFF"
-                            title="White"
-                            style="background:#FFFFFF"
-                            onclick="document.getElementById('rot-root').update('compass_color','#FFFFFF')">
-                        </button>
-
-                        <button type="button"
-                            class="rot-color-dot"
-                            data-color="#FF3333"
-                            title="Red"
-                            style="background:#FF3333"
-                            onclick="document.getElementById('rot-root').update('compass_color','#FF3333')">
-                        </button>
-
-                        <button type="button"
-                            class="rot-color-dot"
-                            data-color="#FFCC00"
-                            title="Yellow"
-                            style="background:#FFCC00"
-                            onclick="document.getElementById('rot-root').update('compass_color','#FFCC00')">
-                        </button>
-
-                        <button type="button"
-                            class="rot-color-dot"
-                            data-color="#33CC66"
-                            title="Green"
-                            style="background:#33CC66"
-                            onclick="document.getElementById('rot-root').update('compass_color','#33CC66')">
-                        </button>
-
-                        <input id="rot-color" type="color"
-                            value="#ff3333"
-                            oninput="document.getElementById('rot-root').update('compass_color',this.value)">
-
-                        <span id="rot-color-value"
-                            style="font-size:11px;">
-                        </span>
-
-                    </div>
-                </div>
-
-                <div style="margin:12px 0;">
-                    <label>Compass Language</label>
-
-                    <select id="rot-language"
-                        class="form-control"
-                        onchange="document.getElementById('rot-root').update('compass_language',this.value)">
-                        <option value="de">German (N O S W)</option>
-                        <option value="en">English (N E S W)</option>
-                    </select>
-                </div>
-
-                <label class="rot-switch">
-                    <input id="rot-swap" type="checkbox"
-                        onchange="document.getElementById('rot-root').update('swap_ew',this.checked?1:0)">
-                    Swap East / West
+                <select id="rot-cal-frame" aria-label="Archive photo" class="form-control" disabled></select>
+                <label style="white-space:normal;">
+                    <input type="checkbox" id="rot-cal-confirm">
+                    This photo has visible stars and no rotation, mask, or overlays.
                 </label>
-
-                <div class="rot-actions">
-                    <button type="button" class="btn btn-default"
-                        onclick="
-                            var r=document.getElementById('rot-root');
-                            var scale=Math.min(...r.geometry())/3552;
-                            r.update('compass_size',Math.max(1,Math.round(105*scale)));
-                            r.update('compass_offset',Math.round(24*scale));
-                            r.update('compass_color','#FF3333');
-                            r.update('compass_language','de');
-                            r.update('swap_ew',0);
-                        ">
-                        Reset Compass
-                    </button>
-                </div>
-
+                <p>Use a photo from this camera at its current resolution, before any crop or border.
+                    You do not need to turn on meteor detection.</p>
+                <button type="button" id="rot-cal-run" class="btn btn-default" data-north-state="ready" aria-busy="false" disabled>2. Find North</button>
+                <p id="rot-cal-message" role="status" aria-live="polite" style="margin-top:8px;"></p>
+                <p id="rot-cal-result" hidden></p>
+                <p id="rot-cal-credit" hidden style="font-size:12px;margin:6px 0 0;">
+                    Automatic north alignment in Rotate Image came from an idea by <a href="https://github.com/EricClaeys" target="_blank" rel="noopener noreferrer" style="display:inline-block;white-space:nowrap">Eric Claeys</a>: integrate the fisheye plate solver developed by <a href="https://github.com/benhartwich" target="_blank" rel="noopener noreferrer" style="display:inline-block;white-space:nowrap">Benjamin Hartwich</a>. Thanks to both of you for working with me on this and helping test it!
+                </p>
+            </section>
+            <section>
+                <figure style="margin:0;">
+                    <figcaption id="rot-cal-source-caption" style="margin-bottom:6px;font-weight:600;">Selected Photo</figcaption>
+                    <div class="rot-cal-photo">
+                        <p id="rot-cal-source-status" role="status" aria-live="polite">Loading selected photo…</p>
+                        <img id="rot-cal-source-image" alt="Selected photo before calibration" hidden>
+                        <img id="rot-cal-image" alt="Calibration check image showing the matched stars and zenith" hidden>
+                    </div>
+                </figure>
             </section>
         </div>
-    </div>
+        <div id="rot-cal-overwrite" class="alert alert-warning" style="margin-top:12px;" hidden>
+            <strong>Stars matched. Check the preview.</strong>
+            <p id="rot-cal-demo-notice" hidden><strong>Demo only.</strong> The solver used an artificial star field. This result cannot be applied.</p>
+            <p>Saving a real result replaces the current fisheye calibration and backs up the old one.
+                Other Rotator settings stay unchanged.</p>
+            <p id="rot-cal-flow-hint">A successful real solve selects <strong>North Up (from stars)</strong> in this draft.
+                Choose <strong>Save Calibration</strong> to use the new result, or
+                <strong>Keep Current Calibration</strong> to use the existing calibration without replacing it.
+                Either choice keeps <strong>North Up</strong> selected in the draft. Click <strong>Save</strong>
+                in the module and <strong>Save Configuration</strong> in Module Manager to keep the mode.</p>
+        </div>
+        <div class="rot-actions" style="margin-top:12px;">
+            <button type="button" id="rot-cal-cancel" class="btn btn-default">Cancel</button>
+            <button type="button" id="rot-cal-apply" class="btn btn-primary" disabled>3. Save Calibration</button>
+        </div>
+    </dialog>
     <button id="rot-init" type="button"
         style="display:none;"
         onclick="
 
-        var root=document.getElementById('rot-root');
+        var root=document.getElementById(&#x27;rot-root&#x27;);
 
         if(root.initialized){return;}
 
@@ -743,31 +998,53 @@
             return document.getElementById(id);
         };
 
+        // A fresh preview starts clean. These switches never alter the saved flow.
+        [&#x27;rot-show-crosshair&#x27;,&#x27;rot-show-guide&#x27;,&#x27;rot-swap&#x27;,
+         &#x27;rot-show-outline&#x27;,&#x27;rot-show-mask&#x27;].forEach(function(id){
+            get(id).checked=false;
+        });
+        [&#x27;rot-show-crosshair&#x27;,&#x27;rot-show-guide&#x27;].forEach(function(id){
+            get(id).addEventListener(&#x27;change&#x27;,function(){if(root.render)root.render();});
+        });
+
         root.field=function(key){
             return document.querySelector(
-                '#module-editor-settings-form [name='+key+']'
+                &#x27;#module-editor-settings-form [name=&#x27;+key+&#x27;]&#x27;
             );
         };
 
+        var compassLabels={&quot;en&quot;:[&quot;N&quot;,&quot;E&quot;,&quot;S&quot;,&quot;W&quot;],&quot;de&quot;:[&quot;N&quot;,&quot;O&quot;,&quot;S&quot;,&quot;W&quot;],&quot;fr&quot;:[&quot;N&quot;,&quot;E&quot;,&quot;S&quot;,&quot;O&quot;],&quot;es&quot;:[&quot;N&quot;,&quot;E&quot;,&quot;S&quot;,&quot;O&quot;],&quot;pt&quot;:[&quot;N&quot;,&quot;L&quot;,&quot;S&quot;,&quot;O&quot;],&quot;it&quot;:[&quot;N&quot;,&quot;E&quot;,&quot;S&quot;,&quot;O&quot;],&quot;nl&quot;:[&quot;N&quot;,&quot;O&quot;,&quot;Z&quot;,&quot;W&quot;],&quot;sv&quot;:[&quot;N&quot;,&quot;\u00d6&quot;,&quot;S&quot;,&quot;V&quot;],&quot;da&quot;:[&quot;N&quot;,&quot;\u00d8&quot;,&quot;S&quot;,&quot;V&quot;],&quot;no&quot;:[&quot;N&quot;,&quot;\u00d8&quot;,&quot;S&quot;,&quot;V&quot;],&quot;fi&quot;:[&quot;P&quot;,&quot;I&quot;,&quot;E&quot;,&quot;L&quot;],&quot;is&quot;:[&quot;N&quot;,&quot;A&quot;,&quot;S&quot;,&quot;V&quot;],&quot;pl&quot;:[&quot;Pn&quot;,&quot;W&quot;,&quot;Pd&quot;,&quot;Z&quot;],&quot;cs&quot;:[&quot;S&quot;,&quot;V&quot;,&quot;J&quot;,&quot;Z&quot;],&quot;sk&quot;:[&quot;S&quot;,&quot;V&quot;,&quot;J&quot;,&quot;Z&quot;],&quot;hu&quot;:[&quot;\u00c9&quot;,&quot;K&quot;,&quot;D&quot;,&quot;Ny&quot;],&quot;ro&quot;:[&quot;N&quot;,&quot;E&quot;,&quot;S&quot;,&quot;V&quot;],&quot;hr&quot;:[&quot;S&quot;,&quot;I&quot;,&quot;J&quot;,&quot;Z&quot;],&quot;sl&quot;:[&quot;S&quot;,&quot;V&quot;,&quot;J&quot;,&quot;Z&quot;],&quot;et&quot;:[&quot;P&quot;,&quot;I&quot;,&quot;L\u00f5&quot;,&quot;L\u00e4&quot;],&quot;lt&quot;:[&quot;\u0160&quot;,&quot;R&quot;,&quot;P&quot;,&quot;V&quot;],&quot;lv&quot;:[&quot;Z&quot;,&quot;A&quot;,&quot;D&quot;,&quot;R&quot;],&quot;tr&quot;:[&quot;K&quot;,&quot;D&quot;,&quot;G&quot;,&quot;B&quot;],&quot;el&quot;:[&quot;\u0392&quot;,&quot;\u0391&quot;,&quot;\u039d&quot;,&quot;\u0394&quot;],&quot;ru&quot;:[&quot;\u0421&quot;,&quot;\u0412&quot;,&quot;\u042e&quot;,&quot;\u0417&quot;],&quot;uk&quot;:[&quot;\u041f\u043d&quot;,&quot;\u0421\u0445&quot;,&quot;\u041f\u0434&quot;,&quot;\u0417\u0445&quot;],&quot;bg&quot;:[&quot;\u0421&quot;,&quot;\u0418&quot;,&quot;\u042e&quot;,&quot;\u0417&quot;],&quot;ar&quot;:[&quot;\u0634\u0645\u0627\u0644&quot;,&quot;\u0634\u0631\u0642&quot;,&quot;\u062c\u0646\u0648\u0628&quot;,&quot;\u063a\u0631\u0628&quot;],&quot;he&quot;:[&quot;\u05e6\u05e4\u05d5\u05df&quot;,&quot;\u05de\u05d6\u05e8\u05d7&quot;,&quot;\u05d3\u05e8\u05d5\u05dd&quot;,&quot;\u05de\u05e2\u05e8\u05d1&quot;],&quot;zh&quot;:[&quot;\u5317&quot;,&quot;\u4e1c&quot;,&quot;\u5357&quot;,&quot;\u897f&quot;],&quot;zh-tw&quot;:[&quot;\u5317&quot;,&quot;\u6771&quot;,&quot;\u5357&quot;,&quot;\u897f&quot;],&quot;ja&quot;:[&quot;\u5317&quot;,&quot;\u6771&quot;,&quot;\u5357&quot;,&quot;\u897f&quot;],&quot;ko&quot;:[&quot;\ubd81&quot;,&quot;\ub3d9&quot;,&quot;\ub0a8&quot;,&quot;\uc11c&quot;],&quot;hi&quot;:[&quot;\u0909&quot;,&quot;\u092a\u0942&quot;,&quot;\u0926&quot;,&quot;\u092a&quot;],&quot;id&quot;:[&quot;U&quot;,&quot;T&quot;,&quot;S&quot;,&quot;B&quot;],&quot;vi&quot;:[&quot;B&quot;,&quot;\u0110&quot;,&quot;N&quot;,&quot;T&quot;],&quot;ca&quot;:[&quot;N&quot;,&quot;E&quot;,&quot;S&quot;,&quot;O&quot;]};
+        var compassFonts=[&quot;ar&quot;, &quot;he&quot;, &quot;hi&quot;, &quot;ja&quot;, &quot;ko&quot;, &quot;zh&quot;, &quot;zh-tw&quot;];
+
+        var guideLanguage=get(&#x27;rot-language&#x27;),guideSwap=get(&#x27;rot-swap&#x27;);
+        var guideKey=&#x27;allsky.rotate.previewGuides.v1.&#x27;;
+        try {
+            var language=window.localStorage.getItem(guideKey+&#x27;language&#x27;);
+            if(Object.prototype.hasOwnProperty.call(compassLabels,language))guideLanguage.value=language;
+        } catch(e) { /* Default English with no swap. */ }
+        function changeGuide(){
+            try {
+                window.localStorage.setItem(guideKey+&#x27;language&#x27;,guideLanguage.value);
+            } catch(e) { /* Controls still work for this session. */ }
+            root.render();
+        }
+        guideLanguage.addEventListener(&#x27;change&#x27;,changeGuide);
+        guideSwap.addEventListener(&#x27;change&#x27;,changeGuide);
+
         root.state={
             angle:0,
-            rotation_mode:'manual',
+            rotation_mode:&#x27;manual&#x27;,
             center_calibrated:0,
             mask_enabled:0,
             mask_diameter:3300,
+            mask_color:&#x27;#000000&#x27;,
             mask_offset_x:0,
             mask_offset_y:0,
-            swap_ew:0,
-            compass_enabled:0,
-            compass_size:105,
-            compass_offset:24,
-            compass_color:'#FF3333',
-            compass_language:'de',
-            resolution_mode:'auto',
-            camera_preset:'asi676',
+            resolution_mode:&#x27;auto&#x27;,
+            camera_preset:&#x27;asi676&#x27;,
             custom_width:3552,
             custom_height:3552,
-            interpolation:'lanczos'
+            interpolation:&#x27;lanczos&#x27;
         };
 
         root.detected=null;
@@ -786,10 +1063,10 @@
 
         root.geometry=function(){
             var s=root.state;
-            if(s.resolution_mode==='custom'){
+            if(s.resolution_mode===&#x27;custom&#x27;){
                 return [s.custom_width,s.custom_height];
             }
-            if(s.resolution_mode==='preset'){
+            if(s.resolution_mode===&#x27;preset&#x27;){
                 return root.presets[s.camera_preset];
             }
             if(root.detected){
@@ -799,50 +1076,44 @@
         };
 
         root.controls={
-            angle:['Rotation Angle',-180,180,0.1,'°'],
-            mask_diameter:['Image Circle Diameter',2500,3552,1,'px'],
-            mask_offset_x:['Center Offset X',-150,150,1,'px'],
-            mask_offset_y:['Center Offset Y',-150,150,1,'px'],
-            compass_size:['Font Size',30,200,1,'px'],
-            compass_offset:['Edge Distance',0,150,1,'px']
+            angle:[&#x27;Rotation Angle&#x27;,-180,180,0.1,&#x27;°&#x27;],
+            mask_diameter:[&#x27;Image Circle Diameter&#x27;,2500,3552,1,&#x27;px&#x27;],
+            mask_offset_x:[&#x27;Center Offset X&#x27;,-150,150,1,&#x27;px&#x27;],
+            mask_offset_y:[&#x27;Center Offset Y&#x27;,-150,150,1,&#x27;px&#x27;],
         };
 
         root.normalize=function(key,value){
 
-            if(key==='rotation_mode'){
-                return value==='calibrated'
-                    ?'calibrated':'manual';
+            if(key===&#x27;rotation_mode&#x27;){
+                return value===&#x27;calibrated&#x27;
+                    ?&#x27;calibrated&#x27;:&#x27;manual&#x27;;
             }
 
-            if(key==='interpolation'){
+            if(key===&#x27;interpolation&#x27;){
                 return [
-                    'nearest','linear','cubic','lanczos'
-                ].includes(value)?value:'lanczos';
+                    &#x27;nearest&#x27;,&#x27;linear&#x27;,&#x27;cubic&#x27;,&#x27;lanczos&#x27;
+                ].includes(value)?value:&#x27;lanczos&#x27;;
             }
 
-            if(key==='resolution_mode'){
-                return ['auto','preset','custom'].includes(value)
-                    ?value:'auto';
+            if(key===&#x27;resolution_mode&#x27;){
+                return [&#x27;auto&#x27;,&#x27;preset&#x27;,&#x27;custom&#x27;].includes(value)
+                    ?value:&#x27;auto&#x27;;
             }
 
-            if(key==='camera_preset'){
-                return root.presets[value]?value:'asi676';
+            if(key===&#x27;camera_preset&#x27;){
+                return root.presets[value]?value:&#x27;asi676&#x27;;
             }
 
-            if(key==='custom_width' || key==='custom_height'){
+            if(key===&#x27;custom_width&#x27; || key===&#x27;custom_height&#x27;){
                 return Math.max(64,Math.min(16384,
                     Math.round(Number(value)||3552)));
             }
 
 
-            if(key==='compass_color'){
-                return /^#[0-9a-fA-F]{6}$/.test(value)
-                    ?value.toUpperCase()
-                    :'#FF3333';
-            }
-
-            if(key==='compass_language'){
-                return value==='en'?'en':'de';
+            if(key===&#x27;mask_color&#x27;){
+                var hex=String(value||&#x27;&#x27;).trim();
+                if(/^#[0-9a-f]{3}$/i.test(hex)) hex=&#x27;#&#x27;+hex.slice(1).split(&#x27;&#x27;).map(function(c){return c+c;}).join(&#x27;&#x27;);
+                return /^#[0-9a-f]{6}$/i.test(hex)?hex.toUpperCase():(root.state.mask_color || &#x27;#000000&#x27;);
             }
 
             var v=Number(value);
@@ -851,7 +1122,7 @@
                 return root.state[key];
             }
 
-            if(key==='angle'){
+            if(key===&#x27;angle&#x27;){
                 v=((v+180)%360+360)%360-180;
                 return Math.round(v*10)/10;
             }
@@ -869,45 +1140,60 @@
         Object.keys(root.controls).forEach(function(key){
 
             var c=root.controls[key];
-            var container=get('rot-controls-'+key);
+            var container=get(&#x27;rot-controls-&#x27;+key);
 
-            container.className='rot-control';
+            container.className=&#x27;rot-control&#x27;;
 
-            var label=document.createElement('label');
+            var label=document.createElement(&#x27;label&#x27;);
             label.textContent=c[0];
 
-            var slider=document.createElement('input');
-            slider.type='range';
-            slider.id='rot-range-'+key;
+            var slider=document.createElement(&#x27;input&#x27;);
+            slider.type=&#x27;range&#x27;;
+            slider.id=&#x27;rot-range-&#x27;+key;
             slider.min=c[1];
             slider.max=c[2];
             slider.step=c[3];
-            slider.style.width='100%';
+            slider.style.width=&#x27;100%&#x27;;
+
+            function updateFromControl(value){
+                if(key===&#x27;mask_diameter&#x27;){
+                    if(String(value).trim()===&#x27;&#x27; || !Number.isFinite(Number(value)) ||
+                        root.normalize(key,value)===root.state[key]){
+                        root.render();
+                        return;
+                    }
+                    if(root.clearMaskSuggestionForManualEdit){
+                        root.clearMaskSuggestionForManualEdit();
+                    }
+                    get(&#x27;rot-show-outline&#x27;).checked=true;
+                }
+                root.update(key,value);
+            }
 
             slider.oninput=function(){
-                root.update(key,this.value);
+                updateFromControl(this.value);
             };
 
-            var number=document.createElement('input');
-            number.type='number';
-            number.id='rot-number-'+key;
+            var number=document.createElement(&#x27;input&#x27;);
+            number.type=&#x27;number&#x27;;
+            number.id=&#x27;rot-number-&#x27;+key;
             number.min=c[1];
             number.max=c[2];
             number.step=c[3];
 
             number.style.cssText=
-                'width:100px;text-align:center;color:var(--bs3-input-text, #e5edf7);'+
-                'background:var(--bs3-input-bg, #253244);border:1px solid var(--bs3-input-border, #667);';
+                &#x27;width:100px;text-align:center;color:var(--bs3-input-text, #e5edf7);&#x27;+
+                &#x27;background:var(--bs3-input-bg, #253244);border:1px solid var(--bs3-input-border, #667);&#x27;;
 
             number.onchange=function(){
-                root.update(key,this.value);
+                updateFromControl(this.value);
             };
 
-            var header=document.createElement('div');
-            header.className='rot-control-header';
+            var header=document.createElement(&#x27;div&#x27;);
+            header.className=&#x27;rot-control-header&#x27;;
 
-            var valueBox=document.createElement('div');
-            valueBox.className='rot-value';
+            var valueBox=document.createElement(&#x27;div&#x27;);
+            valueBox.className=&#x27;rot-value&#x27;;
 
             valueBox.appendChild(number);
             valueBox.appendChild(
@@ -930,26 +1216,27 @@
             var shortSide=Math.min(w,h);
             var maxMaskDiameter=Math.ceil(Math.hypot(w,h));
 
-            get('rot-frame').style.aspectRatio=w+'/'+h;
-            get('rot-guides').setAttribute(
-                'viewBox','0 0 '+w+' '+h
+            get(&#x27;rot-frame&#x27;).style.aspectRatio=w+&#x27;/&#x27;+h;
+            get(&#x27;rot-frame&#x27;).style.setProperty(&#x27;--rot-aspect&#x27;,w/h);
+            get(&#x27;rot-guides&#x27;).setAttribute(
+                &#x27;viewBox&#x27;,&#x27;0 0 &#x27;+w+&#x27; &#x27;+h
             );
 
-            get('rot-resolution-header').textContent=
-                'UI v1.0.0-dev.3 | '+w+' x '+h+' px | '+
+            get(&#x27;rot-resolution-header&#x27;).textContent=
+                &#x27;UI v1.0.0-dev.4 | &#x27;+w+&#x27; x &#x27;+h+&#x27; px | &#x27;+
                 s.resolution_mode.toUpperCase();
 
-            var lines=get('rot-crosshair').querySelectorAll('line');
+            var lines=get(&#x27;rot-crosshair&#x27;).querySelectorAll(&#x27;line&#x27;);
 
-            lines[0].setAttribute('x1',w/2);
-            lines[0].setAttribute('x2',w/2);
-            lines[0].setAttribute('y1',0);
-            lines[0].setAttribute('y2',h);
+            lines[0].setAttribute(&#x27;x1&#x27;,w/2);
+            lines[0].setAttribute(&#x27;x2&#x27;,w/2);
+            lines[0].setAttribute(&#x27;y1&#x27;,0);
+            lines[0].setAttribute(&#x27;y2&#x27;,h);
 
-            lines[1].setAttribute('x1',0);
-            lines[1].setAttribute('x2',w);
-            lines[1].setAttribute('y1',h/2);
-            lines[1].setAttribute('y2',h/2);
+            lines[1].setAttribute(&#x27;x1&#x27;,0);
+            lines[1].setAttribute(&#x27;x2&#x27;,w);
+            lines[1].setAttribute(&#x27;y1&#x27;,h/2);
+            lines[1].setAttribute(&#x27;y2&#x27;,h/2);
 
             root.controls.mask_diameter[1]=1;
             root.controls.mask_diameter[2]=maxMaskDiameter;
@@ -958,109 +1245,69 @@
             root.controls.mask_offset_y[1]=-Math.round(h/2);
             root.controls.mask_offset_y[2]=Math.round(h/2);
 
-            root.controls.compass_size[1]=
-                Math.max(1,Math.round(30*shortSide/3552));
-
-            root.controls.compass_size[2]=
-                Math.max(root.controls.compass_size[1],
-                    Math.round(200*shortSide/3552));
-
-            root.controls.compass_offset[2]=
-                Math.max(0,Math.round(150*shortSide/3552));
-
-            get('rot-mask-limit-warning').textContent=
-                s.mask_diameter>maxMaskDiameter
-                ?'Effective diameter limited to '+maxMaskDiameter+' px by selected resolution.'
-                :'';
-
-            var sizeLimits=root.controls.compass_size;
-            var offsetLimits=root.controls.compass_offset;
-
-            get('rot-compass-limit-warning').textContent=
-                s.compass_size<sizeLimits[1] ||
-                s.compass_size>sizeLimits[2] ||
-                s.compass_offset<offsetLimits[1] ||
-                s.compass_offset>offsetLimits[2]
-                ?'Compass values exceed the selected resolution limits. Effective values are adjusted automatically.'
-                :'';
+            get(&#x27;rot-mask-limit-warning&#x27;).textContent=
+                s.mask_diameter&gt;maxMaskDiameter
+                ?&#x27;Effective diameter limited to &#x27;+maxMaskDiameter+&#x27; px by selected resolution.&#x27;
+                :&#x27;&#x27;;
 
             Object.keys(root.controls).forEach(function(key){
                 var c=root.controls[key];
-                ['rot-range-','rot-number-'].forEach(function(prefix){
+                [&#x27;rot-range-&#x27;,&#x27;rot-number-&#x27;].forEach(function(prefix){
                     var field=get(prefix+key);
                     field.min=c[1];
                     field.max=c[2];
                 });
             });
 
-            get('rot-mask-options').style.display=
-                s.mask_enabled?'':'none';
-
-            get('rot-compass-options').style.display=
-                s.compass_enabled?'':'none';
-
-            root.querySelectorAll('.rot-color-dot').forEach(
-                function(dot){
-                    dot.classList.toggle(
-                        'active',
-                        dot.dataset.color===s.compass_color
-                    );
-                }
-            );
+            get(&#x27;rot-mask-options&#x27;).style.display=
+                s.mask_enabled?&#x27;&#x27;:&#x27;none&#x27;;
 
             Object.keys(root.controls).forEach(function(key){
-                var slider=get('rot-range-'+key);
+                var slider=get(&#x27;rot-range-&#x27;+key);
                 slider.value=s[key];
 
-                get('rot-number-'+key).value=s[key];
+                get(&#x27;rot-number-&#x27;+key).value=s[key];
 
                 var span=Number(slider.max)-Number(slider.min);
 
-                var percent=span>0
+                var percent=span&gt;0
                     ?100*(Number(slider.value)-Number(slider.min))/span
                     :0;
 
                 percent=Math.max(0,Math.min(100,percent));
 
                 slider.style.background=
-                    'linear-gradient(to right,'+
-                    'var(--bs3-btn-primary-bg, #337ab7) 0%,var(--bs3-btn-primary-bg, #337ab7) '+percent+'%,'+
-                    'var(--bs3-input-border, #435269) '+percent+'%,var(--bs3-input-border, #435269) 100%)';
+                    &#x27;linear-gradient(to right,&#x27;+
+                    &#x27;var(--bs3-btn-primary-bg, #337ab7) 0%,var(--bs3-btn-primary-bg, #337ab7) &#x27;+percent+&#x27;%,&#x27;+
+                    &#x27;var(--bs3-input-border, #435269) &#x27;+percent+&#x27;%,var(--bs3-input-border, #435269) 100%)&#x27;;
             });
 
-            get('rot-mask-enabled').checked=!!s.mask_enabled;
-            get('rot-compass-enabled').checked=!!s.compass_enabled;
-            get('rot-swap').checked=!!s.swap_ew;
-
-            get('rot-language').value=s.compass_language;
-            get('rot-color').value=s.compass_color;
-            get('rot-color-value').textContent=s.compass_color;
-
+            get(&#x27;rot-mask-enabled&#x27;).checked=!!s.mask_enabled;
             var calibration=root.detected
                 ?root.detected.calibration:null;
 
             var available=!!(
-                calibration &&
-                calibration.available===true &&
-                Number.isFinite(calibration.rot_deg) &&
-                Number.isFinite(calibration.cx) &&
-                Number.isFinite(calibration.cy) &&
-                calibration.width===root.detected.width &&
+                calibration &amp;&amp;
+                calibration.available===true &amp;&amp;
+                Number.isFinite(calibration.rot_deg) &amp;&amp;
+                Number.isFinite(calibration.cx) &amp;&amp;
+                Number.isFinite(calibration.cy) &amp;&amp;
+                calibration.width===root.detected.width &amp;&amp;
                 calibration.height===root.detected.height
             );
 
             var calibrated=
-                s.rotation_mode==='calibrated' && available;
+                s.rotation_mode===&#x27;calibrated&#x27; &amp;&amp; available;
 
-            var matchingGeometry=available &&
-                calibration.width===w &&
+            var matchingGeometry=available &amp;&amp;
+                calibration.width===w &amp;&amp;
                 calibration.height===h;
 
             var effectiveAngle=calibrated
                 ?calibration.rot_deg:s.angle;
 
-            var centering=calibrated &&
-                matchingGeometry &&
+            var centering=calibrated &amp;&amp;
+                matchingGeometry &amp;&amp;
                 s.center_calibrated===1;
 
             var translationX=centering
@@ -1069,207 +1316,218 @@
             var translationY=centering
                 ?(h-1)/2-calibration.cy:0;
 
-            get('rot-centering-options').style.display=
-                s.rotation_mode==='calibrated'?'':'none';
+            get(&#x27;rot-centering-options&#x27;).style.display=
+                s.rotation_mode===&#x27;calibrated&#x27;?&#x27;&#x27;:&#x27;none&#x27;;
 
-            get('rot-center-calibrated').checked=
+            get(&#x27;rot-center-calibrated&#x27;).checked=
                 s.center_calibrated===1;
 
-            get('rot-center-calibrated').disabled=
+            get(&#x27;rot-center-calibrated&#x27;).disabled=
                 !calibrated || !matchingGeometry;
 
-            get('rot-calibration-translation').textContent=
-                calibrated && matchingGeometry
-                ?'Translation: '+
-                    translationX.toFixed(2)+' / '+
-                    translationY.toFixed(2)+' px'
-                :'';
+            get(&#x27;rot-calibration-translation&#x27;).textContent=
+                calibrated &amp;&amp; matchingGeometry
+                ?&#x27;Translation: &#x27;+
+                    translationX.toFixed(2)+&#x27; / &#x27;+
+                    translationY.toFixed(2)+&#x27; px&#x27;
+                :&#x27;&#x27;;
 
             var displayAngle=
                 ((effectiveAngle+180)%360+360)%360-180;
 
-            var preview=get('rot-preview-img');
+            var preview=get(&#x27;rot-preview-img&#x27;);
 
-            get('rot-rotation-mode').value=s.rotation_mode;
+            get(&#x27;rot-rotation-mode&#x27;).value=s.rotation_mode;
 
-            var status=get('rot-calibration-status');
-            var details=get('rot-calibration-details');
+            var status=get(&#x27;rot-calibration-status&#x27;);
+            var details=get(&#x27;rot-calibration-details&#x27;);
 
-            details.style.display=available?'':'none';
+            details.style.display=available?&#x27;&#x27;:&#x27;none&#x27;;
 
             if(available){
 
                 status.style.color=
-                    'var(--bs3-alert-success-text, #3c763d)';
+                    &#x27;var(--bs3-alert-success-text, #3c763d)&#x27;;
 
-                status.textContent='Calibration available';
+                status.textContent=calibrated
+                    ?&#x27;Using star calibration to put north at the top.&#x27;
+                    :&#x27;Star calibration ready. Select North Up (from stars) to use it.&#x27;;
 
-                get('rot-calibration-angle').textContent=
-                    'Rotation: '+
+                get(&#x27;rot-calibration-angle&#x27;).textContent=
+                    &#x27;Rotation: &#x27;+
                     (((calibration.rot_deg+180)%360+360)%360-180)
-                    .toFixed(2)+' degrees';
+                    .toFixed(2)+&#x27; degrees&#x27;;
 
-                get('rot-calibration-center').textContent=
-                    'Optical center: '+
-                    calibration.cx.toFixed(2)+' / '+
-                    calibration.cy.toFixed(2)+' px';
+                get(&#x27;rot-calibration-center&#x27;).textContent=
+                    &#x27;Optical center: &#x27;+
+                    calibration.cx.toFixed(2)+&#x27; / &#x27;+
+                    calibration.cy.toFixed(2)+&#x27; px&#x27;;
 
-                get('rot-calibration-resolution').textContent=
-                    'Resolution: '+calibration.width+
-                    ' x '+calibration.height+' px';
+                get(&#x27;rot-calibration-resolution&#x27;).textContent=
+                    &#x27;Resolution: &#x27;+calibration.width+
+                    &#x27; x &#x27;+calibration.height+&#x27; px&#x27;;
 
-                get('rot-calibration-orientation').textContent=
-                    'Orientation: East '+
-                    (calibration.flip===1?'right':'left')+
-                    ' (no automatic mirroring)';
+                get(&#x27;rot-calibration-orientation&#x27;).textContent=
+                    &#x27;Orientation: East &#x27;+
+                    (calibration.flip===1?&#x27;right&#x27;:&#x27;left&#x27;)+
+                    &#x27; (no automatic mirroring)&#x27;;
 
-                if(calibrated && !matchingGeometry){
+                if(calibrated &amp;&amp; !matchingGeometry){
 
                     status.style.color=
-                        'var(--bs3-alert-warning-text, #8a6d3b)';
+                        &#x27;var(--bs3-alert-warning-text, #8a6d3b)&#x27;;
 
                     status.textContent=
-                        'Calibration available. Select matching camera geometry for an accurate preview.';
+                        &#x27;The preview has a different size. Select the camera resolution used for calibration.&#x27;;
                 }
 
             }else{
 
                 status.style.color=
-                    'var(--bs3-alert-warning-text, #8a6d3b)';
+                    &#x27;var(--bs3-alert-warning-text, #8a6d3b)&#x27;;
 
                 status.textContent=calibration
                     ?(calibration.reason ||
-                        'Calibration unavailable')
-                    :'Waiting for calibration information';
+                        &#x27;Calibration unavailable&#x27;)
+                    :&#x27;Waiting for calibration information&#x27;;
 
-                if(s.rotation_mode==='calibrated'){
+                if(s.rotation_mode===&#x27;calibrated&#x27;){
                     status.textContent+=
-                        ' - Manual fallback active';
+                        &#x27; The manual angle is used for now.&#x27;;
                 }
             }
 
-            get('rot-range-angle').disabled=calibrated;
-            get('rot-number-angle').disabled=calibrated;
+            get(&#x27;rot-range-angle&#x27;).disabled=calibrated;
+            get(&#x27;rot-number-angle&#x27;).disabled=calibrated;
 
-            var anglePanel=get('rot-controls-angle')
-                .closest('.rot-panel');
+            var anglePanel=get(&#x27;rot-controls-angle&#x27;)
+                .closest(&#x27;.rot-panel&#x27;);
 
             if(anglePanel){
-                anglePanel.querySelectorAll('button')
+                anglePanel.querySelectorAll(&#x27;.rot-manual-angle-actions button&#x27;)
                     .forEach(function(button){
                         button.disabled=calibrated;
                     });
             }
 
-            if(calibrated && matchingGeometry){
+            if(calibrated &amp;&amp; matchingGeometry){
 
                 preview.style.transformOrigin=
-                    ((calibration.cx+0.5)/w*100)+'% '+
-                    ((calibration.cy+0.5)/h*100)+'%';
+                    ((calibration.cx+0.5)/w*100)+&#x27;% &#x27;+
+                    ((calibration.cy+0.5)/h*100)+&#x27;%&#x27;;
 
             }else{
 
-                preview.style.transformOrigin='50% 50%';
+                preview.style.transformOrigin=&#x27;50% 50%&#x27;;
             }
 
             preview.style.transform=
-                'translate('+
-                (translationX/w*100)+'%, '+
-                (translationY/h*100)+'%) '+
-                'rotate('+(-effectiveAngle)+'deg)';
+                &#x27;translate(&#x27;+
+                (translationX/w*100)+&#x27;%, &#x27;+
+                (translationY/h*100)+&#x27;%) &#x27;+
+                &#x27;rotate(&#x27;+(-effectiveAngle)+&#x27;deg)&#x27;;
+
+            if(root.drawMaskSuggestion){
+                root.drawMaskSuggestion(w,h,effectiveAngle,
+                    calibrated &amp;&amp; matchingGeometry ? calibration.cx : (w-1)/2,
+                    calibrated &amp;&amp; matchingGeometry ? calibration.cy : (h-1)/2,
+                    translationX,translationY);
+            }
 
             var cx=w/2+s.mask_offset_x;
             var cy=h/2+s.mask_offset_y;
             var radius=Math.max(1,Math.min(s.mask_diameter,maxMaskDiameter))/2;
 
-            var circle=get('rot-mask-outline');
+            var circle=get(&#x27;rot-mask-outline&#x27;);
 
-            circle.setAttribute('cx',cx);
-            circle.setAttribute('cy',cy);
-            circle.setAttribute('r',radius);
+            circle.setAttribute(&#x27;cx&#x27;,cx);
+            circle.setAttribute(&#x27;cy&#x27;,cy);
+            circle.setAttribute(&#x27;r&#x27;,radius);
 
-            get('rot-mask-center').setAttribute(
-                'd',
-                'M '+(cx-40)+' '+cy+
-                ' h 80 M '+cx+' '+(cy-40)+' v 80'
+            get(&#x27;rot-mask-center&#x27;).setAttribute(
+                &#x27;d&#x27;,
+                &#x27;M &#x27;+(cx-40)+&#x27; &#x27;+cy+
+                &#x27; h 80 M &#x27;+cx+&#x27; &#x27;+(cy-40)+&#x27; v 80&#x27;
             );
 
-            get('rot-mask-guide').style.display=
-                s.mask_enabled && get('rot-show-outline').checked
-                ?'':'none';
+            get(&#x27;rot-mask-guide&#x27;).style.display=
+                s.mask_enabled &amp;&amp; !root.maskSuggestionActive &amp;&amp; get(&#x27;rot-show-outline&#x27;).checked
+                ?&#x27;&#x27;:&#x27;none&#x27;;
 
-            get('rot-crosshair').style.display=
-                get('rot-show-crosshair').checked
-                ?'':'none';
+            get(&#x27;rot-crosshair&#x27;).style.display=
+                get(&#x27;rot-show-crosshair&#x27;).checked
+                ?&#x27;&#x27;:&#x27;none&#x27;;
 
-            var showMask=
-                s.mask_enabled &&
-                get('rot-show-mask').checked;
+            var showMask=!!s.mask_enabled &amp;&amp; root.maskPreviewOverride!==false;
+            get(&#x27;rot-show-mask&#x27;).checked=showMask;
 
-            get('rot-mask-layer').style.clipPath=
+            var fill=s.mask_color;
+            if(root.detected &amp;&amp; (root.detected.channels===1 || root.detected.bit_depth===16)){
+                var rr=parseInt(fill.slice(1,3),16),gg=parseInt(fill.slice(3,5),16),bb=parseInt(fill.slice(5,7),16);
+                if(root.detected.channels===1){rr=gg=bb;}
+                if(root.detected.bit_depth===16){rr=Math.round(rr/257);gg=Math.round(gg/257);bb=Math.round(bb/257);}
+                fill=&#x27;rgb(&#x27;+rr+&#x27;,&#x27;+gg+&#x27;,&#x27;+bb+&#x27;)&#x27;;
+            }
+            get(&#x27;rot-frame&#x27;).style.backgroundColor=showMask?fill:&#x27;#000000&#x27;;
+            get(&#x27;rot-mask-colour&#x27;).value=s.mask_color.toLowerCase();
+            if(document.activeElement!==get(&#x27;rot-mask-colour-hex&#x27;))get(&#x27;rot-mask-colour-hex&#x27;).value=s.mask_color;
+            get(&#x27;rot-mask-layer&#x27;).style.clipPath=
                 showMask
-                ?'ellipse('+(radius/w*100)+'% '+(radius/h*100)+
-                    '% at '+(cx/w*100)+'% '+(cy/h*100)+'%)'
-                :'none';
+                ?&#x27;ellipse(&#x27;+(radius/w*100)+&#x27;% &#x27;+(radius/h*100)+
+                    &#x27;% at &#x27;+(cx/w*100)+&#x27;% &#x27;+(cy/h*100)+&#x27;%)&#x27;
+                :&#x27;none&#x27;;
 
-            var compass=get('rot-compass');
+            var compass=get(&#x27;rot-compass&#x27;);
 
-            var showCompass=
-                s.compass_enabled ||
-                get('rot-show-guide').checked;
+            var showCompass=get(&#x27;rot-show-guide&#x27;).checked;
+            compass.style.display=showCompass?&#x27;&#x27;:&#x27;none&#x27;;
+            var size=Math.max(1,Math.round(150*shortSide/3552));
+            var offsetX=Math.round(35*shortSide/3552),offsetY=offsetX;
+            compass.setAttribute(&#x27;fill&#x27;,&#x27;#FFFFFF&#x27;);
+            compass.setAttribute(&#x27;font-size&#x27;,size*1.35);
 
-            compass.style.display=showCompass?'':'none';
+            var locale=get(&#x27;rot-language&#x27;).value;
+            var labels=(compassLabels[locale] || compassLabels.en).slice();
+            if(get(&#x27;rot-swap&#x27;).checked){var e=labels[1]; labels[1]=labels[3]; labels[3]=e;}
+            var family=compassFonts.includes(locale)?&#x27;RotCompass-&#x27;+locale:null;
+            compass.setAttribute(&#x27;font-family&#x27;,family?&#x27;&quot;&#x27;+family+&#x27;&quot;,Arial,sans-serif&#x27;:&#x27;Arial,sans-serif&#x27;);
+            compass.setAttribute(&#x27;direction&#x27;,(locale===&#x27;ar&#x27;||locale===&#x27;he&#x27;)?&#x27;rtl&#x27;:&#x27;ltr&#x27;);
 
-            var size=s.compass_enabled
-                ?Math.max(root.controls.compass_size[1],
-                    Math.min(s.compass_size,
-                        root.controls.compass_size[2]))
-                :Math.max(1,Math.round(150*shortSide/3552));
+            [&#x27;north&#x27;,&#x27;east&#x27;,&#x27;south&#x27;,&#x27;west&#x27;].forEach(function(edge,i){
+                var label=get(&#x27;rot-&#x27;+edge);
+                label.style.display=&#x27;&#x27;;
+                label.textContent=labels[i];
+                var side=typeof label.getComputedTextLength===&#x27;function&#x27;?label.getComputedTextLength()/2:0;
+                var x=i===1?w-offsetX-side:i===3?offsetX+side:w/2;
+                var y=i===0?offsetY+size*0.65:i===2?h-offsetY-size*0.65:h/2;
+                label.setAttribute(&#x27;x&#x27;,x);
+                label.setAttribute(&#x27;y&#x27;,y);
+            });
+            if(showCompass &amp;&amp; family &amp;&amp; document.fonts){
+                var fontQuery=&#x27;700 &#x27;+size+&#x27;px &quot;&#x27;+family+&#x27;&quot;&#x27;;
+                if(!document.fonts.check(fontQuery,labels.join(&#x27;&#x27;)) &amp;&amp; root.pendingCompassFont!==family){
+                    root.pendingCompassFont=family;
+                    document.fonts.load(fontQuery,labels.join(&#x27;&#x27;)).then(function(){
+                        if(get(&#x27;rot-language&#x27;).value===locale)root.render();
+                    }).catch(function(){});
+                }
+            }
 
-            var offset=s.compass_enabled
-                ?Math.max(0,Math.min(s.compass_offset,
-                    root.controls.compass_offset[2]))
-                :Math.round(35*shortSide/3552);
-
-            compass.setAttribute(
-                'fill',
-                s.compass_enabled?s.compass_color:'#FFFFFF'
-            );
-
-            compass.setAttribute('font-size',size*1.35);
-
-            var east=s.compass_language==='de'?'O':'E';
-
-            get('rot-west').textContent=s.swap_ew?east:'W';
-            get('rot-east').textContent=s.swap_ew?'W':east;
-
-            var inset=offset+size*0.65;
-
-            var position=function(id,x,y){
-                get(id).setAttribute('x',x);
-                get(id).setAttribute('y',y);
-            };
-
-            position('rot-north',w/2,inset);
-            position('rot-south',w/2,h-inset);
-            position('rot-west',inset,h/2);
-            position('rot-east',w-inset,h/2);
-
-            get('rot-status').textContent=
-                'Rotation: '+displayAngle.toFixed(1)+'° | '+
-                (calibrated?'Calibrated':'Manual')+' | '+
-                (centering?'Centered | ':'')+
-                'Mask: '+(s.mask_enabled?'ON':'OFF')+' | '+
-                'Compass: '+(s.compass_enabled?'ON':'OFF');
+            get(&#x27;rot-status&#x27;).textContent=
+                &#x27;Rotation: &#x27;+displayAngle.toFixed(1)+&#x27;° | &#x27;+
+                (calibrated?&#x27;Calibrated&#x27;:&#x27;Manual&#x27;)+&#x27; | &#x27;+
+                (centering?&#x27;Centered | &#x27;:&#x27;&#x27;)+
+                &#x27;Mask: &#x27;+(s.mask_enabled?&#x27;ON&#x27;:&#x27;OFF&#x27;)+&#x27; | &#x27;+
+                &#x27;Compass Guide: &#x27;+(showCompass?&#x27;ON&#x27;:&#x27;OFF&#x27;);
 
             var missing=Object.keys(root.state).filter(
                 function(key){return !root.field(key);}
             );
 
-            get('rot-warning').textContent=
+            get(&#x27;rot-warning&#x27;).textContent=
                 missing.length
-                ?'Missing settings fields: '+missing.join(', ')
-                :'';
+                ?&#x27;Missing settings fields: &#x27;+missing.join(&#x27;, &#x27;)
+                :&#x27;&#x27;;
 
         };
 
@@ -1284,11 +1542,11 @@
                 field.value=String(v);
 
                 field.dispatchEvent(
-                    new Event('input',{bubbles:true})
+                    new Event(&#x27;input&#x27;,{bubbles:true})
                 );
 
                 field.dispatchEvent(
-                    new Event('change',{bubbles:true})
+                    new Event(&#x27;change&#x27;,{bubbles:true})
                 );
             }
 
@@ -1296,20 +1554,34 @@
 
         };
 
+        get(&#x27;rot-show-mask&#x27;).onchange=function(){
+            root.maskPreviewOverride=this.checked;
+            root.render();
+        };
+        get(&#x27;rot-mask-colour&#x27;).oninput=function(){root.update(&#x27;mask_color&#x27;,this.value);};
+        get(&#x27;rot-mask-colour-hex&#x27;).oninput=function(){
+            if(/^#[0-9a-f]{6}$/i.test(this.value))root.update(&#x27;mask_color&#x27;,this.value);
+        };
+        get(&#x27;rot-mask-colour-hex&#x27;).onchange=function(){
+            root.update(&#x27;mask_color&#x27;,this.value);this.value=root.state.mask_color;
+        };
+        get(&#x27;rot-mask-colour-hex&#x27;).onkeydown=function(e){if(e.key===&#x27;Enter&#x27;){e.preventDefault();this.blur();}};
+        get(&#x27;rot-mask-colour-reset&#x27;).onclick=function(){root.update(&#x27;mask_color&#x27;,&#x27;#000000&#x27;);};
+
         root.adjust=function(key,delta){
             root.update(key,root.state[key]+delta);
         };
 
         root.refresh=function(){
 
-            fetch('/allsky/rotation_geometry.json?t='+Date.now(),
-                {cache:'no-store'})
+            fetch(&#x27;/allsky/rotation_geometry.json?t=&#x27;+Date.now(),
+                {cache:&#x27;no-store&#x27;})
                 .then(function(response){
-                    if(!response.ok){throw new Error('Geometry unavailable');}
+                    if(!response.ok){throw new Error(&#x27;Geometry unavailable&#x27;);}
                     return response.json();
                 })
                 .then(function(g){
-                    if(g.width>0 && g.height>0){
+                    if(g.width&gt;0 &amp;&amp; g.height&gt;0){
                         root.detected=g;
                         root.render();
                         root.renderCamera();
@@ -1323,9 +1595,506 @@
                     root.renderCamera();
                 });
 
-            get('rot-preview-img').src=
-                '/allsky/rotation_preview.jpg?t='+Date.now();
+            get(&#x27;rot-preview-img&#x27;).src=
+                &#x27;/allsky/rotation_preview.jpg?t=&#x27;+Date.now();
         };
+
+        (function(){
+    function detectOpticalCircle(gray,w,h){
+  var short=Math.min(w,h),cx=(w-1)/2,cy=(h-1)/2,n=96,pts=[];
+  if(short&lt;96) return null;
+  function sample(x,y){return gray[Math.round(y)*w+Math.round(x)];}
+  for(var i=0;i&lt;n;i++){
+    var theta=i*2*Math.PI/n, dx=Math.cos(theta),dy=Math.sin(theta);
+    var lim=Math.min(dx&gt;0?(w-1-cx)/dx:dx&lt;0?-cx/dx:Infinity,
+                     dy&gt;0?(h-1-cy)/dy:dy&lt;0?-cy/dy:Infinity);
+    var best=null,score=0, step=Math.max(2,Math.round(short*.009));
+    for(var r=Math.floor(short*.22);r&lt;lim-2*step-2;r++){
+      var a=0,b=0;
+      for(var j=step;j&lt;=2*step;j++){
+        a+=sample(cx+dx*(r-j),cy+dy*(r-j));
+        b+=sample(cx+dx*(r+j),cy+dy*(r+j));
+      }
+      a/=step+1;b/=step+1;
+      var drop=a-b,s=drop/(6+a*.12);
+      if(a&gt;=15 &amp;&amp; drop&gt;=8 &amp;&amp; b&lt;=Math.max(7,a*.55) &amp;&amp; s&gt;score){
+        score=s;best={x:cx+dx*r,y:cy+dy*r,bin:Math.floor(i/8)};
+      }
+    }
+    if(best)pts.push(best);
+  }
+  if(pts.length&lt;68)return null;
+  var tol=Math.max(2.2,short*.011),bestFit=null;
+  function collect(x,y,r){
+    if(r&lt;short*.28 || r&gt;short*.50 || Math.hypot(x-cx,y-cy)&gt;short*.23)return null;
+    var inside=[],ms=0,bins=Array(12).fill(0);
+    pts.forEach(function(p){var d=Math.abs(Math.hypot(p.x-x,p.y-y)-r);
+      if(d&lt;=tol){inside.push(p);bins[p.bin]++;ms+=d*d;}
+    });
+    if(inside.length&lt;68 || bins.some(function(count){return count&lt;3;}))return null;
+    return {x:x,y:y,r:r,inside:inside,ms:ms};
+  }
+  for(var k=0;k&lt;510;k++){
+    var p=pts[k%pts.length],q=pts[(k*7+Math.floor(pts.length*.29))%pts.length],
+        t=pts[(k*13+Math.floor(pts.length*.63))%pts.length];
+    var ax=q.x-p.x,ay=q.y-p.y,bx=t.x-p.x,by=t.y-p.y,d=2*(ax*by-ay*bx);
+    if(Math.abs(d)&lt;short*short*.055)continue;
+    var aa=ax*ax+ay*ay,bb=bx*bx+by*by;
+    var x=p.x+(by*aa-ay*bb)/d,y=p.y+(ax*bb-bx*aa)/d;
+    var fit=collect(x,y,Math.hypot(p.x-x,p.y-y));
+    if(fit &amp;&amp; (!bestFit || fit.inside.length&gt;bestFit.inside.length ||
+      (fit.inside.length===bestFit.inside.length &amp;&amp; fit.ms&lt;bestFit.ms)))bestFit=fit;
+  }
+  if(!bestFit)return null;
+  var edge=Math.min(bestFit.x,bestFit.y,w-1-bestFit.x,h-1-bestFit.y);
+  if(edge-bestFit.r&lt;short*.003)return null;
+  var distances=bestFit.inside.map(function(p){return Math.hypot(p.x-bestFit.x,p.y-bestFit.y);}).sort(function(a,b){return a-b;});
+  // Enclose even the outermost consistent edge pixels, plus an outward safety margin.
+  return {x:bestFit.x,y:bestFit.y,r:Math.max(bestFit.r,distances[distances.length-1]),count:distances.length};
+}
+function refineOpticalCircle(gray,w,h,seed){
+  var short=Math.min(w,h), points=[], n=180, search=Math.max(9,Math.ceil(short*.028));
+  function quantile(a,q){
+    var v=a.slice().sort(function(x,y){return x-y;});
+    return v[Math.round((v.length-1)*q)];
+  }
+  function bilinear(x,y){
+    x=Math.max(0,Math.min(w-1.00001,x));y=Math.max(0,Math.min(h-1.00001,y));
+    var ix=Math.floor(x),iy=Math.floor(y),u=x-ix,v=y-iy,k=iy*w+ix;
+    return (gray[k]*(1-u)+gray[k+1]*u)*(1-v)+(gray[k+w]*(1-u)+gray[k+w+1]*u)*v;
+  }
+  for(var i=0;i&lt;n;i++){
+    var theta=i*2*Math.PI/n,c=Math.cos(theta),s=Math.sin(theta);
+    var lim=Math.min(c&gt;0?(w-1-seed.x)/c:c&lt;0?-seed.x/c:Infinity,
+                     s&gt;0?(h-1-seed.y)/s:s&lt;0?-seed.y/s:Infinity);
+    var start=Math.max(0,Math.floor(seed.r-search)-8);
+    var end=Math.min(Math.floor(lim-2),Math.ceil(seed.r+search)+12);
+    if(end-start&lt;15)continue;
+    var band=[];
+    for(var r=start;r&lt;=end;r++){
+      var x=seed.x+r*c,y=seed.y+r*s;
+      band.push((bilinear(x+2*s,y-2*c)+2*bilinear(x,y)+bilinear(x-2*s,y+2*c))/4);
+    }
+    function edgeScore(k){
+      if(k&lt;4 || k+7&gt;=band.length)return 0;
+      var near=(band[k-4]+band[k-3]+band[k-2])/3;
+      var far=(band[k+4]+band[k+5]+band[k+6]+band[k+7])/4;
+      if(near&lt;8 || near-far&lt;5 || far&gt;Math.max(7,near*.45))return 0;
+      if(Math.max(band[k+4],band[k+5],band[k+6],band[k+7])-far&gt;Math.max(4,near*.2))return 0;
+      var step=(band[k-2]+band[k-1]-band[k+1]-band[k+2])/2;
+      if(step&lt;2)return 0;
+      return step/Math.sqrt(5+near);
+    }
+    var at=0,best=0;
+    for(var k=5;k+8&lt;band.length;k++){
+      var score=edgeScore(k);
+      if(score&gt;best){best=score;at=k;}
+    }
+    if(!best)continue;
+    var left=edgeScore(at-1),right=edgeScore(at+1),den=2*best-left-right;
+    var r0=start+at+(den&gt;1e-8?Math.max(-.5,Math.min(.5,(right-left)/(2*den))):0);
+    points.push({x:seed.x+r0*c,y:seed.y+r0*s,bin:Math.floor(i/15)});
+  }
+  if(points.length&lt;100)return null;
+  var x=seed.x,y=seed.y,r=quantile(points.map(function(p){return Math.hypot(p.x-x,p.y-y);}),.5);
+  for(var pass=0;pass&lt;8;pass++){
+    var ds=points.map(function(p){return Math.hypot(p.x-x,p.y-y)-r;});
+    var md=quantile(ds,.5),mad=quantile(ds.map(function(d){return Math.abs(d-md);}),.5);
+    var scale=Math.max(1.15,1.4826*mad)*2.8;
+    var m=[[0,0,0,0],[0,0,0,0],[0,0,0,0]];
+    points.forEach(function(p,k){
+      var dx=p.x-x,dy=p.y-y,len=Math.hypot(dx,dy),d=ds[k];
+      var t=1/(1+Math.pow(d/scale,4)),v=[dx/len,dy/len,1,d];
+      for(var j=0;j&lt;3;j++)for(var l=0;l&lt;4;l++)m[j][l]+=t*v[j]*v[l];
+    });
+    for(var j=0;j&lt;3;j++){
+      var pivot=m[j][j];
+      if(!(pivot&gt;1e-7))return null;
+      for(var l=j;l&lt;4;l++)m[j][l]/=pivot;
+      for(var z=0;z&lt;3;z++)if(z!==j){
+        var f=m[z][j];
+        for(var l=j;l&lt;4;l++)m[z][l]-=f*m[j][l];
+      }
+    }
+    x+=m[0][3];y+=m[1][3];r+=m[2][3];
+  }
+  var residuals=[],bins=Array.from({length:12},function(){return [];});
+  var tol=Math.max(1.9,short*.0045);
+  points.forEach(function(p){
+    var d=Math.hypot(p.x-x,p.y-y)-r;
+    if(Math.abs(d)&lt;=tol){residuals.push(d);bins[p.bin].push(d);}
+  });
+  if(residuals.length&lt;100 || bins.some(function(b){return b.length&lt;3;}) ||
+     Math.min(x,y,w-1-x,h-1-y)-r&lt;1 || Math.hypot(x-seed.x,y-seed.y)&gt;search)return null;
+  // Respect consistent sector-wide deviations, not one stray edge pixel.
+  var envelope=Math.max(0,quantile(residuals,.9),...bins.map(function(b){return quantile(b,.5);}));
+  return {x:x,y:y,r:r+envelope+.7, count:residuals.length, fitRadius:r};
+}
+    var detect=get(&#x27;rot-mask-detect&#x27;),use=get(&#x27;rot-mask-use&#x27;),
+        cancel=get(&#x27;rot-mask-dismiss&#x27;),message=get(&#x27;rot-mask-detect-message&#x27;),guide=get(&#x27;rot-mask-suggestion&#x27;),
+        offset=get(&#x27;rot-mask-edge-offset&#x27;);
+    var optical=null,proposal=null;
+    function status(text){message.textContent=text;}
+    function detectState(state,text){
+        var labels={
+            ready:&#x27;Detect Image Circle&#x27;,running:&#x27;Detecting…&#x27;,
+            found:&#x27;Circle Found · Retry&#x27;,applied:&#x27;Mask Applied · Retry&#x27;,
+            failed:&#x27;No Circle · Retry&#x27;
+        };
+        detect.dataset.detectState=state;
+        detect.textContent=labels[state];
+        detect.disabled=state===&#x27;running&#x27;;
+        detect.setAttribute(&#x27;aria-busy&#x27;,String(detect.disabled));
+        if(text!==undefined)status(text);
+    }
+    function edgePx(){
+        var value=offset.value.trim()===&#x27;&#x27;?Number(offset.defaultValue):Number(offset.value);
+        return Math.max(-200,Math.min(200,Math.round(Number.isFinite(value)?value:5)));
+    }
+    function setVisible(value){
+        use.hidden=!value;cancel.hidden=!value;
+        root.maskSuggestionActive=value;
+        var showOutline=get(&#x27;rot-show-outline&#x27;).checked;
+        guide.style.display=value &amp;&amp; showOutline?&#x27;&#x27;:&#x27;none&#x27;;
+        get(&#x27;rot-mask-guide&#x27;).style.display=!value &amp;&amp; root.state.mask_enabled &amp;&amp; showOutline?&#x27;&#x27;:&#x27;none&#x27;;
+    }
+    function clear(){optical=null;proposal=null;setVisible(false);}
+    root.clearMaskSuggestionForManualEdit=function(){
+        if(optical || detect.dataset.detectState===&#x27;running&#x27;){
+            clear();
+            detectState(&#x27;ready&#x27;,&#x27;Manual diameter adjustment. Run Detect Image Circle again for a new suggestion.&#x27;);
+        }
+    };
+    function signed(value){return (value&gt;0?&#x27;+&#x27;:&#x27;&#x27;)+value;}
+    root.drawMaskSuggestion=function(w,h,angle,px,py,tx,ty){
+        if(!optical)return;
+        if(w!==optical.w || h!==optical.h ||
+            !root.detected || w!==root.detected.width || h!==root.detected.height){
+            clear();detectState(&#x27;ready&#x27;,&#x27;Resolution changed. Run detection again.&#x27;);return;
+        }
+        var a=angle*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
+        var x=optical.x-px,y=optical.y-py;
+        var ox=Math.round(px+c*x+s*y+tx-(w-1)/2);
+        var oy=Math.round(py-s*x+c*y+ty-(h-1)/2);
+        var edgeOffset=edgePx();
+        var diameter=Math.max(1,Math.min(Math.ceil(Math.hypot(w,h)),Math.ceil(2*optical.r)+2*edgeOffset));
+        var values={x:ox,y:oy,d:diameter};
+        if(root.normalize(&#x27;mask_offset_x&#x27;,ox)!==ox || root.normalize(&#x27;mask_offset_y&#x27;,oy)!==oy ||
+            root.normalize(&#x27;mask_diameter&#x27;,values.d)!==values.d){
+            clear();detectState(&#x27;failed&#x27;,&#x27;Detected circle is outside the mask controls. Nothing changed.&#x27;);return;
+        }
+        if(!proposal &amp;&amp; detect.dataset.detectState===&#x27;running&#x27;){
+            get(&#x27;rot-show-outline&#x27;).checked=true;
+        }
+        proposal=values;
+        guide.setAttribute(&#x27;cx&#x27;,w/2+ox);guide.setAttribute(&#x27;cy&#x27;,h/2+oy);guide.setAttribute(&#x27;r&#x27;,values.d/2);
+        guide.setAttribute(&#x27;stroke-width&#x27;,Math.max(3,Math.min(w,h)*.003));
+        guide.setAttribute(&#x27;stroke-dasharray&#x27;,Math.max(10,Math.min(w,h)*.012)+&#x27; &#x27;+Math.max(6,Math.min(w,h)*.006));
+        setVisible(true);
+        detectState(&#x27;found&#x27;,&#x27;Suggested: &#x27;+values.d+&#x27; px, X &#x27;+signed(ox)+&#x27; px, Y &#x27;+signed(oy)+&#x27; px. Dashed red outline; nothing saved.&#x27;);
+    };
+    offset.oninput=function(){if(optical)root.render();};
+    offset.onchange=function(){
+        offset.value=String(edgePx());
+        if(optical)root.render();
+    };
+    offset.onkeydown=function(e){if(e.key===&#x27;Enter&#x27;){e.preventDefault();offset.blur();}};
+    detect.onclick=function(){
+        clear();
+        detectState(&#x27;running&#x27;,&#x27;Looking for the lens rim…&#x27;);
+        // Paint the busy state before reading and analysing image pixels.
+        requestAnimationFrame(function(){
+            requestAnimationFrame(runDetection);
+        });
+    };
+    function runDetection(){
+        if(detect.dataset.detectState!==&#x27;running&#x27;)return;
+        if(!root.isConnected)return;
+        var img=get(&#x27;rot-preview-img&#x27;),d=root.detected,g=root.geometry();
+        if(!img.complete || !img.naturalWidth || !d || d.width!==g[0] || d.height!==g[1] ||
+            Math.abs(img.naturalWidth/img.naturalHeight/(g[0]/g[1])-1)&gt;.012){
+            detectState(&#x27;failed&#x27;,&#x27;Wait for a matching live preview, or click Refresh. Nothing changed.&#x27;);return;
+        }
+        if(root.state.rotation_mode===&#x27;calibrated&#x27; &amp;&amp; (!d.calibration || !d.calibration.available)){
+            detectState(&#x27;failed&#x27;,&#x27;The calibrated transform is not available in the preview. Nothing changed.&#x27;);return;
+        }
+        try{
+            function samplePreview(maxEdge){
+                var work=document.createElement(&#x27;canvas&#x27;),s=Math.min(1,maxEdge/Math.max(img.naturalWidth,img.naturalHeight));
+                var w=work.width=Math.round(img.naturalWidth*s),h=work.height=Math.round(img.naturalHeight*s);
+                var ctx=work.getContext(&#x27;2d&#x27;,{willReadFrequently:true});ctx.drawImage(img,0,0,w,h);
+                var p=ctx.getImageData(0,0,w,h).data,gray=new Float32Array(w*h);
+                for(var i=0,k=0;i&lt;gray.length;i++,k+=4)gray[i]=.2126*p[k]+.7152*p[k+1]+.0722*p[k+2];
+                return {w:w,h:h,gray:gray};
+            }
+            var low=samplePreview(512),seed=detectOpticalCircle(low.gray,low.w,low.h),found=null;
+            if(seed){
+                var native=samplePreview(800),sx=native.w/low.w,sy=native.h/low.h;
+                found=refineOpticalCircle(native.gray,native.w,native.h,{
+                    x:(seed.x+.5)*sx-.5,y:(seed.y+.5)*sy-.5,r:seed.r*Math.max(sx,sy)
+                });
+            }
+            if(!found){detectState(&#x27;failed&#x27;,&#x27;No reliable full circle found. Try a brighter frame with a visible rim all around. Nothing changed.&#x27;);return;}
+            var sw=g[0]/native.w,sh=g[1]/native.h;
+            optical={x:(found.x+.5)*sw-.5,y:(found.y+.5)*sh-.5,
+                r:found.r*Math.max(sw,sh)+.75,w:g[0],h:g[1]};
+            root.render();
+            if(detect.dataset.detectState===&#x27;running&#x27;){
+                clear();detectState(&#x27;failed&#x27;,&#x27;Could not display a matching circle. Nothing changed.&#x27;);
+            }
+        }catch(e){clear();detectState(&#x27;failed&#x27;,&#x27;Could not inspect the preview. Nothing changed.&#x27;);}
+    }
+    use.onclick=function(){
+        if(!proposal)return;
+        var p=proposal;clear();
+        root.update(&#x27;mask_diameter&#x27;,p.d);
+        root.update(&#x27;mask_offset_x&#x27;,p.x);
+        root.update(&#x27;mask_offset_y&#x27;,p.y);
+        root.update(&#x27;mask_enabled&#x27;,1);
+        root.render();
+        detectState(&#x27;applied&#x27;,&#x27;Added to this draft. Click Save and then Save Configuration to keep it.&#x27;);
+    };
+    cancel.onclick=function(){clear();detectState(&#x27;ready&#x27;,&#x27;Suggestion discarded. Nothing changed.&#x27;);};
+})();
+
+        (function(){
+            var box=get(&#x27;rot-cal-dialog&#x27;), start=get(&#x27;rot-cal-open&#x27;),
+                frame=get(&#x27;rot-cal-frame&#x27;), yes=get(&#x27;rot-cal-confirm&#x27;),
+                day=get(&#x27;rot-cal-day&#x27;), hour=get(&#x27;rot-cal-hour&#x27;),
+                run=get(&#x27;rot-cal-run&#x27;), apply=get(&#x27;rot-cal-apply&#x27;),
+                cancel=get(&#x27;rot-cal-cancel&#x27;), msg=get(&#x27;rot-cal-message&#x27;),
+                photo=get(&#x27;rot-cal-image&#x27;), result=get(&#x27;rot-cal-result&#x27;), credit=get(&#x27;rot-cal-credit&#x27;),
+                sourceCaption=get(&#x27;rot-cal-source-caption&#x27;), sourceImage=get(&#x27;rot-cal-source-image&#x27;), sourceStatus=get(&#x27;rot-cal-source-status&#x27;),
+                flowHint=get(&#x27;rot-cal-flow-hint&#x27;),
+                warning=get(&#x27;rot-cal-overwrite&#x27;), demoNotice=get(&#x27;rot-cal-demo-notice&#x27;);
+            var serial=0, ticket=&#x27;&#x27;, busy=false, applying=false, demoResult=false;
+            var sourceRequest=null, sourceTimer=null, switchedDraftMode=false;
+            apply.dataset.northState=&#x27;ready&#x27;;
+            function northState(button,state,label){
+                button.dataset.northState=state;
+                button.textContent=label;
+                button.setAttribute(&#x27;aria-busy&#x27;,String(state===&#x27;running&#x27;));
+            }
+            function resetNorth(){
+                northState(run,&#x27;ready&#x27;,&#x27;2. Find North&#x27;);
+                northState(apply,&#x27;ready&#x27;,&#x27;3. Save Calibration&#x27;);
+            }
+            function demoSelected(){return frame.value===&#x27;__demo__&#x27;;}
+            function buttons(){
+                run.disabled=busy || !frame.value || (!demoSelected() &amp;&amp; !yes.checked);
+                apply.disabled=busy || !ticket;
+                cancel.disabled=applying;
+                warning.hidden=!ticket &amp;&amp; !demoResult;
+                demoNotice.hidden=!demoResult;
+                flowHint.hidden=!ticket;
+                cancel.textContent=demoResult ? &#x27;Close Demo&#x27; : (ticket ? &#x27;Keep Current Calibration&#x27; : &#x27;Cancel&#x27;);
+                frame.disabled=busy || !frame.options.length;
+                day.disabled=busy || !day.options.length;
+                hour.disabled=busy || !hour.options.length;
+                yes.disabled=busy || demoSelected();
+            }
+            function restoreDraftMode(){
+                if(!switchedDraftMode)return;
+                switchedDraftMode=false;
+                root.update(&#x27;rotation_mode&#x27;,&#x27;manual&#x27;);
+            }
+            function clear(){restoreDraftMode();resetNorth();ticket=&#x27;&#x27;;demoResult=false;warning.hidden=true;demoNotice.hidden=true;credit.hidden=true;cancel.textContent=&#x27;Cancel&#x27;;photo.hidden=true;photo.removeAttribute(&#x27;src&#x27;);result.hidden=true;}
+            function finish(){busy=false;applying=false;buttons();}
+            function api(items, signal){
+                var tag=document.querySelector(&#x27;meta[name=csrf-token]&#x27;);
+                var key=window.csrfToken || (tag &amp;&amp; tag.content);
+                var headers={&#x27;X-Allsky-Rotator&#x27;:&#x27;calibrate&#x27;};
+                if(key)headers[&#x27;X-CSRF-Token&#x27;]=key;
+                return fetch(&#x27;/includes/rotator-calibration.php&#x27;,{
+                    method:&#x27;POST&#x27;,credentials:&#x27;same-origin&#x27;,cache:&#x27;no-store&#x27;,
+                    headers:headers,body:new URLSearchParams(items),signal:signal
+                }).then(function(r){
+                    if (r.status===404){throw new Error(&#x27;The Fisheye Calibration helper is not installed.&#x27;);}
+                    return r.json();
+                }).then(function(x){
+                    if(!x.ok){throw new Error(x.error || &#x27;Calibration failed.&#x27;);}
+                    return x;
+                });
+            }
+            (function(){
+                var open=get(&#x27;rot-history-open&#x27;), dialog=get(&#x27;rot-history-dialog&#x27;), choices=get(&#x27;rot-history-versions&#x27;),
+                    detail=get(&#x27;rot-history-detail&#x27;), status=get(&#x27;rot-history-msg&#x27;), closeButton=get(&#x27;rot-history-close&#x27;),
+                    save=get(&#x27;rot-history-restore&#x27;), confirmPanel=get(&#x27;rot-history-confirm-panel&#x27;), confirmRestore=get(&#x27;rot-history-confirm&#x27;);
+                var entries=[], revision=&#x27;&#x27;, epoch=0, working=false, writing=false;
+                function date(value){
+                    var d=new Date(value);
+                    if(!Number.isFinite(d.getTime()))return &#x27;Date unknown&#x27;;
+                    return d.toLocaleString(undefined,{year:&#x27;numeric&#x27;,month:&#x27;2-digit&#x27;,day:&#x27;2-digit&#x27;,hour:&#x27;2-digit&#x27;,minute:&#x27;2-digit&#x27;,second:&#x27;2-digit&#x27;});
+                }
+                function selected(){return entries.find(function(x){return x.id===choices.value;});}
+                function sync(){
+                    var v=selected(), m=v?.metrics;
+                    choices.disabled=working || !entries.length;
+                    confirmPanel.hidden=!v || v.current;
+                    confirmRestore.disabled=working;
+                    save.disabled=working || !v || v.current || !confirmRestore.checked;
+                    closeButton.disabled=writing;
+                    detail.textContent=m ? (&#x27;Rotation: &#x27;+(((m.rot_deg%360)+540)%360-180).toFixed(2)+&#x27;° · &#x27;+m.W+&#x27; × &#x27;+m.H+
+                        &#x27;\n&#x27;+m.n_stars+&#x27; stars · &#x27;+m.rms_px+&#x27; px RMS&#x27;+(v.frame_utc?&#x27;\nSource photo: &#x27;+date(v.frame_utc):&#x27;&#x27;)+
+                        (v.current?&#x27;&#x27;:&#x27;\nBackup made: &#x27;+date(v.saved_at*1000))) : &#x27;&#x27;;
+                }
+                function fill(x){
+                    entries=x.entries;revision=x.revision;choices.replaceChildren();confirmRestore.checked=false;
+                    entries.forEach(function(v){
+                        choices.add(new Option((v.current?&#x27;Active · &#x27;:&#x27;Backup · &#x27;)+date(v.frame_utc || v.saved_at*1000)+
+                            (!v.current &amp;&amp; v.frame_utc?&#x27; (saved &#x27;+date(v.saved_at*1000)+&#x27;)&#x27;:&#x27;&#x27;),v.id));
+                    });
+                }
+                open.onclick=function(){
+                    var id=++epoch;working=true;entries=[];revision=&#x27;&#x27;;choices.replaceChildren();sync();
+                    status.textContent=&#x27;Loading saved calibrations…&#x27;;dialog.showModal();
+                    api({action:&#x27;history&#x27;}).then(function(x){
+                        if(id!==epoch)return;
+                        fill(x);status.textContent=entries.some(function(v){return !v.current;})?&#x27;&#x27;:&#x27;No previous versions yet. The active calibration will be backed up when you save a replacement.&#x27;;
+                    }).catch(function(e){if(id===epoch)status.textContent=e.message;})
+                    .finally(function(){if(id===epoch){working=false;sync();}});
+                };
+                function closeHistory(){if(writing)return;++epoch;dialog.close();open.focus();}
+                dialog.addEventListener(&#x27;keydown&#x27;,function(e){if(e.key===&#x27;Escape&#x27;){e.preventDefault();e.stopPropagation();closeHistory();}});
+                dialog.addEventListener(&#x27;cancel&#x27;,function(e){e.preventDefault();closeHistory();});
+                closeButton.onclick=closeHistory;
+                choices.onchange=function(){confirmRestore.checked=false;sync();};
+                confirmRestore.onchange=sync;
+                save.onclick=function(){
+                    if(save.disabled)return;
+                    var id=++epoch, ticket=choices.value;
+                    working=writing=true;sync();status.textContent=&#x27;Restoring the selected calibration…&#x27;;
+                    api({action:&#x27;restore&#x27;,ticket:ticket,frame:revision,confirmed:&#x27;yes&#x27;}).then(function(x){
+                        if(id!==epoch)return;
+                        var m=x.metrics;
+                        fill(x);
+                        if(root.detected &amp;&amp; root.detected.width===m.W &amp;&amp; root.detected.height===m.H){
+                            root.detected.calibration={available:true,rot_deg:((m.rot_deg%360)+360)%360,
+                                cx:m.cx,cy:m.cy,flip:m.flip,width:m.W,height:m.H};
+                            root.render();if(root.renderCamera)root.renderCamera();
+                        }
+                        status.textContent=&#x27;Calibration restored. Other settings were not changed.&#x27;;
+                    }).catch(function(e){if(id===epoch){status.textContent=e.message;confirmRestore.checked=false;}})
+                    .finally(function(){if(id===epoch){working=writing=false;sync();}});
+                };
+            })();
+            function feedback(e){msg.textContent=e.message || &#x27;Calibration failed.&#x27;;}
+            function hideSource(){
+                clearTimeout(sourceTimer);
+                if(sourceRequest)sourceRequest.abort();
+                sourceRequest=null;
+                sourceCaption.textContent=&#x27;Selected Photo&#x27;;
+                sourceStatus.textContent=&#x27;&#x27;;
+                sourceImage.hidden=true;
+                sourceImage.removeAttribute(&#x27;src&#x27;);
+            }
+            function selectedPhoto(){
+                hideSource();
+                var key=frame.value;
+                if(!key){sourceStatus.textContent=&#x27;No photo selected.&#x27;;return;}
+                sourceStatus.textContent=&#x27;Loading selected photo…&#x27;;
+                sourceTimer=setTimeout(function(){
+                    var controller=new AbortController();
+                    sourceRequest=controller;
+                    function current(){return sourceRequest===controller &amp;&amp; key===frame.value &amp;&amp; box.open;}
+                    api({action:&#x27;preview&#x27;,frame:key},controller.signal).then(function(x){
+                        if(!current())return;
+                        sourceImage.src=x.preview;
+                        return sourceImage.decode().then(function(){
+                            if(!current())return;
+                            sourceImage.hidden=false;
+                            sourceStatus.textContent=&#x27;&#x27;;
+                        });
+                    }).catch(function(e){if(current())sourceStatus.textContent=e.message || &#x27;Preview unavailable.&#x27;;});
+                },120);
+            }
+            function archiveDate(value){return value.slice(0,4)+&#x27;-&#x27;+value.slice(4,6)+&#x27;-&#x27;+value.slice(6,8);}
+            function fillOptions(select, values, active, label){
+                select.replaceChildren();
+                values.forEach(function(value){select.add(new Option(label(value),value));});
+                if(active)select.value=active;
+            }
+            function loadArchive(selector){
+                var id=++serial;clear();hideSource();busy=true;applying=false;yes.checked=false;
+                frame.replaceChildren();sourceStatus.textContent=&#x27;Loading selected photo…&#x27;;msg.textContent=&#x27;Loading archive images…&#x27;;buttons();
+                api({action:&#x27;list&#x27;,frame:selector}).then(function(x){
+                    if(id!==serial)return;
+                    fillOptions(day,x.days || [],x.day,archiveDate);
+                    fillOptions(hour,x.hours || [],x.hour,function(h){
+                        var label=h.slice(8,10)+&#x27;:00–&#x27;+h.slice(8,10)+&#x27;:59&#x27;;
+                        return h.slice(0,8)===x.day ? label : archiveDate(h)+&#x27; · &#x27;+label;
+                    });
+                    fillOptions(frame,x.frames,&#x27;&#x27;,function(name){
+                        var match=/image-(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})[.]jpg$/.exec(name);
+                        return match ? match[1]+&#x27;-&#x27;+match[2]+&#x27;-&#x27;+match[3]+&#x27; &#x27;+match[4]+&#x27;:&#x27;+match[5]+&#x27;:&#x27;+match[6] : name;
+                    });
+                    if(x.demo){frame.add(new Option(&#x27;Demo: synthetic star field (1280 × 960)&#x27;,&#x27;__demo__&#x27;));}
+                    selectedPhoto();
+                    msg.textContent=x.frames.length ? &#x27;Pick a clear star photo, then tick the checkbox.&#x27; : &#x27;No archive photos are available for this selection.&#x27;;
+                }).catch(function(e){if(id===serial){sourceStatus.textContent=&#x27;Preview unavailable.&#x27;;feedback(e);}})
+                .finally(function(){if(id===serial)finish();});
+            }
+            start.onclick=function(){day.replaceChildren();hour.replaceChildren();box.showModal();loadArchive(&#x27;&#x27;);};
+            day.onchange=function(){if(day.value)loadArchive(day.value);};
+            hour.onchange=function(){if(day.value &amp;&amp; hour.value)loadArchive(day.value+&#x27;/&#x27;+hour.value);};
+            frame.onchange=function(){clear();yes.checked=false;selectedPhoto();buttons();};
+            yes.onchange=function(){if(!yes.checked){var hadResult=!result.hidden;clear();if(hadResult)selectedPhoto();}buttons();};
+            function close(){if(applying)return; ++serial;box.close();hideSource();clear();start.focus();}
+            box.addEventListener(&#x27;keydown&#x27;,function(e){
+                if(e.key===&#x27;Escape&#x27;){e.preventDefault();e.stopPropagation();close();}
+            });
+            box.addEventListener(&#x27;cancel&#x27;,function(e){e.preventDefault();close();});
+            cancel.onclick=function(){
+                if(applying)return;
+                if(ticket &amp;&amp; !demoResult)switchedDraftMode=false;
+                close();
+            };
+            run.onclick=function(){
+                if(run.disabled)return;var id=++serial;clear();busy=true;buttons();
+                northState(run,&#x27;running&#x27;,&#x27;Matching Stars…&#x27;);
+                msg.textContent=&#x27;Matching stars. This takes up to 40 seconds…&#x27;;
+                api({action:&#x27;solve&#x27;,frame:frame.value,confirmed:&#x27;yes&#x27;}).then(function(x){
+                    if(id!==serial)return;
+                    var m=x.metrics;
+                    demoResult=x.demo===true;ticket=demoResult ? &#x27;&#x27; : x.ticket;hideSource();sourceCaption.textContent=&#x27;Control Image&#x27;;photo.src=x.preview;photo.hidden=false;
+                    result.textContent=m.n_stars+&#x27; matched stars · &#x27;+m.rms_px+&#x27; px RMS · &#x27;+m.rms_deg+&#x27;° RMS · &#x27;+m.W+&#x27; × &#x27;+m.H;
+                    result.hidden=false;credit.hidden=false;
+                    if(ticket &amp;&amp; root.state.rotation_mode===&#x27;manual&#x27;){
+                        switchedDraftMode=true;
+                        root.update(&#x27;rotation_mode&#x27;,&#x27;calibrated&#x27;);
+                    }
+                    northState(run,&#x27;found&#x27;,demoResult?&#x27;Demo: North Found&#x27;:&#x27;North Found · Run Again&#x27;);
+                    msg.textContent=demoResult ? &#x27;Demo calibration successful. Nothing was saved.&#x27; : &#x27;Check the matched stars in the preview before saving.&#x27;;
+                }).catch(function(e){if(id===serial){
+                    northState(run,&#x27;failed&#x27;,&#x27;North Not Found · Retry&#x27;);
+                    feedback(e);msg.textContent+=&#x27; The current calibration was not changed.&#x27;;
+                }})
+                .finally(function(){if(id===serial)finish();});
+            };
+            apply.onclick=function(){
+                if(apply.disabled)return;var id=++serial;applying=true;busy=true;buttons();
+                northState(apply,&#x27;running&#x27;,&#x27;Saving Calibration…&#x27;);
+                msg.textContent=&#x27;Applying calibration…&#x27;;
+                api({action:&#x27;apply&#x27;,ticket:ticket}).then(function(x){
+                    if(id!==serial)return;
+                    var m=x.metrics;
+                    if(root.detected &amp;&amp; root.detected.width===m.W &amp;&amp; root.detected.height===m.H){
+                        root.detected.calibration={available:true,rot_deg:((m.rot_deg%360)+360)%360,
+                            cx:m.cx,cy:m.cy,flip:m.flip,width:m.W,height:m.H};
+                        root.render();
+                        if(root.renderCamera)root.renderCamera();
+                    }
+                    northState(start,&#x27;saved&#x27;,&#x27;North Alignment Saved · Set Up Again…&#x27;);
+                    switchedDraftMode=false;
+                    applying=false;close();
+                }).catch(function(e){if(id===serial){
+                    restoreDraftMode();
+                    northState(apply,&#x27;failed&#x27;,&#x27;Save Failed&#x27;);
+                    feedback(e);ticket=&#x27;&#x27;;
+                }})
+                .finally(function(){if(id===serial)finish();});
+            };
+        })();
 
         root.loadSettings=function(){
 
@@ -1333,8 +2102,8 @@
 
                 var field=root.field(key);
 
-                if(field && field.value!==''){
-                    root.state[key]=root.controls[key] && key!=='angle'
+                if(field &amp;&amp; field.value!==&#x27;&#x27;){
+                    root.state[key]=root.controls[key] &amp;&amp; key!==&#x27;angle&#x27;
                         ?Number(field.value)
                         :root.normalize(key,field.value);
                 }
@@ -1359,17 +2128,17 @@
 
             if(missing){return;}
 
-            var modal=root.closest('.modal');
+            var modal=root.closest(&#x27;.modal&#x27;);
 
             if(!modal){return;}
 
-            modal.querySelectorAll('a[data-toggle=tab]').forEach(
+            modal.querySelectorAll(&#x27;a[data-toggle=tab]&#x27;).forEach(
                 function(tab){
 
-                    if(tab.textContent.trim()==='Settings'){
+                    if(tab.textContent.trim()===&#x27;Settings&#x27;){
 
                         if(tab.parentElement){
-                            tab.parentElement.style.display='none';
+                            tab.parentElement.style.display=&#x27;none&#x27;;
                         }
 
                     }
@@ -1378,36 +2147,36 @@
         };
 
         root.renderCamera=function(){
-            var mode=get('rot-camera-mode');
+            var mode=get(&#x27;rot-camera-mode&#x27;);
             if(!mode){return;}
 
             var s=root.state;
             var g=root.geometry();
 
             mode.value=s.resolution_mode;
-            get('rot-camera-preset').value=s.camera_preset;
-            get('rot-camera-width').value=s.custom_width;
-            get('rot-camera-height').value=s.custom_height;
+            get(&#x27;rot-camera-preset&#x27;).value=s.camera_preset;
+            get(&#x27;rot-camera-width&#x27;).value=s.custom_width;
+            get(&#x27;rot-camera-height&#x27;).value=s.custom_height;
 
-            get('rot-camera-preset-panel').style.display=
-                s.resolution_mode==='preset'?'':'none';
+            get(&#x27;rot-camera-preset-panel&#x27;).style.display=
+                s.resolution_mode===&#x27;preset&#x27;?&#x27;&#x27;:&#x27;none&#x27;;
 
-            get('rot-camera-custom-panel').style.display=
-                s.resolution_mode==='custom'?'':'none';
+            get(&#x27;rot-camera-custom-panel&#x27;).style.display=
+                s.resolution_mode===&#x27;custom&#x27;?&#x27;&#x27;:&#x27;none&#x27;;
 
-            get('rot-camera-selected').textContent=
-                g[0]+' x '+g[1]+' px';
+            get(&#x27;rot-camera-selected&#x27;).textContent=
+                g[0]+&#x27; x &#x27;+g[1]+&#x27; px&#x27;;
 
             var d=root.detected;
 
-            get('rot-camera-detected').textContent=d
-                ?d.width+' x '+d.height+' px | '+d.bit_depth+' bit'
-                :'Waiting for image geometry';
+            get(&#x27;rot-camera-detected&#x27;).textContent=d
+                ?d.width+&#x27; x &#x27;+d.height+&#x27; px | &#x27;+d.bit_depth+&#x27; bit&#x27;
+                :&#x27;Waiting for image geometry&#x27;;
 
-            get('rot-camera-warning').textContent=
-                d && (d.width!==g[0] || d.height!==g[1])
-                ?'Selected resolution differs from the captured image. Preview geometry may be inaccurate. Image processing uses the actual resolution.'
-                :'';
+            get(&#x27;rot-camera-warning&#x27;).textContent=
+                d &amp;&amp; (d.width!==g[0] || d.height!==g[1])
+                ?&#x27;Selected resolution differs from the captured image. Preview geometry may be inaccurate. Image processing uses the actual resolution.&#x27;
+                :&#x27;&#x27;;
         };
 
         root.initialized=true;
@@ -1415,27 +2184,27 @@
         root.loadSettings();
         root.refresh();
 
-        var dialog=$('#module-settings-dialog');
+        var dialog=$(&#x27;#module-settings-dialog&#x27;);
 
-        dialog.off('.rotatePreview');
+        dialog.off(&#x27;.rotatePreview&#x27;);
 
         dialog.on(
-            'shown.bs.modal.rotatePreview',
+            &#x27;shown.bs.modal.rotatePreview&#x27;,
             function(){
                 root.loadSettings();
             }
         );
 
         dialog.on(
-            'shown.bs.tab.rotatePreview',
+            &#x27;shown.bs.tab.rotatePreview&#x27;,
             function(){
                 root.loadSettings();
             }
         );
 
         dialog.on(
-            'input.rotatePreview change.rotatePreview',
-            '#module-editor-settings-form [name]',
+            &#x27;input.rotatePreview change.rotatePreview&#x27;,
+            &#x27;#module-editor-settings-form [name]&#x27;,
             function(){
 
                 if(
@@ -1464,3 +2233,4 @@
         onerror="document.getElementById('rot-init').click()">
 
 </div>
+

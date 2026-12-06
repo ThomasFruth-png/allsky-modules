@@ -1,39 +1,134 @@
 {
   "schema_version": 1,
   "module": "allsky_rotate",
-  "generated_utc": "2026-12-02T23:52:44Z",
+  "generated_utc": "2026-12-06T01:36:52Z",
   "hash_algorithm": "sha256",
   "files": {
+    "CHANGELOG.md": {
+      "sha256": "b4d6038fa91d4c996e1cf48ece3240ded15017d4cb03d3c49ee0cbe6a63041c8",
+      "size": 2024,
+      "mode": "644"
+    },
     "README.md": {
-      "sha256": "0497ec8baf5fe24ff2dd2e55e548688e9fa83d3bc82c71b17a5fdc3392317f69",
-      "size": 11122,
+      "sha256": "bdecd4a5a4d04de7b94fc26620a6c1672dde8aacc01d2e4dcebde060f34b8e96",
+      "size": 12395,
       "mode": "644"
     },
     "allsky_rotate.py": {
-      "sha256": "0c78f491d3478190c3ef0ffef47201880839d5a17c791c89a0d7d4a0091faf27",
-      "size": 45209,
+      "sha256": "b08fd7b742d81cfe470f730e3183eccd22bab067b484972e2ebd200684c069a3",
+      "size": 42264,
       "mode": "644"
     },
     "allsky_rotate/camera_settings.html": {
-      "sha256": "eaa57070c0d3d4c3b1297f4bc00e62a8a9530e3bab4cbc0c89aa096260bc3e8a",
+      "sha256": "0b93ac1a96da3983d7300c696800d163508fc6dae969cce7e2fac1681181853c",
       "size": 5609,
       "mode": "644"
     },
+    "allsky_rotate/compass-fonts/ar-OFL.txt": {
+      "sha256": "07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96",
+      "size": 4382,
+      "mode": "644"
+    },
+    "allsky_rotate/compass-fonts/ar.ttf": {
+      "sha256": "428dfcb0faac82a4b91d74fb8153ad8f899f1d7a9dd4404ccd4cd50006c5166b",
+      "size": 9996,
+      "mode": "644"
+    },
+    "allsky_rotate/compass-fonts/he-OFL.txt": {
+      "sha256": "9b9fe028b5ba74d231659a1bbaf0ed09b11e759d1ca6a070999e16d151616b47",
+      "size": 4382,
+      "mode": "644"
+    },
+    "allsky_rotate/compass-fonts/he.ttf": {
+      "sha256": "d0664321839d8ab204418eca1f086024577ed6b0de15508e0eb7d73de0106fd1",
+      "size": 2764,
+      "mode": "644"
+    },
+    "allsky_rotate/compass-fonts/hi-OFL.txt": {
+      "sha256": "a216f6f8d85c7228093e0ee5e258d9d377e6671f68acb4db1930b29583d0f331",
+      "size": 4386,
+      "mode": "644"
+    },
+    "allsky_rotate/compass-fonts/hi.ttf": {
+      "sha256": "aeb0414ee5d3a5e8efd2436ccfdda9f7945407cfd5983cf57703e98ba482ba95",
+      "size": 2392,
+      "mode": "644"
+    },
+    "allsky_rotate/compass-fonts/ja-OFL.txt": {
+      "sha256": "1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9",
+      "size": 4388,
+      "mode": "644"
+    },
+    "allsky_rotate/compass-fonts/ja.ttf": {
+      "sha256": "9cb44459a047c0d8ce9dfbbde17964590607e42552d3f59c55f3ce648e9fe184",
+      "size": 2612,
+      "mode": "644"
+    },
+    "allsky_rotate/compass-fonts/ko-OFL.txt": {
+      "sha256": "1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9",
+      "size": 4388,
+      "mode": "644"
+    },
+    "allsky_rotate/compass-fonts/ko.ttf": {
+      "sha256": "9348a1ebf161a1c157be294b3fc442cb04ff489524b8535181783a54ac211178",
+      "size": 16536,
+      "mode": "644"
+    },
+    "allsky_rotate/compass-fonts/zh-OFL.txt": {
+      "sha256": "1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9",
+      "size": 4388,
+      "mode": "644"
+    },
+    "allsky_rotate/compass-fonts/zh-tw-OFL.txt": {
+      "sha256": "1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9",
+      "size": 4388,
+      "mode": "644"
+    },
+    "allsky_rotate/compass-fonts/zh-tw.ttf": {
+      "sha256": "9bdc03fe6a50f1e562e06075104febc108410278cba691a9c81d3ab18b7a5955",
+      "size": 2512,
+      "mode": "644"
+    },
+    "allsky_rotate/compass-fonts/zh.ttf": {
+      "sha256": "8cbb0800f2eaf9910a8dff391a3fda90f80bccaf543bb3b90c5aa004cbf2b01a",
+      "size": 2608,
+      "mode": "644"
+    },
     "allsky_rotate/flow_settings.html": {
-      "sha256": "6e099b66800082da683b614a65831e9dc516920c8d6a6e71c68a03051a3af9ab",
+      "sha256": "e9cb1e7d413ee56f7857d0b66b8fa18bfef84b9a1dad0f9b3a6150a7a1283749",
       "size": 11225,
       "mode": "644"
     },
     "allsky_rotate/image_processing.html": {
-      "sha256": "28be0315b4b46dc09ec27a6ba660d34d092af37feceaeaf4a74b3abe921223b3",
-      "size": 24282,
+      "sha256": "d0f86925ecfa837b78fc9a94509233d483fafce93ac19ad9bc1e418ca3fb0b0a",
+      "size": 25046,
       "mode": "644"
     },
     "allsky_rotate/rotation_preview.html": {
-      "sha256": "5e8c154e8479341d61fca8b88b3c6eb98d7262e8df54af9997d0c8830ab506ae",
-      "size": 44046,
+      "sha256": "1482c49de1a32afeb6e2c39739a2cd7fc4ceab0c27081922d736aa15d63ee937",
+      "size": 102008,
+      "mode": "644"
+    },
+    "optional-webui/README.md": {
+      "sha256": "25963e494b75c84c488d8c60d57ad33819df12b4310faa4109aec95cb06ca28c",
+      "size": 2055,
+      "mode": "644"
+    },
+    "optional-webui/rotate_image.html": {
+      "sha256": "94f8327e1d67639c40bc74a703698041e106fbd527be8bf131d2e9824777c80d",
+      "size": 131614,
+      "mode": "644"
+    },
+    "optional-webui/rotator-calibrate.py": {
+      "sha256": "564b5be5c5341521ea6d4984a0c11a8a16bfa1c426e07b9d5d4c2d7c37577bcc",
+      "size": 15555,
+      "mode": "644"
+    },
+    "optional-webui/rotator-calibration.php": {
+      "sha256": "ab5c4ff45d41bd42ec73b1d94878c0c20bd8f7bcc440f147902130bd0ad3de6f",
+      "size": 2320,
       "mode": "644"
     }
   },
-  "file_count": 6
+  "file_count": 25
 }

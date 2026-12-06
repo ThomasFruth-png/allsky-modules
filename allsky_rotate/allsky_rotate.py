@@ -1,5 +1,7 @@
 import cv2
 import math
+import re
+import weakref
 import json
 import os
 import time
@@ -11,14 +13,16 @@ import allsky_shared
 from allsky_base import ALLSKYMODULEBASE
 
 
+
+
 class ALLSKYROTATE(ALLSKYMODULEBASE):
 
     meta_data = {
         "name": "Rotate Image",
-        "description": "Interactive image rotation, circular mask, compass overlay, dynamic camera resolution, selectable interpolation and performance statistics.",
+        "description": "Interactive image rotation, circular mask, a preview compass guide, dynamic camera resolution, selectable interpolation and performance statistics.",
         "module": "allsky_rotate",
         "docs": "docs/allsky_modules/extra/rotate_image.html",
-        "version": "v1.0.0-dev.3",
+        "version": "v1.0.0-dev.4",
         "centersettings": "false",
         "testable": "false",
         "group": "Image Adjustments",
@@ -76,14 +80,11 @@ class ALLSKYROTATE(ALLSKYMODULEBASE):
             "center_calibrated": "0",
             "mask_enabled": "0",
             "mask_diameter": "3300",
+            "mask_color": "#000000",
             "mask_offset_x": "0",
             "mask_offset_y": "0",
             "swap_ew": "0",
-            "compass_enabled": "0",
-            "compass_size": "105",
-            "compass_color": "#FF3333",
-            "compass_offset": "24",
-            "compass_language": "de",
+            "compass_language": "en",
             "resolution_mode": "auto",
             "camera_preset": "asi676",
             "custom_width": "3552",
@@ -119,6 +120,11 @@ class ALLSKYROTATE(ALLSKYMODULEBASE):
                 "description": "Enable Circular Mask",
                 "help": "0 = disabled, 1 = enabled."
             },
+            "mask_color": {
+                "required": "true",
+                "description": "Mask Colour",
+                "help": "Hex RGB colour outside the circular mask. Default: #000000."
+            },
             "mask_diameter": {
                 "required": "true",
                 "description": "Image Circle Diameter",
@@ -137,32 +143,12 @@ class ALLSKYROTATE(ALLSKYMODULEBASE):
             "swap_ew": {
                 "required": "true",
                 "description": "Swap East / West",
-                "help": "0 = normal, 1 = swapped. Applies to preview and compass overlay."
-            },
-            "compass_enabled": {
-                "required": "true",
-                "description": "Enable Compass Overlay",
-                "help": "0 = disabled, 1 = enabled."
-            },
-            "compass_size": {
-                "required": "true",
-                "description": "Compass Font Size",
-                "help": "Approximate character height in pixels."
-            },
-            "compass_color": {
-                "required": "true",
-                "description": "Compass Font Color",
-                "help": "Hex RGB color, for example #FF3333."
-            },
-            "compass_offset": {
-                "required": "true",
-                "description": "Compass Edge Distance",
-                "help": "Distance from the image edge in pixels."
+                "help": "0 = normal, 1 = swapped. Applies only to the Compass Guide."
             },
             "compass_language": {
                 "required": "true",
                 "description": "Compass Language",
-                "help": "de = German (O), en = English (E)."
+                "help": "Use Compass Language in Live Preview. Default: English."
             },
             "camera_settings": {
                 "tab": "Camera Settings",
@@ -316,6 +302,44 @@ class ALLSKYROTATE(ALLSKYMODULEBASE):
                     "author": "ThomasFruth-png",
                     "changes": "Automated regression suite with 84 passing test groups."
                 }
+            ],
+            "v1.0.0-dev.4": [
+                {
+                    "author": "ThomasFruth-png",
+                    "changes": "Fixed the settings dialog layout at narrow widths and browser zoom levels. Live Preview and Rotation stack when space is limited and align side by side on wider screens. The North Alignment dialog reserves space for the photo while it loads, so the window no longer jumps."
+                },
+                {
+                    "author": "ThomasFruth-png",
+                    "changes": "Added the North Alignment wizard with archive photo preview, actual capture dates across midnight, and integrated fisheye plate solving. Successful solves are saved only after confirmation. A successful real solve selects North Up in the current draft. Saving the new calibration or choosing Keep Current Calibration preserves that selection; cancelling with Esc restores the previous mode."
+                },
+                {
+                    "author": "ThomasFruth-png",
+                    "changes": "Added Calibration History with dated entries, restore confirmation and deduplicated backups."
+                },
+                {
+                    "author": "ThomasFruth-png",
+                    "changes": "Added Detect Image Circle with a +5 px default edge margin, a red preview outline on success, adjustable offsets and a separate Use Suggested Mask step. The outline starts off and turns on when the diameter is changed manually. Preview Mask starts on when Circular Mask is enabled and can be toggled for comparison."
+                },
+                {
+                    "author": "ThomasFruth-png",
+                    "changes": "Added configurable mask colour and support for matching it in compatible Add Border to Image versions."
+                },
+                {
+                    "author": "ThomasFruth-png",
+                    "changes": "Kept the compass as a multilingual preview guide only. Removed saved compass rendering, turned preview guides off when reopening the dialog, and clarified that Show Outline never appears in saved images."
+                },
+                {
+                    "author": "ThomasFruth-png",
+                    "changes": "Processing Performance now follows the active Daytime or Nighttime capture by default, with manual selection still available for comparison."
+                },
+                {
+                    "author": "ThomasFruth-png",
+                    "changes": "Marked calibrated centering as Advanced. It remains off by default. Added a compatibility warning for downstream modules that do not account for AS_ROTATETX and AS_ROTATETY."
+                },
+                {
+                    "author": "ThomasFruth-png",
+                    "changes": "Updated the English user guide for the new layout, archive calibration, circular mask and performance controls. Documented the stable photo area during loading, the Day/Night import save steps, and the difference between native Extra Data and current-frame variables."
+                }
             ]
         }
     }
@@ -466,200 +490,24 @@ class ALLSKYROTATE(ALLSKYMODULEBASE):
             shift=1
         )
 
-        # Blacken only pixels outside the circular mask.
-
-        image[mask != 0] = 0
-
-        return image
-
-
-    def apply_compass_overlay(self, image):
-
-        height, width = image.shape[:2]
-
-        size = self.get_param(
-            "compass_size", 105, int
-        )
-
-        offset = self.get_param(
-            "compass_offset", 24, int
-        )
-
-        color_hex = self.get_param(
-            "compass_color", "#FF3333", str
-        )
-
-        language = self.get_param(
-            "compass_language", "de", str
-        )
-
-        swap = self.get_param(
-            "swap_ew", 0, int
-        ) == 1
-
-        short_side = min(width, height)
-
-        min_size = max(1, round(30 * short_side / 3552))
-        max_size = max(min_size, round(200 * short_side / 3552))
-        max_offset = max(0, round(150 * short_side / 3552))
-
-        size = max(min_size, min(size, max_size))
-        offset = max(0, min(offset, max_offset))
-
-        # Convert RGB hex color to OpenCV BGR.
-        try:
-            value = color_hex.strip().lstrip("#")
-
-            if len(value) != 6:
-                raise ValueError("Invalid color")
-
-            red = int(value[0:2], 16)
-            green = int(value[2:4], 16)
-            blue = int(value[4:6], 16)
-
-        except (ValueError, AttributeError):
-            red, green, blue = 255, 51, 51
-
-        # Support both 8-bit and 16-bit images.
-        factor = 257 if image.dtype == np.uint16 else 1
-
+        # Match Add Border's channel values; only change pixels outside the circle.
+        color = str(self.get_param("mask_color", "#000000", str)).strip()
+        if re.fullmatch(r"#[0-9a-fA-F]{3}", color):
+            color = "#" + "".join(c * 2 for c in color[1:])
+        if not re.fullmatch(r"#[0-9a-fA-F]{6}", color):
+            color = "#000000"
+        bgr = tuple(int(color[i:i + 2], 16) for i in (5, 3, 1))
         if image.ndim == 2 or image.shape[2] == 1:
-            color = int(
-                (0.299 * red +
-                 0.587 * green +
-                 0.114 * blue) * factor
-            )
+            fill = bgr[0]
+        elif image.shape[2] == 4:
+            fill = (*bgr, int(np.iinfo(image.dtype).max) if np.issubdtype(image.dtype, np.integer) else 1)
         else:
-            color = (
-                blue * factor,
-                green * factor,
-                red * factor
-            )
-
-        font = cv2.FONT_HERSHEY_SIMPLEX
-
-        thickness = max(1, round(size / 18))
-
-        font_scale = cv2.getFontScaleFromHeight(
-            font, size, thickness
-        )
-
-        east = "O" if language.lower() == "de" else "E"
-
-        west_label = east if swap else "W"
-        east_label = "W" if swap else east
-
-        def draw(label, position):
-
-            (tw, th), baseline = cv2.getTextSize(
-                label,
-                font,
-                font_scale,
-                thickness
-            )
-
-            if position == "north":
-                x = (width - tw) // 2
-                y = offset + th
-
-            elif position == "south":
-                x = (width - tw) // 2
-                y = height - offset - baseline
-
-            elif position == "west":
-                x = offset
-                y = (height + th) // 2
-
-            else:
-                x = width - offset - tw
-                y = (height + th) // 2
-
-            if image.dtype == np.uint8:
-
-                cv2.putText(
-                    image,
-                    label,
-                    (int(x), int(y)),
-                    font,
-                    font_scale,
-                    color,
-                    thickness,
-                    cv2.LINE_AA
-                )
-
-            elif image.dtype == np.uint16:
-
-                # OpenCV antialiased text requires an 8-bit image.
-                # Render a local alpha mask and blend into 16-bit data.
-
-                padding = thickness + 3
-
-                x0 = max(0, int(x) - padding)
-                y0 = max(0, int(y) - th - padding)
-
-                x1 = min(width, int(x) + tw + padding)
-                y1 = min(height, int(y) + baseline + padding)
-
-                if x1 <= x0 or y1 <= y0:
-                    return
-
-                alpha_mask = np.zeros(
-                    (y1 - y0, x1 - x0),
-                    dtype=np.uint8
-                )
-
-                cv2.putText(
-                    alpha_mask,
-                    label,
-                    (int(x) - x0, int(y) - y0),
-                    font,
-                    font_scale,
-                    255,
-                    thickness,
-                    cv2.LINE_AA
-                )
-
-                alpha = (
-                    alpha_mask.astype(np.float32) / 255.0
-                )
-
-                roi = image[y0:y1, x0:x1]
-
-                if roi.ndim == 3:
-                    alpha = alpha[..., None]
-
-                foreground = np.asarray(
-                    color, dtype=np.float32
-                )
-
-                blended = (
-                    roi.astype(np.float32) * (1.0 - alpha)
-                    + foreground * alpha
-                )
-
-                roi[:] = np.clip(
-                    np.rint(blended), 0, 65535
-                ).astype(np.uint16)
-
-            else:
-
-                cv2.putText(
-                    image,
-                    label,
-                    (int(x), int(y)),
-                    font,
-                    font_scale,
-                    color,
-                    thickness,
-                    cv2.LINE_8
-                )
-
-        draw("N", "north")
-        draw("S", "south")
-        draw(west_label, "west")
-        draw(east_label, "east")
+            fill = bgr
+        image[mask != 0] = fill
+        self._mask_border = (bgr, (center_x, center_y, radius))
 
         return image
+
 
     def record_performance(self, sample):
 
@@ -783,7 +631,6 @@ class ALLSKYROTATE(ALLSKYMODULEBASE):
                         "total_ms",
                         "rotation_ms",
                         "mask_ms",
-                        "compass_ms",
                         "preview_ms",
                         "geometry_ms",
                         "overhead_ms"
@@ -803,7 +650,7 @@ class ALLSKYROTATE(ALLSKYMODULEBASE):
                         }
 
                     payload = {
-                        "version": "v1.0.0-dev.3",
+                        "version": "v1.0.0-dev.4",
                         "flow": flow,
                         "updated": time.time(),
                         "samples": len(history),
@@ -1015,10 +862,6 @@ class ALLSKYROTATE(ALLSKYMODULEBASE):
                 "mask_enabled", 0, int
             ) == 1
 
-            compass_enabled = self.get_param(
-                "compass_enabled", 0, int
-            ) == 1
-
             image = allsky_shared.image
 
             if image is None:
@@ -1090,7 +933,6 @@ class ALLSKYROTATE(ALLSKYMODULEBASE):
 
             rotation_ms = 0.0
             mask_ms = 0.0
-            compass_ms = 0.0
 
             effective_method = "none"
 
@@ -1191,20 +1033,6 @@ class ALLSKYROTATE(ALLSKYMODULEBASE):
                     time.perf_counter() - step
                 ) * 1000
 
-            # Compass timing.
-
-            if compass_enabled:
-
-                step = time.perf_counter()
-
-                rotated = self.apply_compass_overlay(
-                    rotated
-                )
-
-                compass_ms = (
-                    time.perf_counter() - step
-                ) * 1000
-
             allsky_shared.image = rotated
 
             applied_angle = ((angle + 180) % 360) - 180
@@ -1244,7 +1072,6 @@ class ALLSKYROTATE(ALLSKYMODULEBASE):
                 total_ms
                 - rotation_ms
                 - mask_ms
-                - compass_ms
                 - preview_ms
                 - geometry_ms
             )
@@ -1261,8 +1088,7 @@ class ALLSKYROTATE(ALLSKYMODULEBASE):
                 translation_x,
                 translation_y,
                 interpolation,
-                mask_enabled,
-                compass_enabled
+                mask_enabled
             ]
 
             if mask_enabled:
@@ -1275,25 +1101,6 @@ class ALLSKYROTATE(ALLSKYMODULEBASE):
                     ),
                     self.get_param(
                         "mask_offset_y", 0, int
-                    )
-                ])
-
-            if compass_enabled:
-                signature.extend([
-                    self.get_param(
-                        "compass_size", 105, int
-                    ),
-                    self.get_param(
-                        "compass_offset", 24, int
-                    ),
-                    self.get_param(
-                        "compass_color", "#FF3333", str
-                    ),
-                    self.get_param(
-                        "compass_language", "de", str
-                    ),
-                    self.get_param(
-                        "swap_ew", 0, int
                     )
                 ])
 
@@ -1314,11 +1121,9 @@ class ALLSKYROTATE(ALLSKYMODULEBASE):
                 "interpolation": interpolation,
                 "effective_method": effective_method,
                 "mask_enabled": mask_enabled,
-                "compass_enabled": compass_enabled,
                 "total_ms": round(total_ms, 3),
                 "rotation_ms": round(rotation_ms, 3),
                 "mask_ms": round(mask_ms, 3),
-                "compass_ms": round(compass_ms, 3),
                 "preview_ms": round(preview_ms, 3),
                 "geometry_ms": round(geometry_ms, 3),
                 "overhead_ms": round(overhead_ms, 3),
@@ -1329,12 +1134,15 @@ class ALLSKYROTATE(ALLSKYMODULEBASE):
                 (angle + 180) % 360
             ) - 180
 
+            if mask_enabled:
+                bgr, geometry = self._mask_border
+                allsky_shared._rotate_mask_for_border = (weakref.ref(rotated), self.event, bgr, geometry)
+
             return (
                 f"Rotation: {display_angle:.2f} degrees | "
                 f"Mode: {effective_mode} | "
                 f"Method: {effective_method} | "
                 f"Mask: {'ON' if mask_enabled else 'OFF'} | "
-                f"Compass: {'ON' if compass_enabled else 'OFF'} | "
                 f"Processing: {total_ms:.1f} ms"
             )
 
@@ -1353,6 +1161,7 @@ class ALLSKYROTATE(ALLSKYMODULEBASE):
 
 
 def rotate(params, event):
+    allsky_shared._rotate_mask_for_border = None
     module = ALLSKYROTATE(params, event)
     return module.run()
 
