@@ -21,7 +21,7 @@ class ALLSKYROTATE(ALLSKYMODULEBASE):
         "name": "Rotate Image",
         "description": "Interactive image rotation, circular mask, a preview compass guide, dynamic camera resolution, selectable interpolation and performance statistics.",
         "module": "allsky_rotate",
-        "docs": "docs/allsky_modules/extra/rotate_image.html?v=1.0.0-dev.5-guide-3",
+        "docs": "docs/allsky_modules/extra/rotate_image.html?v=1.0.0-dev.5-guide-6",
         "version": "v1.0.0-dev.5",
         "centersettings": "false",
         "testable": "false",
@@ -201,177 +201,228 @@ class ALLSKYROTATE(ALLSKYMODULEBASE):
             }
         },
         "changelog": {
-            "v1.0.0-dev.3": [
+            "v1.0.0-dev.1": [
                 {
                     "author": "ThomasFruth-png",
-                    "changes": "Added native Extra Data publication for the latest successful rotation and translation."
+                    "authorurl": "https://github.com/ThomasFruth-png",
+                    "changes": "Initial development release for AllskyTeam."
                 },
                 {
                     "author": "ThomasFruth-png",
-                    "changes": "Reduced storage writes through change detection and a 300-second refresh interval."
+                    "authorurl": "https://github.com/ThomasFruth-png",
+                    "changes": "Interactive live preview with manual image rotation."
+                },
+                {
+                    "author": "ThomasFruth-png",
+                    "authorurl": "https://github.com/ThomasFruth-png",
+                    "changes": "Optional calibrated rotation around the optical center."
+                },
+                {
+                    "author": "ThomasFruth-png",
+                    "authorurl": "https://github.com/ThomasFruth-png",
+                    "changes": "Automatic fallback to manual rotation when calibration is unavailable or invalid."
+                },
+                {
+                    "author": "ThomasFruth-png",
+                    "authorurl": "https://github.com/ThomasFruth-png",
+                    "changes": "Automatic camera resolution detection, camera presets and custom resolutions."
+                },
+                {
+                    "author": "ThomasFruth-png",
+                    "authorurl": "https://github.com/ThomasFruth-png",
+                    "changes": "Support for square and rectangular image formats."
+                },
+                {
+                    "author": "ThomasFruth-png",
+                    "authorurl": "https://github.com/ThomasFruth-png",
+                    "changes": "Adjustable circular mask with independent horizontal and vertical offsets."
+                },
+                {
+                    "author": "ThomasFruth-png",
+                    "authorurl": "https://github.com/ThomasFruth-png",
+                    "changes": "Customizable compass overlay with English and German direction labels."
+                },
+                {
+                    "author": "ThomasFruth-png",
+                    "authorurl": "https://github.com/ThomasFruth-png",
+                    "changes": "Support for 8-bit and 16-bit monochrome and color images."
+                },
+                {
+                    "author": "ThomasFruth-png",
+                    "authorurl": "https://github.com/ThomasFruth-png",
+                    "changes": "Anti-aliased compass rendering for 16-bit images."
+                },
+                {
+                    "author": "ThomasFruth-png",
+                    "authorurl": "https://github.com/ThomasFruth-png",
+                    "changes": "Selectable nearest-neighbor, linear, cubic and Lanczos interpolation."
+                },
+                {
+                    "author": "ThomasFruth-png",
+                    "authorurl": "https://github.com/ThomasFruth-png",
+                    "changes": "Independent RAM-based daytime and nighttime performance statistics."
+                },
+                {
+                    "author": "ThomasFruth-png",
+                    "authorurl": "https://github.com/ThomasFruth-png",
+                    "changes": "Import settings from the opposite enabled flow."
+                },
+                {
+                    "author": "ThomasFruth-png",
+                    "authorurl": "https://github.com/ThomasFruth-png",
+                    "changes": "Native Allsky light and dark theme support."
+                },
+                {
+                    "author": "ThomasFruth-png",
+                    "authorurl": "https://github.com/ThomasFruth-png",
+                    "changes": "Integrated Allsky documentation."
+                },
+                {
+                    "author": "ThomasFruth-png",
+                    "authorurl": "https://github.com/ThomasFruth-png",
+                    "changes": "Rotation angle and center published for downstream modules."
+                },
+                {
+                    "author": "ThomasFruth-png",
+                    "authorurl": "https://github.com/ThomasFruth-png",
+                    "changes": "Safe cleanup of generated files."
+                },
+                {
+                    "author": "ThomasFruth-png",
+                    "authorurl": "https://github.com/ThomasFruth-png",
+                    "changes": "Automated regression suite with 84 passing test groups."
                 }
             ],
             "v1.0.0-dev.2": [
                 {
                     "author": "ThomasFruth-png",
+                    "authorurl": "https://github.com/ThomasFruth-png",
                     "changes": "Clarified the two-step saving process in the WebUI, README and module documentation using the native Allsky button labels."
                 },
                 {
                     "author": "ThomasFruth-png",
+                    "authorurl": "https://github.com/ThomasFruth-png",
                     "changes": "Added native Variables tab support without additional persistent data writes."
                 },
                 {
                     "author": "ThomasFruth-png",
+                    "authorurl": "https://github.com/ThomasFruth-png",
                     "changes": "Added optional calibrated image centering using a single affine transformation."
                 },
                 {
                     "author": "ThomasFruth-png",
+                    "authorurl": "https://github.com/ThomasFruth-png",
                     "changes": "Published horizontal and vertical translation variables for downstream coordinate transformations."
                 }
             ],
-            "v1.0.0-dev.1": [
+            "v1.0.0-dev.3": [
                 {
                     "author": "ThomasFruth-png",
-                    "changes": "Initial development release for AllskyTeam."
+                    "authorurl": "https://github.com/ThomasFruth-png",
+                    "changes": "Added native Extra Data publication for the latest successful rotation and translation."
                 },
                 {
                     "author": "ThomasFruth-png",
-                    "changes": "Interactive live preview with manual image rotation."
-                },
-                {
-                    "author": "ThomasFruth-png",
-                    "changes": "Optional calibrated rotation around the optical center."
-                },
-                {
-                    "author": "ThomasFruth-png",
-                    "changes": "Automatic fallback to manual rotation when calibration is unavailable or invalid."
-                },
-                {
-                    "author": "ThomasFruth-png",
-                    "changes": "Automatic camera resolution detection, camera presets and custom resolutions."
-                },
-                {
-                    "author": "ThomasFruth-png",
-                    "changes": "Support for square and rectangular image formats."
-                },
-                {
-                    "author": "ThomasFruth-png",
-                    "changes": "Adjustable circular mask with independent horizontal and vertical offsets."
-                },
-                {
-                    "author": "ThomasFruth-png",
-                    "changes": "Customizable compass overlay with English and German direction labels."
-                },
-                {
-                    "author": "ThomasFruth-png",
-                    "changes": "Support for 8-bit and 16-bit monochrome and color images."
-                },
-                {
-                    "author": "ThomasFruth-png",
-                    "changes": "Anti-aliased compass rendering for 16-bit images."
-                },
-                {
-                    "author": "ThomasFruth-png",
-                    "changes": "Selectable nearest-neighbor, linear, cubic and Lanczos interpolation."
-                },
-                {
-                    "author": "ThomasFruth-png",
-                    "changes": "Independent RAM-based daytime and nighttime performance statistics."
-                },
-                {
-                    "author": "ThomasFruth-png",
-                    "changes": "Import settings from the opposite enabled flow."
-                },
-                {
-                    "author": "ThomasFruth-png",
-                    "changes": "Native Allsky light and dark theme support."
-                },
-                {
-                    "author": "ThomasFruth-png",
-                    "changes": "Integrated Allsky documentation."
-                },
-                {
-                    "author": "ThomasFruth-png",
-                    "changes": "Rotation angle and center published for downstream modules."
-                },
-                {
-                    "author": "ThomasFruth-png",
-                    "changes": "Safe cleanup of generated files."
-                },
-                {
-                    "author": "ThomasFruth-png",
-                    "changes": "Automated regression suite with 84 passing test groups."
+                    "authorurl": "https://github.com/ThomasFruth-png",
+                    "changes": "Reduced storage writes through change detection and a 300-second refresh interval."
                 }
             ],
             "v1.0.0-dev.4": [
                 {
                     "author": "ThomasFruth-png",
+                    "authorurl": "https://github.com/ThomasFruth-png",
                     "changes": "Fixed the settings dialog layout at narrow widths and browser zoom levels. Live Preview and Rotation stack when space is limited and align side by side on wider screens. The North Alignment dialog reserves space for the photo while it loads, so the window no longer jumps."
                 },
                 {
                     "author": "ThomasFruth-png",
+                    "authorurl": "https://github.com/ThomasFruth-png",
                     "changes": "Added the North Alignment wizard with archive photo preview, actual capture dates across midnight, and integrated fisheye plate solving. Successful solves are saved only after confirmation. A successful real solve selects North Up in the current draft. Saving the new calibration or choosing Keep Current Calibration preserves that selection; cancelling with Esc restores the previous mode."
                 },
                 {
                     "author": "ThomasFruth-png",
+                    "authorurl": "https://github.com/ThomasFruth-png",
                     "changes": "Added Calibration History with dated entries, restore confirmation and deduplicated backups."
                 },
                 {
                     "author": "ThomasFruth-png",
+                    "authorurl": "https://github.com/ThomasFruth-png",
                     "changes": "Added Detect Image Circle with a +5 px default edge margin, a red preview outline on success, adjustable offsets and a separate Use Suggested Mask step. The outline starts off and turns on when the diameter is changed manually. Preview Mask starts on when Circular Mask is enabled and can be toggled for comparison. Detect Image Circle enables the mask in the draft and restores its previous state if detection fails or the suggestion is discarded."
                 },
                 {
                     "author": "ThomasFruth-png",
+                    "authorurl": "https://github.com/ThomasFruth-png",
                     "changes": "Added configurable mask colour and support for matching it in compatible Add Border to Image versions."
                 },
                 {
                     "author": "ThomasFruth-png",
+                    "authorurl": "https://github.com/ThomasFruth-png",
                     "changes": "Kept the compass as a multilingual preview guide only. Removed saved compass rendering, turned preview guides off when reopening the dialog, and clarified that Show Outline never appears in saved images."
                 },
                 {
                     "author": "ThomasFruth-png",
+                    "authorurl": "https://github.com/ThomasFruth-png",
                     "changes": "Processing Performance now follows the active Daytime or Nighttime capture by default, with manual selection still available for comparison."
                 },
                 {
                     "author": "ThomasFruth-png",
+                    "authorurl": "https://github.com/ThomasFruth-png",
                     "changes": "Marked calibrated centering as Advanced. It remains off by default. Added a compatibility warning for downstream modules that do not account for AS_ROTATETX and AS_ROTATETY."
                 },
                 {
                     "author": "ThomasFruth-png",
+                    "authorurl": "https://github.com/ThomasFruth-png",
                     "changes": "Updated the English user guide for the new layout, archive calibration, circular mask and performance controls. Documented the stable photo area during loading, the Day/Night import save steps, and the difference between native Extra Data and current-frame variables."
                 }
             ],
             "v1.0.0-dev.5": [
                 {
                     "author": "ThomasFruth-png",
+                    "authorurl": "https://github.com/ThomasFruth-png",
+                    "changes": "Added English video guides for North Up, Circular Mask and Flow Settings Import to the User Guide, with Watch guide buttons in the corresponding Rotate Image panels."
+                },
+                {
+                    "author": "ThomasFruth-png",
+                    "authorurl": "https://github.com/ThomasFruth-png",
+                    "changes": "Made the North Alignment result more compact, with a green North found status, visible confirmation buttons, a Change photo action, and clearer instructions for saving North Up."
+                },
+                {
+                    "author": "ThomasFruth-png",
+                    "authorurl": "https://github.com/ThomasFruth-png",
                     "changes": "Live Preview shows when the displayed picture was last updated. Before a picture is available, the preview shows Waiting for picture."
                 },
                 {
                     "author": "ThomasFruth-png",
+                    "authorurl": "https://github.com/ThomasFruth-png",
                     "changes": "The Package Manager now installs the Rotate Image archive helper and English User Guide. Photos and previews use the standard Allsky archive and work without the solver; Find North reports missing requirements separately and works without credentials on a direct local connection when Allsky login is off. The Variables table now wraps text within the settings dialog at narrow widths."
                 },
                 {
                     "author": "ThomasFruth-png",
+                    "authorurl": "https://github.com/ThomasFruth-png",
                     "changes": "Starting Detect Image Circle enables the mask in the draft; failed or discarded detection restores the previous switch state."
                 },
                 {
                     "author": "ThomasFruth-png",
+                    "authorurl": "https://github.com/ThomasFruth-png",
                     "changes": "Added an Archive filter that uses the configured JPEG or PNG filename in Auto. Search for part of a different name without typing the extension. No matches preserve the current photo selection; Use Auto resets the filter."
                 },
                 {
                     "author": "ThomasFruth-png",
+                    "authorurl": "https://github.com/ThomasFruth-png",
                     "changes": "Made Archive filter a visible button with an Auto or Custom indicator. Opening it does not resize the calibration dialog or shift the photo preview."
                 },
                 {
                     "author": "ThomasFruth-png",
+                    "authorurl": "https://github.com/ThomasFruth-png",
                     "changes": "Added Choose photo from PC for JPEG or PNG files up to 16 MB. The original capture time is taken from the filename when recognised or entered in Pi local time. Photos are sent only on Find North and are not added to the archive. Dismissing the file picker leaves calibration setup open."
                 },
                 {
                     "author": "ThomasFruth-png",
+                    "authorurl": "https://github.com/ThomasFruth-png",
                     "changes": "Kept the pending Circular Mask fill aligned with its red outline when switching between Manual Rotation and North Up. Center Mask and manual offsets dismiss the pending proposal."
                 },
                 {
                     "author": "ThomasFruth-png",
+                    "authorurl": "https://github.com/ThomasFruth-png",
                     "changes": "Updated the English guide with archive search, PC photo requirements and the unchanged save-confirmation workflow."
                 }
             ]

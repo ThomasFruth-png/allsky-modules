@@ -484,11 +484,26 @@
     }
 }
 
-#rot-cal-dialog { width:min(820px,96vw); height:min(660px,90vh); max-height:90vh; overflow:auto;
+#rot-cal-dialog { width:min(820px,96vw); height:min(610px,calc(100dvh - 24px)); max-height:calc(100dvh - 24px); overflow:auto;
  border:1px solid var(--rot-border); border-radius:10px; padding:16px;
  background:var(--rot-panel); color:var(--rot-text); }
 #rot-history-dialog::backdrop, #rot-cal-dialog::backdrop { background:rgba(0,0,0,.68); }
 #rot-cal-dialog { box-sizing:border-box; scrollbar-gutter:stable; }
+#rot-cal-dialog #rot-cal-title { margin:0 0 6px; }
+#rot-cal-dialog #rot-cal-intro { margin-bottom:9px; }
+#rot-cal-dialog #rot-cal-intro p { margin:0; }
+#rot-cal-dialog #rot-cal-source-controls .rot-note { margin:2px 0 6px; }
+#rot-cal-dialog #rot-cal-source-controls p { font-size:12px; line-height:1.35; }
+#rot-cal-dialog #rot-cal-source-controls select { margin:2px 0 4px; }
+#rot-cal-dialog #rot-cal-source-controls label { margin-bottom:4px; }
+#rot-cal-dialog:not(:has(#rot-cal-result:not([hidden]))) #rot-cal-message { min-height:0; margin-bottom:4px; }
+#rot-cal-dialog:not(:has(#rot-cal-result:not([hidden]))) .rot-cal-photo { max-height:min(480px,42dvh); }
+@media(max-height:680px) and (min-width:681px) {
+    #rot-cal-dialog { padding:12px; }
+    #rot-cal-dialog .rot-cal-footer { margin-top:3px; }
+    #rot-cal-dialog:not(:has(#rot-cal-result:not([hidden]))) .rot-cal-photo { max-height:38dvh; }
+}
+#rot-cal-dialog:has(#rot-cal-upload-info:not([hidden])) { height:min(660px,calc(100dvh - 24px)); }
 #rot-cal-dialog .rot-cal-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
 #rot-cal-dialog .rot-cal-photo { position:relative; width:100%; aspect-ratio:1/1; max-height:54vh;
     overflow:hidden; background:var(--rot-canvas, #111827); border:1px solid var(--rot-border); border-radius:6px; }
@@ -498,6 +513,40 @@
 #rot-cal-dialog .rot-cal-photo p:empty { display:none; }
 #rot-cal-dialog #rot-cal-message { min-height:2.8em; }
 #rot-cal-dialog select { margin:6px 0; }
+#rot-cal-review-back[hidden], #rot-cal-overwrite[hidden], #rot-cal-demo-notice[hidden],
+#rot-cal-flow-hint[hidden] { display:none !important; }
+#rot-cal-dialog:has(#rot-cal-result:not([hidden])) :is(#rot-cal-intro,#rot-cal-source-controls) { display:none; }
+#rot-cal-dialog:has(#rot-cal-result:not([hidden])) #rot-cal-title { margin-bottom:12px; }
+#rot-cal-dialog:has(#rot-cal-result:not([hidden])) #rot-cal-message { min-height:0; margin-bottom:8px; }
+#rot-cal-dialog:has(#rot-cal-result:not([hidden])) .rot-cal-photo { max-height:min(480px,calc(90vh - 135px)); }
+#rot-cal-success { display:flex; flex-direction:column; justify-content:center; gap:7px;
+    min-height:110px; padding:16px 18px; margin:0 0 12px; border:1px solid #3b8c5c;
+    border-radius:7px; background:#174630; color:#e5fff0; }
+#rot-cal-success[hidden] { display:none !important; }
+#rot-cal-success-heading { display:block; font-size:20px; line-height:1.2; }
+#rot-root #rot-cal-success #rot-cal-result { color:inherit; margin:0; font-size:13px; }
+@media(max-width:680px){
+    #rot-cal-success { min-height:0; padding:11px 12px; gap:4px; }
+    #rot-cal-success-heading { font-size:17px; }
+}
+#rot-cal-overwrite { padding:9px 11px; margin:9px 0 0; font-size:12px; }
+#rot-cal-overwrite > p { margin:4px 0 0; color:inherit; }
+#rot-cal-dialog .rot-cal-footer { display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end; margin-top:12px; }
+#rot-cal-dialog #rot-cal-package-manager { margin-inline-end:auto; max-width:100%; white-space:normal; }
+#rot-cal-dialog #rot-cal-package-manager[hidden],
+#rot-cal-dialog:has(#rot-cal-result:not([hidden])) #rot-cal-package-manager { display:none !important; }
+#rot-cal-dialog #rot-cal-package-manager:disabled { background:#6b7280; border-color:#6b7280; color:#fff; opacity:1; cursor:not-allowed; }
+@media(max-height:650px) and (min-width:681px) {
+    #rot-cal-dialog .rot-cal-footer { margin-top:6px; }
+    #rot-cal-dialog #rot-cal-intro { margin-bottom:5px; }
+    #rot-cal-dialog .rot-cal-photo { max-height:36dvh; }
+}
+
+@media(max-width:680px){
+    #rot-cal-dialog:has(#rot-cal-result:not([hidden])) .rot-cal-review-column { order:1; }
+    #rot-cal-dialog:has(#rot-cal-result:not([hidden])) .rot-cal-photo { max-height:min(220px,32vh); }
+    #rot-cal-dialog .rot-cal-footer { position:sticky; bottom:0; z-index:1; padding:6px 0; background:var(--rot-panel); }
+}
 #rot-cal-source-caption { overflow-wrap:anywhere; }
 #rot-cal-dialog #rot-cal-use-archive[hidden], #rot-cal-dialog #rot-cal-upload-file[hidden], #rot-cal-dialog #rot-cal-upload-info[hidden] { display:none !important; }
 @media(max-width:680px){#rot-cal-dialog .rot-cal-grid{grid-template-columns:minmax(0,1fr);}}
@@ -613,6 +662,37 @@
     background: #a53438; border-color: #8d282c; color: #fff;
 }
 #rot-root [data-north-state]:focus-visible { outline: 2px solid var(--rot-blue); outline-offset: 2px; }
+
+/* Match tutorial links to their adjacent action without changing the controls. */
+#rot-root .rot-guide-pair {
+    display:inline-grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    align-items:stretch;
+    gap:6px;
+    max-width:100%;
+    min-width:0;
+    vertical-align:middle;
+}
+#rot-root .rot-guide-pair > .btn {
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:5px;
+    white-space:normal;
+    margin:0;
+    min-width:0;
+}
+#rot-root .rot-guide-pair > .rot-guide-link {
+    color:var(--bs3-link-color,#70b8ec);
+    border-color:currentColor;
+    border-radius:4px;
+    font-weight:600;
+    text-decoration:none;
+}
+#rot-root .rot-guide-link:focus-visible {
+    outline:2px solid currentColor;
+    outline-offset:2px;
+}
 </style>
 
 <div id="rot-root">
@@ -837,7 +917,10 @@
         </p>
 
         <div class="rot-actions rot-calibration-actions">
-            <button id="rot-cal-open" type="button" class="btn btn-success" data-north-state="ready" aria-haspopup="dialog">Set Up North Alignment…</button>
+            <span class="rot-guide-pair">
+<button id="rot-cal-open" type="button" class="btn btn-success" data-north-state="ready" aria-haspopup="dialog">Set Up North Alignment…</button>
+            <a id="rot-video-north-up" href="/docs/allsky_modules/extra/rotate_image.html?v=1.0.0-dev.5-videos-2#north-up-video" target="_blank" rel="noopener noreferrer" aria-label="Watch North Up video guide (opens in a new tab)" class="btn btn-default rot-guide-link"><i class="fa-solid fa-circle-play" aria-hidden="true"></i> Watch guide</a>
+</span>
             <button id="rot-history-open" type="button" class="btn btn-default">Calibration History…</button>
         </div>
 
@@ -900,7 +983,10 @@
 
                 <div class="rot-mask-wide-row">
                     <div class="rot-mask-tool-group">
-                        <button id="rot-mask-detect" type="button" class="btn btn-success" data-detect-state="ready" aria-busy="false" aria-describedby="rot-mask-edge-help">Detect Image Circle</button>
+                        <span class="rot-guide-pair">
+<button id="rot-mask-detect" type="button" class="btn btn-success" data-detect-state="ready" aria-busy="false" aria-describedby="rot-mask-edge-help">Detect Image Circle</button>
+            <a id="rot-video-circular-mask" href="/docs/allsky_modules/extra/rotate_image.html?v=1.0.0-dev.5-videos-2#circular-mask-video" target="_blank" rel="noopener noreferrer" aria-label="Watch Circular Mask video guide (opens in a new tab)" class="btn btn-default rot-guide-link"><i class="fa-solid fa-circle-play" aria-hidden="true"></i> Watch guide</a>
+</span>
                         <div class="rot-mask-edge-field">
                             <label for="rot-mask-edge-offset">Edge Offset (px)</label>
                             <input id="rot-mask-edge-offset" type="number" min="-200" max="200" step="1" value="5"
@@ -978,22 +1064,20 @@
         </div>
         <div class="rot-actions">
             <button type="button" id="rot-history-close" class="btn btn-default">Close</button>
+            <button type="button" id="rot-history-delete" class="btn btn-danger" hidden disabled>Delete Backup…</button>
             <button type="button" id="rot-history-restore" class="btn btn-primary" disabled>Restore Selected Calibration</button>
         </div>
     </dialog>
     <dialog id="rot-cal-dialog" aria-labelledby="rot-cal-title">
         <h3 id="rot-cal-title">Align North Using Stars</h3>
-        <p>The fisheye calibration matches stars in one photo to a star catalog.
-            It finds true north and where the lens is centered in the image.
-            It does not move the camera or mirror the image.</p>
-        <p class="alert alert-info" style="margin:10px 0;">
-            <strong>Clear night sky required.</strong> Use a photo with many clearly visible stars.
-            If clouds or fog hide the stars, wait for a clear night or pick an older clear photo
-            from the same camera setup.
-        </p>
+        <div id="rot-cal-intro">
+            <p><strong>Clear night sky required.</strong> Rotate Image matches visible stars to find true north and the lens center. It does not move or mirror the camera.</p>
+        </div>
         <div class="rot-cal-grid">
-            <section>
-                <label for="rot-cal-frame">1. Choose a clear night photo</label>
+            <section class="rot-cal-review-column">
+                <div id="rot-cal-source-controls">
+                <label for="rot-cal-frame">1. Choose an unrotated night photo</label>
+                <p class="rot-note">Live Preview is temporarily at Manual 0°. Previously rotated archive photos stay rotated.</p>
                 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:8px;">
                     <div><label for="rot-cal-day">Capture Date</label><select id="rot-cal-day" class="form-control" disabled></select></div>
                     <div><label for="rot-cal-hour">Hour</label><select id="rot-cal-hour" class="form-control" disabled></select></div>
@@ -1028,11 +1112,19 @@
                     <input type="checkbox" id="rot-cal-confirm">
                     This photo has visible stars and no rotation, mask, or overlays.
                 </label>
-                <p>Use a photo from this camera at its current resolution, before any crop or border.
-                    You do not need to turn on meteor detection.</p>
+                <p>Use the original resolution before cropping or adding a border. Meteor detection does not need to be enabled.</p>
                 <button type="button" id="rot-cal-run" class="btn btn-default" data-north-state="ready" aria-busy="false" disabled>2. Find North</button>
+                </div>
+                <div id="rot-cal-success" role="status" hidden>
+                    <strong id="rot-cal-success-heading"></strong>
+                    <p id="rot-cal-result" hidden></p>
+                </div>
                 <p id="rot-cal-message" role="status" aria-live="polite" style="margin-top:8px;"></p>
-                <p id="rot-cal-result" hidden></p>
+                <div id="rot-cal-overwrite" class="alert alert-warning" hidden>
+                    <strong>Before saving</strong>
+                    <p id="rot-cal-demo-notice" hidden>This demo used an artificial star field and cannot be saved.</p>
+                    <p id="rot-cal-flow-hint"><strong>Save Calibration</strong> replaces the current result and keeps a backup. <strong>Keep Current Calibration</strong> leaves it untouched. Both keep <strong>North Up</strong> selected in the draft. To keep North Up active, click <strong>Save</strong> in the module, then <strong>Save Configuration</strong> in the Allsky Module Manager.</p>
+                </div>
                 <p id="rot-cal-credit" hidden style="font-size:12px;margin:6px 0 0;">
                     Automatic north alignment in Rotate Image came from an idea by <a href="https://github.com/EricClaeys" target="_blank" rel="noopener noreferrer" style="display:inline-block;white-space:nowrap">Eric Claeys</a>: integrate the fisheye plate solver developed by <a href="https://github.com/benhartwich" target="_blank" rel="noopener noreferrer" style="display:inline-block;white-space:nowrap">Benjamin Hartwich</a>. Thanks to both of you for working with me on this and helping test it!
                 </p>
@@ -1048,18 +1140,30 @@
                 </figure>
             </section>
         </div>
-        <div id="rot-cal-overwrite" class="alert alert-warning" style="margin-top:12px;" hidden>
-            <strong>Stars matched. Check the preview.</strong>
-            <p id="rot-cal-demo-notice" hidden><strong>Demo only.</strong> The solver used an artificial star field. This result cannot be applied.</p>
-            <p>Saving a real result replaces the current fisheye calibration and backs up the old one.
-                Other Rotator settings stay unchanged.</p>
-            <p id="rot-cal-flow-hint">A successful real solve selects <strong>North Up (from stars)</strong> in this draft.
-                Choose <strong>Save Calibration</strong> to use the new result, or
-                <strong>Keep Current Calibration</strong> to use the existing calibration without replacing it.
-                Either choice keeps <strong>North Up</strong> selected in the draft. Click <strong>Save</strong>
-                in the module and <strong>Save Configuration</strong> in Module Manager to keep the mode.</p>
-        </div>
-        <div class="rot-actions" style="margin-top:12px;">
+        <div class="rot-cal-footer">
+            <button id="rot-cal-package-manager" type="button" class="btn btn-danger" hidden onclick="var $=window.jQuery;
+var manager=document.getElementById(&#x27;module-installer-manager&#x27;);
+var settings=this.closest(&#x27;#module-settings-dialog&#x27;);
+var installer=document.getElementById(&#x27;module-installer-dialog&#x27;);
+var tab=installer &amp;&amp; installer.querySelector(&#x27;[aria-controls=module-installer-tab]&#x27;);
+var search=document.getElementById(&#x27;module-installer-search&#x27;);
+var mode=document.getElementById(&#x27;module-installer-filter&#x27;);
+if(!$ || !$.fn.modal || !$.fn.tab || !manager || !settings || !tab || !search || !mode){
+    document.getElementById(&#x27;rot-cal-message&#x27;).textContent=&#x27;Open the Allsky Package Manager and search for Meteor Detection (temporal).&#x27;;
+    return;
+}
+if(!window.confirm(&#x27;Open the Allsky Package Manager? Unsaved Rotate Image settings will be discarded.&#x27;))return;
+document.getElementById(&#x27;rot-cal-cancel&#x27;).click();
+$(settings).one(&#x27;hidden.bs.modal&#x27;,function(){
+    $(mode).val(&#x27;all&#x27;);
+    $(search).val(&#x27;Meteor Detection (temporal)&#x27;);
+    manager.click();
+    $(tab).tab(&#x27;show&#x27;);
+    $(mode).trigger(&#x27;change&#x27;);
+    $(search).trigger(&#x27;input&#x27;);
+});
+$(settings).modal(&#x27;hide&#x27;);">Find Meteor Detection in Package Manager</button>
+            <button type="button" id="rot-cal-review-back" class="btn btn-default" hidden>Change photo</button>
             <button type="button" id="rot-cal-cancel" class="btn btn-default">Cancel</button>
             <button type="button" id="rot-cal-apply" class="btn btn-primary" disabled>3. Save Calibration</button>
         </div>
@@ -1998,7 +2102,7 @@ function refineOpticalCircle(gray,w,h,seed){
                 flowHint=get(&#x27;rot-cal-flow-hint&#x27;),
                 warning=get(&#x27;rot-cal-overwrite&#x27;), demoNotice=get(&#x27;rot-cal-demo-notice&#x27;);
             var serial=0, ticket=&#x27;&#x27;, busy=false, applying=false, demoResult=false, pcAllowed=null;
-            var sourceRequest=null, sourceTimer=null, switchedDraftMode=false, solveBlocked=&#x27;&#x27;;
+            var sourceRequest=null, sourceTimer=null, wizardStart=null, switchedDraftMode=false, solveBlocked=&#x27;&#x27;;
             var archiveName=get(&#x27;rot-cal-archive-name&#x27;), archiveSearch=get(&#x27;rot-cal-archive-search&#x27;),
                 archiveAuto=get(&#x27;rot-cal-archive-auto&#x27;), archiveMode=get(&#x27;rot-cal-archive-mode&#x27;),
                 archiveFeedback=get(&#x27;rot-cal-archive-feedback&#x27;), archiveFilter=&#x27;&#x27;;
@@ -2073,7 +2177,11 @@ function refineOpticalCircle(gray,w,h,seed){
                 run.disabled=busy || !!solveBlocked || (uploadFile ? (!uploadStamp() || !yes.checked) : (!frame.value || (!demoSelected() &amp;&amp; !yes.checked)));
                 apply.disabled=busy || !ticket;
                 cancel.disabled=applying;
+                var reviewBack=get(&#x27;rot-cal-review-back&#x27;);
+                reviewBack.hidden=!ticket &amp;&amp; !demoResult;
+                reviewBack.disabled=busy;
                 warning.hidden=!ticket &amp;&amp; !demoResult;
+                get(&#x27;rot-cal-success&#x27;).hidden=result.hidden;
                 demoNotice.hidden=!demoResult;
                 flowHint.hidden=!ticket;
                 cancel.textContent=demoResult ? &#x27;Close Demo&#x27; : (ticket ? &#x27;Keep Current Calibration&#x27; : &#x27;Cancel&#x27;);
@@ -2087,7 +2195,7 @@ function refineOpticalCircle(gray,w,h,seed){
             function restoreDraftMode(){
                 if(!switchedDraftMode)return;
                 switchedDraftMode=false;
-                root.update(&#x27;rotation_mode&#x27;,&#x27;manual&#x27;);
+                root.state.rotation_mode=&#x27;manual&#x27;;root.render();
             }
             function clear(){restoreDraftMode();resetNorth();ticket=&#x27;&#x27;;demoResult=false;warning.hidden=true;demoNotice.hidden=true;credit.hidden=true;cancel.textContent=&#x27;Cancel&#x27;;photo.hidden=true;photo.removeAttribute(&#x27;src&#x27;);result.hidden=true;}
             function finish(){busy=false;applying=false;buttons();}
@@ -2112,7 +2220,7 @@ function refineOpticalCircle(gray,w,h,seed){
             (function(){
                 var open=get(&#x27;rot-history-open&#x27;), dialog=get(&#x27;rot-history-dialog&#x27;), choices=get(&#x27;rot-history-versions&#x27;),
                     detail=get(&#x27;rot-history-detail&#x27;), status=get(&#x27;rot-history-msg&#x27;), closeButton=get(&#x27;rot-history-close&#x27;),
-                    save=get(&#x27;rot-history-restore&#x27;), confirmPanel=get(&#x27;rot-history-confirm-panel&#x27;), confirmRestore=get(&#x27;rot-history-confirm&#x27;);
+                    save=get(&#x27;rot-history-restore&#x27;), remove=get(&#x27;rot-history-delete&#x27;), confirmPanel=get(&#x27;rot-history-confirm-panel&#x27;), confirmRestore=get(&#x27;rot-history-confirm&#x27;);
                 var entries=[], revision=&#x27;&#x27;, epoch=0, working=false, writing=false;
                 function date(value){
                     var d=new Date(value);
@@ -2125,6 +2233,7 @@ function refineOpticalCircle(gray,w,h,seed){
                     choices.disabled=working || !entries.length;
                     confirmPanel.hidden=!v || v.current;
                     confirmRestore.disabled=working;
+                    remove.hidden=!v || v.current;remove.disabled=working || !v || v.current;
                     save.disabled=working || !v || v.current || !confirmRestore.checked;
                     closeButton.disabled=writing;
                     detail.textContent=m ? (&#x27;Rotation: &#x27;+(((m.rot_deg%360)+540)%360-180).toFixed(2)+&#x27;° · &#x27;+m.W+&#x27; × &#x27;+m.H+
@@ -2153,6 +2262,18 @@ function refineOpticalCircle(gray,w,h,seed){
                 closeButton.onclick=closeHistory;
                 choices.onchange=function(){confirmRestore.checked=false;sync();};
                 confirmRestore.onchange=sync;
+                remove.onclick=function(){
+                    var v=selected();if(remove.disabled || !v || v.current)return;
+                    var angle=(((v.metrics.rot_deg%360)+540)%360-180).toFixed(2);
+                    if(!window.confirm(&#x27;Delete this calibration backup?\n&#x27;+date(v.frame_utc || v.saved_at*1000)+&#x27; · &#x27;+angle+&#x27;°\nThe active calibration will not change. This cannot be undone.&#x27;))return;
+                    var id=++epoch;
+                    working=writing=true;sync();status.textContent=&#x27;Deleting selected backup…&#x27;;
+                    api({action:&#x27;delete-backup&#x27;,ticket:v.id,frame:revision,confirmed:&#x27;yes&#x27;}).then(function(x){
+                        if(id!==epoch)return;
+                        fill(x);status.textContent=&#x27;Backup deleted. The active calibration was not changed.&#x27;;
+                    }).catch(function(e){if(id===epoch)status.textContent=e.message;})
+                    .finally(function(){if(id===epoch){working=writing=false;sync();}});
+                };
                 save.onclick=function(){
                     if(save.disabled)return;
                     var id=++epoch, ticket=choices.value;
@@ -2220,6 +2341,12 @@ function refineOpticalCircle(gray,w,h,seed){
                     return match ? match[1]+&#x27;-&#x27;+match[2]+&#x27;-&#x27;+match[3]+&#x27; &#x27;+match[4]+&#x27;:&#x27;+match[5]+&#x27;:&#x27;+match[6] : name;
                 });
                 if(x.demo){frame.add(new Option(&#x27;Demo: synthetic star field (1280 × 960)&#x27;,&#x27;__demo__&#x27;));}
+                var packageButton=get(&#x27;rot-cal-package-manager&#x27;), solverKnown=typeof x.solver_available===&#x27;boolean&#x27;, solverReady=x.solver_available===true;
+                packageButton.hidden=!solverKnown;
+                packageButton.disabled=!solverKnown || solverReady;
+                packageButton.classList.toggle(&#x27;btn-danger&#x27;, !solverReady);
+                packageButton.classList.toggle(&#x27;btn-default&#x27;, solverReady);
+                packageButton.textContent=solverReady ? &#x27;Meteor Detection solver available&#x27; : &#x27;Find Meteor Detection in Package Manager&#x27;;
                 solveBlocked=x.solver_available===false
                     ? &#x27;Photos are available. Install a compatible Meteor Detection (temporal) package to enable Find North.&#x27;
                     : (x.calibration_allowed===false ? &#x27;Photos are available. Open Allsky directly at its local network address to use Find North.&#x27; : &#x27;&#x27;);
@@ -2230,6 +2357,7 @@ function refineOpticalCircle(gray,w,h,seed){
             }
             function loadArchive(selector){
                 var id=++serial;clear();clearUpload();hideSource();busy=true;applying=false;yes.checked=false;
+                get(&#x27;rot-cal-package-manager&#x27;).hidden=true;
                 frame.replaceChildren();sourceStatus.textContent=&#x27;Loading selected photo…&#x27;;msg.textContent=&#x27;Loading archive images…&#x27;;buttons();
                 api({action:&#x27;list&#x27;,frame:selector}).then(function(x){
                     if(id!==serial)return;
@@ -2267,6 +2395,9 @@ function refineOpticalCircle(gray,w,h,seed){
             archiveName.oninput=function(){archiveNotice(&#x27;&#x27;,false);};
             archiveName.onkeydown=function(e){if(e.key===&#x27;Enter&#x27;){e.preventDefault();searchArchive(false);}};
             start.onclick=function(){
+                if(box.open)return;
+                wizardStart={mode:root.state.rotation_mode,angle:root.state.angle};
+                root.state.rotation_mode=&#x27;manual&#x27;;root.state.angle=0;root.render();
                 archiveFilter=&#x27;&#x27;;archiveName.value=&#x27;&#x27;;archiveMode.textContent=&#x27;Auto&#x27;;archiveNotice(&#x27;&#x27;,false);
                 get(&#x27;rot-cal-archive-advanced&#x27;).open=false;
                 day.replaceChildren();hour.replaceChildren();box.showModal();loadArchive(&#x27;&#x27;);
@@ -2275,7 +2406,17 @@ function refineOpticalCircle(gray,w,h,seed){
             hour.onchange=function(){if(day.value &amp;&amp; hour.value)loadArchive(day.value+&#x27;/&#x27;+hour.value);};
             frame.onchange=function(){clear();clearUpload();yes.checked=false;selectedPhoto();buttons();};
             yes.onchange=function(){if(!yes.checked){var hadResult=!result.hidden;clear();if(hadResult)selectedPhoto();}buttons();};
-            function close(){if(applying)return; ++serial;box.close();hideSource();clear();clearUpload();start.focus();}
+            function close(keepNorth){
+                if(applying)return;
+                ++serial;box.close();hideSource();clear();clearUpload();
+                if(wizardStart){
+                    root.state.angle=wizardStart.angle;
+                    root.state.rotation_mode=wizardStart.mode;wizardStart=null;
+                    if(keepNorth===true)root.update(&#x27;rotation_mode&#x27;,&#x27;calibrated&#x27;);
+                    else root.render();
+                }
+                start.focus();
+            }
             box.addEventListener(&#x27;keydown&#x27;,function(e){
                 if(e.key===&#x27;Escape&#x27;){e.preventDefault();e.stopPropagation();close();}
             });
@@ -2283,10 +2424,15 @@ function refineOpticalCircle(gray,w,h,seed){
                 if(e.target!==box)return;
                 e.preventDefault();close();
             });
+            get(&#x27;rot-cal-review-back&#x27;).onclick=function(){
+                if(busy)return;
+                clear();yes.checked=false;selectedPhoto();buttons();
+                msg.textContent=&#x27;Choose a clear star photo and confirm before solving.&#x27;;
+                if(uploadFile)uploadButton.focus();else if(!frame.disabled)frame.focus();
+            };
             cancel.onclick=function(){
                 if(applying)return;
-                if(ticket &amp;&amp; !demoResult)switchedDraftMode=false;
-                close();
+                close(!!ticket &amp;&amp; !demoResult);
             };
             run.onclick=function(){
                 if(run.disabled)return;var id=++serial;clear();busy=true;buttons();
@@ -2297,13 +2443,15 @@ function refineOpticalCircle(gray,w,h,seed){
                     var m=x.metrics;
                     demoResult=x.demo===true;ticket=demoResult ? &#x27;&#x27; : x.ticket;hideSource();sourceCaption.textContent=&#x27;Control Image&#x27;;photo.src=x.preview;photo.hidden=false;
                     result.textContent=m.n_stars+&#x27; matched stars · &#x27;+m.rms_px+&#x27; px RMS · &#x27;+m.rms_deg+&#x27;° RMS · &#x27;+m.W+&#x27; × &#x27;+m.H;
-                    result.hidden=false;credit.hidden=false;
+                    get(&#x27;rot-cal-success-heading&#x27;).textContent=demoResult
+                        ? &#x27;Demo solve successful&#x27; : &#x27;✓ North found&#x27;;
+                    result.hidden=false;credit.hidden=false;box.scrollTop=0;
                     if(ticket &amp;&amp; root.state.rotation_mode===&#x27;manual&#x27;){
                         switchedDraftMode=true;
-                        root.update(&#x27;rotation_mode&#x27;,&#x27;calibrated&#x27;);
+                        root.state.rotation_mode=&#x27;calibrated&#x27;;root.render();
                     }
                     northState(run,&#x27;found&#x27;,demoResult?&#x27;Demo: North Found&#x27;:&#x27;North Found · Run Again&#x27;);
-                    msg.textContent=demoResult ? &#x27;Demo calibration successful. Nothing was saved.&#x27; : &#x27;Check the matched stars in the preview before saving.&#x27;;
+                    msg.textContent=demoResult ? &#x27;Demo calibration successful. Nothing was saved.&#x27; : &#x27;Check the control image. The result is not saved yet.&#x27;;
                 }).catch(function(e){if(id===serial){
                     northState(run,&#x27;failed&#x27;,&#x27;North Not Found · Retry&#x27;);
                     feedback(e);msg.textContent+=&#x27; The current calibration was not changed.&#x27;;
@@ -2325,7 +2473,7 @@ function refineOpticalCircle(gray,w,h,seed){
                     }
                     northState(start,&#x27;saved&#x27;,&#x27;North Alignment Saved · Set Up Again…&#x27;);
                     switchedDraftMode=false;
-                    applying=false;close();
+                    applying=false;close(true);
                 }).catch(function(e){if(id===serial){
                     restoreDraftMode();
                     northState(apply,&#x27;failed&#x27;,&#x27;Save Failed&#x27;);

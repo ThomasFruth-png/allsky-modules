@@ -82,7 +82,7 @@ $frame = $isUpload ? $uploadStamp : ($_POST['frame'] ?? '');
 $ticket = $_POST['ticket'] ?? '';
 $confirm = $isUpload ? ($_SERVER['HTTP_X_ALLSKY_ROTATOR_CONFIRMED'] ?? '') : ($_POST['confirmed'] ?? '');
 $archive = $_POST['archive'] ?? '';
-if (!is_string($action) || !in_array($action, ['list','preview','solve','apply','history','restore'], true)
+if (!is_string($action) || !in_array($action, ['list','preview','solve','apply','history','restore','delete-backup'], true)
     || !is_string($frame) || strlen($frame)>96
     || !is_string($ticket) || strlen($ticket)>48 || !is_string($confirm) || strlen($confirm)>3
     || !is_string($archive) || strlen($archive)>64) {

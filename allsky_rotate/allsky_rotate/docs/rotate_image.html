@@ -5111,6 +5111,16 @@
   </a>
   
 </li>
+        <li class="md-nav__item">
+  <a href="#credits" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Credits
+      
+    </span>
+  </a>
+  
+</li>
       
     </ul>
   
@@ -6739,12 +6749,19 @@ document.addEventListener("DOMContentLoaded", () => {
 <p>In the Northern Hemisphere, Polaris and the compass guide
 can help align the image with north.</p>
 <h3 id="fisheye-calibration">Fisheye Calibration<a class="headerlink" href="#fisheye-calibration" title="Permanent link">¶</a></h3>
+<figure id="north-up-video" style="margin:1rem 0 1.4rem;scroll-margin-top:5rem;max-width:720px;">
+  <figcaption style="margin:0 0 .45rem;text-align:left;"><strong>North Up video guide</strong> · 1:31 · English narration<br>Choose an unrotated reference photo, find north, and save the calibration.</figcaption>
+  <video controls playsinline preload="none" aria-label="North Up video guide" width="720" height="405" poster="rotate-image-media/north-up-final.jpg" style="display:block;width:100%;height:auto;aspect-ratio:16/9;background:#101827;border-radius:8px;">
+    <source src="rotate-image-media/north-up-final.mp4" type="video/mp4">
+  </video>
+  <p style="font-size:.72rem;margin:.35rem 0 0;"><a href="rotate-image-media/north-up-final.mp4">Open MP4 directly</a></p>
+</figure>
 <p><strong>North Up (from stars)</strong> uses the star pattern to find true north and the optical center of your lens. It rotates the image; it does not move the camera or mirror the image.</p>
 <ol>
 <li>Open <strong>Set Up North Alignment…</strong>. Pick a <strong>Capture Date</strong>, <strong>Hour</strong> and <strong>Archive photo</strong>, or click <strong>Choose photo from PC…</strong>. The archive picker opens on the latest capture and uses the actual capture date, including frames after midnight stored in the previous night's folder. Check the <strong>Selected Photo</strong> preview. Its space is reserved while the picture loads, so the dialog and its buttons stay in place when you switch dates, hours or photos. The control image uses the same preview area.</li>
 <li>Choose a clear, star-rich photo from the same camera, lens, orientation and resolution. It must not be rotated, mirrored, masked, cropped, bordered or overlaid. <strong>You don't need a clear sky right now</strong> if a suitable older photo is available and the camera setup hasn't changed. Tick the confirmation and click <strong>Find North</strong>.</li>
 <li>Check the matched stars and the control image. <strong>Save Calibration</strong> makes the result active and backs up the old one; finding a solution alone doesn't replace it. A failed solve, a cancelled solve or a demo leaves the existing calibration intact.</li>
-<li>After a successful real solve, <strong>North Up (from stars)</strong> is selected automatically in the current flow draft. After choosing whether to save the new calibration or keep the current one, click <strong>Save</strong> and <strong>Save Configuration</strong> to keep the new rotation mode. Choosing <strong>Keep Current Calibration</strong> discards the new solution but keeps North Up selected in the draft, using the existing calibration. If no compatible calibration exists, manual rotation remains the fallback. Pressing Esc to cancel restores the previous mode. A failed solve or demo never switches modes.</li>
+<li>After a successful real solve, <strong>North Up (from stars)</strong> is selected automatically in the current flow draft. The green <strong>North found</strong> status means the solve succeeded, not that it was saved. Check the control image. Use <strong>Change photo</strong> to try another frame without changing the saved calibration. After choosing whether to save the new calibration or keep the current one, click <strong>Save</strong> in the Rotate Image module, then <strong>Save Configuration</strong> in the Allsky Module Manager to keep North Up active. Choosing <strong>Keep Current Calibration</strong> discards the new solution but keeps North Up selected in the draft, using the existing calibration. If no compatible calibration exists, manual rotation remains the fallback. Pressing Esc to cancel restores the previous mode. A failed solve or demo never switches modes.</li>
 </ol>
 <p>Setup uses the fisheye solver shipped with a compatible <strong>Meteor Detection (temporal)</strong> package. The package must be installed to solve a new photo; the meteor module does not have to run in the flow. An already saved calibration remains usable without running the solver. If calibration is missing, invalid or does not match the frame size, the module falls back to the saved manual angle.</p>
 <p>Recalibrate after changing the camera orientation, flipping the image or changing the geometry before Rotate Image. <strong>Manual Rotation</strong> with 0° bypasses calibration without deleting it.</p>
@@ -6759,7 +6776,6 @@ can help align the image with north.</p>
 </ol>
 <h4 id="calibration-history">Calibration History</h4>
 <p>Open <strong>Calibration History…</strong> to see the active calibration and previous results labeled by date and time. Select a saved result and confirm with <strong>Restore Selected Calibration</strong>. Restore changes the shared calibration, not the individual Daytime or Nighttime settings. Any flow using <strong>North Up (from stars)</strong> with matching geometry uses the active calibration. Switching between identical saved results does not create duplicate backups.</p>
-<p>Thanks to <a href="https://github.com/EricClaeys">Eric Claeys</a> for the integration idea and to <a href="https://github.com/benhartwich">Benjamin Hartwich</a> for the fisheye plate solver, and to both for collaborating and testing.</p>
 <p>The archive browser is installed with Rotate Image and reads the standard Allsky archive. You can browse and preview without a plate solver. Find North requires the corresponding solver. With login disabled, use the direct local Allsky address to solve or change calibration without credentials. If Allsky login is enabled, its existing protection applies.</p>
 <h3 id="center-calibrated-result">Center Calibrated Result<a class="headerlink" href="#center-calibrated-result" title="Permanent link">¶</a></h3>
 <p><strong>Center the Calibrated Image (Advanced)</strong> is off by default and is available with a valid calibration in North Up mode.</p>
@@ -6782,6 +6798,13 @@ The setting is stored independently for each flow.</p>
 <p>Optical centering does not necessarily center the visible
 circular image boundary.</p>
 <h3 id="circular-mask">Circular Mask<a class="headerlink" href="#circular-mask" title="Permanent link">¶</a></h3>
+<figure id="circular-mask-video" style="margin:1rem 0 1.4rem;scroll-margin-top:5rem;max-width:720px;">
+  <figcaption style="margin:0 0 .45rem;text-align:left;"><strong>Circular Mask video guide</strong> · 0:58 · English narration<br>Detect the image circle, check the edge, and use a contrasting preview colour.</figcaption>
+  <video controls playsinline preload="none" aria-label="Circular Mask video guide" width="720" height="405" poster="rotate-image-media/circular-mask-final.jpg" style="display:block;width:100%;height:auto;aspect-ratio:16/9;background:#101827;border-radius:8px;">
+    <source src="rotate-image-media/circular-mask-final.mp4" type="video/mp4">
+  </video>
+  <p style="font-size:.72rem;margin:.35rem 0 0;"><a href="rotate-image-media/circular-mask-final.mp4">Open MP4 directly</a></p>
+</figure>
 <p><strong>Circular Mask → Enabled</strong> controls the actual mask on processed images. The module fills pixels outside the circle with <strong>Mask Colour</strong> after rotation, without resizing the frame. Diameter and X/Y offset are in full-resolution pixels. Positive X moves the circle right; positive Y moves it down.</p>
 <ol>
 <li>Refresh the preview and pick a frame with enough light to see the entire lens rim. You normally only need to detect it once unless the camera geometry changes.</li>
@@ -6875,6 +6898,13 @@ resolution, the preview may be inaccurate.</p>
 <p>Use Automatic Detection for an accurate calibrated preview.</p>
 <h2 id="flow-settings">Flow Settings<a class="headerlink" href="#flow-settings" title="Permanent link">¶</a></h2>
 <h3 id="import-settings">Import Settings<a class="headerlink" href="#import-settings" title="Permanent link">¶</a></h3>
+<figure id="flow-settings-video" style="margin:1rem 0 1.4rem;scroll-margin-top:5rem;max-width:720px;">
+  <figcaption style="margin:0 0 .45rem;text-align:left;"><strong>Flow Settings Import video guide</strong> · 0:52 · English narration<br>Copy Rotate Image settings between Day and Night. This is a one-time copy, not a sync.</figcaption>
+  <video controls playsinline preload="none" aria-label="Flow Settings Import video guide" width="720" height="405" poster="rotate-image-media/flow-settings-final.jpg" style="display:block;width:100%;height:auto;aspect-ratio:16/9;background:#101827;border-radius:8px;">
+    <source src="rotate-image-media/flow-settings-final.mp4" type="video/mp4">
+  </video>
+  <p style="font-size:.72rem;margin:.35rem 0 0;"><a href="rotate-image-media/flow-settings-final.mp4">Open MP4 directly</a></p>
+</figure>
 <p>Settings can be imported from the opposite flow when
 Rotate Image is installed and enabled in that flow.</p>
 <ol>
@@ -7070,6 +7100,8 @@ updating configuration files.</p>
 <li>Daytime pipeline.</li>
 <li>Nighttime pipeline.</li>
 </ul>
+<h2 id="credits">Credits<a class="headerlink" href="#credits" title="Permanent link">¶</a></h2>
+<p>Thanks to <a href="https://github.com/EricClaeys">Eric Claeys</a> for the integration idea and to <a href="https://github.com/benhartwich">Benjamin Hartwich</a> for the fisheye plate solver, and to both for collaborating and testing.</p>
 
 
 

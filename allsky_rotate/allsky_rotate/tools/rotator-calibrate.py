@@ -175,6 +175,21 @@ def restore_calibration(home,stage,target,revision,ticket,confirmed):
         atomic_write(target,content)
     return {"metrics":metrics,**calibration_history(stage,target)}
 
+def delete_calibration_backup(stage,target,revision,ticket,confirmed):
+    if not confirmed or not HEX.fullmatch(ticket):
+        raise Rejected("Select a calibration backup and confirm deletion.")
+    if not secrets.compare_digest(version(target) or "missing",revision):
+        raise Rejected("The active calibration changed. Reload the history before deleting.")
+    # Only IDs currently shown as backups are eligible; never touch calibration.json.
+    history=calibration_history(stage,target)
+    if not any(item["id"]==ticket and not item["current"] for item in history["entries"]):
+        raise Rejected("The selected backup is no longer available.")
+    snapshot=stage/("rollback-"+ticket+".json")
+    if snapshot.is_symlink() or not snapshot.is_file():
+        raise Rejected("The selected backup no longer exists.")
+    snapshot.unlink()
+    return calibration_history(stage,target)
+
 def archive_photo(folder, entry, pattern):
     key=folder+"/"+entry.name
     match=pattern.fullmatch(key)
@@ -285,11 +300,12 @@ def execute(home, images, session, action, frame, ticket, confirmed, modules=Non
     st=stage.lstat()
     if not stat.S_ISDIR(st.st_mode) or st.st_uid!=os.geteuid() or st.st_mode&0o077:
         raise Rejected("The private calibration staging folder is unavailable.")
-    if action in ("history","restore"):
+    if action in ("history","restore","delete-backup"):
         with (stage/"lock").open("a") as lock:
             try: fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
             except BlockingIOError: raise Rejected("A calibration is running. Please wait.") from None
             if action=="history": return calibration_history(stage,target)
+            if action=="delete-backup": return delete_calibration_backup(stage,target,frame,ticket,confirmed)
             return restore_calibration(home,stage,target,frame,ticket,confirmed)
     with (stage/"lock").open("a") as lock:
         try: fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)

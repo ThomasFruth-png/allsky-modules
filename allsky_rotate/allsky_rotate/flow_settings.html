@@ -93,6 +93,37 @@
     }
 }
 
+
+/* Match tutorial links to their adjacent action without changing the controls. */
+#rot-flow-root .rot-guide-pair {
+    display:inline-grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    align-items:stretch;
+    gap:6px;
+    max-width:100%;
+    min-width:0;
+    vertical-align:middle;
+}
+#rot-flow-root .rot-guide-pair > .btn {
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:5px;
+    white-space:normal;
+    margin:0;
+    min-width:0;
+}
+#rot-flow-root .rot-guide-pair > .rot-guide-link {
+    color:var(--bs3-link-color,#70b8ec);
+    border-color:currentColor;
+    border-radius:4px;
+    font-weight:600;
+    text-decoration:none;
+}
+#rot-flow-root .rot-guide-link:focus-visible {
+    outline:2px solid currentColor;
+    outline-offset:2px;
+}
 </style>
 
 <h3>Flow Settings</h3>
@@ -120,7 +151,8 @@
         Check the opposite flow for available settings.
     </div>
 
-    <button type="button"
+    <span class="rot-guide-pair">
+<button type="button"
             id="rot-import-check"
             class="btn btn-default"
             onclick="
@@ -359,6 +391,8 @@ $.ajax({
         <i class="fa-solid fa-rotate"></i>
         Check Source Flow
     </button>
+            <a id="rot-video-flow-settings" href="/docs/allsky_modules/extra/rotate_image.html?v=1.0.0-dev.5-videos-2#flow-settings-video" target="_blank" rel="noopener noreferrer" aria-label="Watch Flow Settings Import video guide (opens in a new tab)" class="btn btn-default rot-guide-link"><i class="fa-solid fa-circle-play" aria-hidden="true"></i> Watch guide</a>
+</span>
 
     <button type="button"
             id="rot-import-button"

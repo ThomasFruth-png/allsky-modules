@@ -39,6 +39,25 @@ if DOC_DST.is_file():
     if DOC_MARKER not in existing[:150] and hashlib.sha256(existing).hexdigest()!=DOC_LEGACY_SHA:
         # Keep an existing native or locally customised guide.
         DOC_DST=None
+MEDIA_SRC=DOC_SRC.parent/"rotate-image-media"
+MEDIA_DST=DOC_DIR/"rotate-image-media"
+MEDIA_FILES=tuple(
+    f"{name}-final.{extension}"
+    for name in ("north-up", "circular-mask", "flow-settings")
+    for extension in ("jpg", "mp4")
+)
+if DOC_DST is not None:
+    if not MEDIA_SRC.is_dir() or MEDIA_SRC.is_symlink():
+        raise SystemExit("Missing Rotate Image video guides.")
+    if MEDIA_DST.is_symlink() or (MEDIA_DST.exists() and not MEDIA_DST.is_dir()):
+        raise SystemExit("Refusing to overwrite an unexpected Rotate Image media path.")
+    for name in MEDIA_FILES:
+        source=MEDIA_SRC/name
+        destination=MEDIA_DST/name
+        if source.is_symlink() or not source.is_file() or source.stat().st_size==0:
+            raise SystemExit(f"Missing Rotate Image guide asset: {name}")
+        if destination.is_symlink() or (destination.exists() and not destination.is_file()):
+            raise SystemExit(f"Unexpected Rotate Image guide asset path: {name}")
 web_user=pwd.getpwnam("www-data")
 if not STAGE.exists() and not STAGE.is_symlink():
     if os.geteuid()==0 or (os.geteuid()==web_user.pw_uid and os.access(ALLSKY,os.W_OK)):
@@ -103,6 +122,13 @@ if DOC_DST is not None:
         if current and compatible and not (DOC_DIR/current[0].decode("ascii")).is_file():
             if (DOC_DIR/compatible[0].decode("ascii")).is_file():
                 guide=guide.replace(current[0],compatible[0])
+    if not MEDIA_DST.is_dir():
+        if os.access(DOC_DIR,os.W_OK):
+            MEDIA_DST.mkdir(mode=0o755)
+        else:
+            subprocess.run(["/usr/bin/sudo","-n","/usr/bin/mkdir","-m","0755",str(MEDIA_DST)],check=True)
+    for name in MEDIA_FILES:
+        install_file(MEDIA_SRC/name,MEDIA_DST/name)
     install_file(DOC_SRC,DOC_DST,guide)
     print("Installed Rotate Image User Guide.")
 else:

@@ -2,6 +2,12 @@
 
 ## v1.0.0-dev.5
 
+- Added English video guides for North Up, Circular Mask and Flow Settings Import to the User Guide, with Watch guide buttons in the corresponding Rotate Image panels.
+- Added deletion of individual inactive calibration backups and a temporary Manual 0° preview while setting up North Alignment.
+- Added an optional Package Manager shortcut when the Meteor Detection solver is missing.
+- Clarified when automatic camera detection refreshes.
+- Made the North Alignment result more compact, with a green North found status, visible confirmation buttons, a Change photo action, and clearer instructions for saving North Up.
+
 - Live Preview shows when the displayed picture was last updated. Before a picture is available, the preview shows Waiting for picture.
 
 - Added an Archive filter that uses the configured JPEG or PNG filename in Auto. Search for part of a different name without typing the extension. No matches preserve the current photo selection; Use Auto resets the filter.

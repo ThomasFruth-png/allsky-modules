@@ -1,22 +1,27 @@
 {
   "schema_version": 1,
   "module": "allsky_rotate",
-  "generated_utc": "2026-12-06T03:20:34Z",
+  "generated_utc": "2026-12-06T07:47:09Z",
   "hash_algorithm": "sha256",
   "files": {
     "CHANGELOG.md": {
-      "sha256": "809310a7d777f6f98c3881b8ee5e951b29de2a6fc0d930ef768abd10aebac8bc",
-      "size": 3970,
+      "sha256": "9bd6dbe45267201c52918d4e91e8eda98f84fc569b979d3d54045edb7319a13a",
+      "size": 4593,
       "mode": "644"
     },
     "README.md": {
-      "sha256": "c38f302c9c3532ca8878b0578185451bbb387b9c81801caa1be3cbd2ecd31ae9",
-      "size": 13229,
+      "sha256": "412c49b07c05c5c33b18a43cf06e26d160226ebcf1c0824a74b5dcf8d7166ff4",
+      "size": 13267,
+      "mode": "644"
+    },
+    "allsky_rotate.py": {
+      "sha256": "875d66f9527ca1ca0ef90c88d9882c30dec7d7fd01d14753b7aa114d29f49a18",
+      "size": 48648,
       "mode": "644"
     },
     "allsky_rotate/camera_settings.html": {
-      "sha256": "e60b66f853620219b8a623131648a054bec1927c23178a383c05817f4fc46fbd",
-      "size": 5609,
+      "sha256": "9782541d9cb18929e907f5e493345cccf9bd491d9d5d4162a432b2b41731d6fa",
+      "size": 5891,
       "mode": "644"
     },
     "allsky_rotate/compass-fonts/ar-OFL.txt": {
@@ -89,14 +94,44 @@
       "size": 2608,
       "mode": "644"
     },
+    "allsky_rotate/docs/rotate-image-media/circular-mask-final.jpg": {
+      "sha256": "2b2005ffae6ef582f0d80890e5c715b09760ecab10b05e6bfd1e3b205e5f8c70",
+      "size": 20921,
+      "mode": "644"
+    },
+    "allsky_rotate/docs/rotate-image-media/circular-mask-final.mp4": {
+      "sha256": "b5384811c24b3eeb565ff690953d61db7a91f1ef86fecde0834f8fac89bccb19",
+      "size": 1476668,
+      "mode": "644"
+    },
+    "allsky_rotate/docs/rotate-image-media/flow-settings-final.jpg": {
+      "sha256": "fd19f81bbea7d8b2b7ad0f8bab5ac72239992921de414315b835a38a44ea9deb",
+      "size": 23914,
+      "mode": "644"
+    },
+    "allsky_rotate/docs/rotate-image-media/flow-settings-final.mp4": {
+      "sha256": "b008e406dfd6287ca9c5197bc8a74430b9e8897acef452480d56680b3ea72cd0",
+      "size": 1104966,
+      "mode": "644"
+    },
+    "allsky_rotate/docs/rotate-image-media/north-up-final.jpg": {
+      "sha256": "782cb5cc0699883db11d71687215b3c970a4a8f4bbb43612f138017f00df6b73",
+      "size": 20937,
+      "mode": "644"
+    },
+    "allsky_rotate/docs/rotate-image-media/north-up-final.mp4": {
+      "sha256": "0daf385debe7f1905344401b46abb4f0015e0ad94e1d522d72336222be1fa336",
+      "size": 2580721,
+      "mode": "644"
+    },
     "allsky_rotate/docs/rotate_image.html": {
-      "sha256": "5bb059822a88d3b56d5947af62e2b21a89dfbf6aa2ae56653a235490ca4f9aa7",
-      "size": 137282,
+      "sha256": "3be0213e3544d58303cc12577afa5c614b6eeb277c8fe114e58bbd7887e51bc0",
+      "size": 140255,
       "mode": "644"
     },
     "allsky_rotate/flow_settings.html": {
-      "sha256": "d91ec21bd0479e5f4719ad7643b8b4fed20d34f795935fed4608bb40baf940f5",
-      "size": 11225,
+      "sha256": "61101e073aacd1b1f7485abb49ed1082c850ba9f061265c4f3618c906ca26ca9",
+      "size": 12419,
       "mode": "644"
     },
     "allsky_rotate/image_processing.html": {
@@ -105,28 +140,23 @@
       "mode": "644"
     },
     "allsky_rotate/rotation_preview.html": {
-      "sha256": "e1c38544afc6c31f12dbb514a3059d5638651f8bbbe8a8c561118e9000054e80",
-      "size": 120145,
+      "sha256": "3945d13bac04e5b3b14d3722f7e9823a820c9701e98692601367af612412dabb",
+      "size": 129731,
       "mode": "644"
     },
     "allsky_rotate/tools/install_webui.py": {
-      "sha256": "6879417bc645dcee0c315bf07ba02ad226a3a450bdeb75f9da3a6a8b22ab622a",
-      "size": 5592,
+      "sha256": "8a7868ecfee959e08fdce4c3673e2b16ad5918c1f717840b3098c3f8dba2ede7",
+      "size": 6882,
       "mode": "644"
     },
     "allsky_rotate/tools/rotator-calibrate.py": {
-      "sha256": "150511407c600111e8da0ea2e3d869cc8d0f39a81e9a1a67721299608fbd84ab",
-      "size": 18899,
+      "sha256": "e5a894f80f6be88a0b611b93d348ce1ae8f0c380e442f05d586817b7f64211bd",
+      "size": 19920,
       "mode": "644"
     },
     "allsky_rotate/tools/rotator-calibration.php.in": {
-      "sha256": "6baa4ce446ddfac393be5a75612238697290915cfdf145409870168233a2f1b7",
-      "size": 8087,
-      "mode": "644"
-    },
-    "allsky_rotate.py": {
-      "sha256": "92bfc02402192751bfbc26235eac49d252e9b99d418da1c78b7ced9518e81e52",
-      "size": 45013,
+      "sha256": "77ed5afc87b353e0b11d62888b5e502e8ac6fd5493245d971ceeea9e9e62006a",
+      "size": 8103,
       "mode": "644"
     },
     "installer.json": {

@@ -3,7 +3,7 @@
 An interactive image rotation and orientation module for Allsky.
 
 **Version:** v1.0.0-dev.5
-**Author:** ThomasFruth-png
+**Author:** [ThomasFruth-png](https://github.com/ThomasFruth-png)
 **Status:** Development / Pre-release
 
 ## Features
