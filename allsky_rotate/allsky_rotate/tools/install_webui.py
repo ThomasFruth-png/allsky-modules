@@ -118,6 +118,52 @@ def install_file(source, destination, payload=None):
     if destination.read_bytes()!=payload:
         raise SystemExit(f"Rotate Image installation failed verification: {destination.name}")
 
+# Preview files must be outside the remote Website directory.
+PREVIEW_SRC=HERE/"rotator-preview.php.in"
+PREVIEW_DST=WEB/"rotator-preview.php"
+PREVIEW_MARKER=b"// Rotate Image managed preview endpoint."
+if PREVIEW_SRC.is_symlink() or not PREVIEW_SRC.is_file() or PREVIEW_MARKER not in PREVIEW_SRC.read_bytes()[:150]:
+    raise SystemExit("Missing or invalid Rotate Image preview helper.")
+if PREVIEW_DST.is_symlink() or (PREVIEW_DST.exists() and not PREVIEW_DST.is_file()):
+    raise SystemExit("Unexpected Rotate Image preview helper path.")
+if PREVIEW_DST.is_file() and PREVIEW_MARKER not in PREVIEW_DST.read_bytes()[:150]:
+    raise SystemExit("An unmanaged Rotate Image preview helper already exists.")
+subprocess.run(["/usr/bin/php","-l",str(PREVIEW_SRC)],check=True,capture_output=True)
+
+IMAGES=HERE.parent/"images"
+if IMAGES.is_symlink() or (IMAGES.exists() and (not IMAGES.is_dir() or IMAGES.resolve()!=IMAGES)):
+    raise SystemExit("Unexpected Rotate Image images path.")
+# Use the standard module-data group, with setgid so created files inherit it.
+group=HERE.parent.stat().st_gid
+if not IMAGES.exists():
+    if os.access(HERE.parent,os.W_OK):
+        IMAGES.mkdir(mode=0o775)
+    else:
+        subprocess.run(["/usr/bin/sudo","-n","/usr/bin/mkdir","-m","0775",str(IMAGES)],check=True)
+if IMAGES.stat().st_gid!=group:
+    try:
+        os.chown(IMAGES,-1,group)
+    except PermissionError:
+        subprocess.run(["/usr/bin/sudo","-n","/usr/bin/chgrp",str(group),str(IMAGES)],check=True)
+if stat.S_IMODE(IMAGES.stat().st_mode)!=0o2775:
+    try:
+        IMAGES.chmod(0o2775)
+    except PermissionError:
+        subprocess.run(["/usr/bin/sudo","-n","/usr/bin/chmod","2775",str(IMAGES)],check=True)
+
+install_file(PREVIEW_SRC,PREVIEW_DST)
+# Do not leave dev.5's generated files or FTP-breaking symlinks in the Website.
+legacy=ALLSKY/"html/allsky"
+if legacy.is_dir() and not legacy.is_symlink() and legacy.resolve()==legacy:
+    for name in ("rotation_geometry.json","rotation_preview.jpg",
+                 "rotation_performance_day.json","rotation_performance_night.json"):
+        old=legacy/name
+        if old.is_symlink() or old.is_file():
+            try:
+                old.unlink()
+            except PermissionError:
+                subprocess.run(["/usr/bin/sudo","-n","/usr/bin/rm","--",str(old)],check=True)
+
 install_file(SRC,DST)
 install_file(VAR_SRC,VAR_DST)
 if DOC_DST is not None:

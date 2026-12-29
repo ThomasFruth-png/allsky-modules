@@ -36,7 +36,7 @@ def validate(data, size):
 
 def active_size(home):
     try:
-        g=bounded_json(home/"html/allsky/rotation_geometry.json")
+        g=bounded_json(home/"tmp/rotate-image/rotation_geometry.json")
         w,h=g["width"],g["height"]
         if type(w) is int and type(h) is int and 0<w<=15000 and 0<h<=15000: return w,h
     except (OSError,ValueError,TypeError,KeyError): pass

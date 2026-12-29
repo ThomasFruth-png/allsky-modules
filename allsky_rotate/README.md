@@ -2,7 +2,7 @@
 
 An interactive image rotation and orientation module for Allsky.
 
-**Version:** v1.0.0-dev.5
+**Version:** v1.0.0-dev.5.1
 **Author:** [ThomasFruth-png](https://github.com/ThomasFruth-png)
 **Status:** Development / Pre-release
 
@@ -191,8 +191,7 @@ may need to run before Rotate Image.
 
 ## Performance
 
-Processing statistics are maintained in RAM to avoid
-unnecessary persistent storage writes.
+Processing history is maintained in RAM. The temporary JSON summaries and geometry are stored in Allsky's temporary directory under rotate-image; on NVMe this directory may be disk-backed. The preview JPEG is stored in the module's data/images directory. None of these files are placed in the Website directory or exported as symbolic links.
 
 The module reports the latest, average, minimum and maximum
 processing times using a rolling history of up to 30 samples.

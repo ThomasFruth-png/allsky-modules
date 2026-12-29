@@ -721,7 +721,7 @@
 
     <div id="rot-header">
         <h3>Rotate Image</h3>
-        <p id="rot-resolution-header">UI v1.0.0-dev.5 · Detecting resolution...</p>
+        <p id="rot-resolution-header">UI v1.0.0-dev.5.1 · Detecting resolution...</p>
     </div>
 
     <div id="rot-layout">
@@ -972,7 +972,7 @@
         <div class="rot-actions rot-calibration-actions">
             <span class="rot-guide-pair">
 <button id="rot-cal-open" type="button" class="btn btn-success" data-north-state="ready" aria-haspopup="dialog">Set Up North Alignment…</button>
-            <a id="rot-video-north-up" href="/docs/allsky_modules/extra/rotate_image.html?v=1.0.0-dev.5-videos-2#north-up-video" target="_blank" rel="noopener noreferrer" aria-label="Watch North Up video guide (opens in a new tab)" class="btn btn-default rot-guide-link"><i class="fa-solid fa-circle-play" aria-hidden="true"></i> Watch guide</a>
+            <a id="rot-video-north-up" href="/docs/allsky_modules/extra/rotate_image.html?v=1.0.0-dev.5.1-videos-2#north-up-video" target="_blank" rel="noopener noreferrer" aria-label="Watch North Up video guide (opens in a new tab)" class="btn btn-default rot-guide-link"><i class="fa-solid fa-circle-play" aria-hidden="true"></i> Watch guide</a>
 </span>
             <button id="rot-history-open" type="button" class="btn btn-default">Calibration History…</button>
         </div>
@@ -1011,7 +1011,7 @@
                     <div class="rot-mask-tool-group">
                         <span class="rot-guide-pair">
 <button id="rot-mask-detect" type="button" class="btn btn-success" data-detect-state="ready" aria-busy="false" aria-describedby="rot-mask-edge-help">Detect Image Circle</button>
-            <a id="rot-video-circular-mask" href="/docs/allsky_modules/extra/rotate_image.html?v=1.0.0-dev.5-videos-2#circular-mask-video" target="_blank" rel="noopener noreferrer" aria-label="Watch Circular Mask video guide (opens in a new tab)" class="btn btn-default rot-guide-link"><i class="fa-solid fa-circle-play" aria-hidden="true"></i> Watch guide</a>
+            <a id="rot-video-circular-mask" href="/docs/allsky_modules/extra/rotate_image.html?v=1.0.0-dev.5.1-videos-2#circular-mask-video" target="_blank" rel="noopener noreferrer" aria-label="Watch Circular Mask video guide (opens in a new tab)" class="btn btn-default rot-guide-link"><i class="fa-solid fa-circle-play" aria-hidden="true"></i> Watch guide</a>
 </span>
                         <div class="rot-mask-edge-field">
                             <label for="rot-mask-edge-offset">Edge Offset (px)</label>
@@ -1431,7 +1431,7 @@ $(settings).modal(&#x27;hide&#x27;);">Find Meteor Detection in Package Manager</
             );
 
             get(&#x27;rot-resolution-header&#x27;).textContent=
-                &#x27;UI v1.0.0-dev.5 | &#x27;+w+&#x27; x &#x27;+h+&#x27; px | &#x27;+
+                &#x27;UI v1.0.0-dev.5.1 | &#x27;+w+&#x27; x &#x27;+h+&#x27; px | &#x27;+
                 s.resolution_mode.toUpperCase();
 
             var lines=get(&#x27;rot-crosshair&#x27;).querySelectorAll(&#x27;line&#x27;);
@@ -1811,7 +1811,7 @@ $(settings).modal(&#x27;hide&#x27;);">Find Meteor Detection in Package Manager</
         root.refresh=function(){
             clearTimeout(previewRetry);
 
-            fetch(&#x27;/allsky/rotation_geometry.json?t=&#x27;+Date.now(),
+            fetch(&#x27;/includes/rotator-preview.php?asset=geometry&amp;t=&#x27;+Date.now(),
                 {cache:&#x27;no-store&#x27;})
                 .then(function(response){
                     if(!response.ok){throw new Error(&#x27;Geometry unavailable&#x27;);}
@@ -1834,7 +1834,7 @@ $(settings).modal(&#x27;hide&#x27;);">Find Meteor Detection in Package Manager</
 
             var request=++previewRequest, img=get(&#x27;rot-preview-img&#x27;),
                 status=get(&#x27;rot-preview-updated&#x27;), waiting=get(&#x27;rot-preview-waiting&#x27;);
-            fetch(&#x27;/allsky/rotation_preview.jpg?t=&#x27;+Date.now(),{cache:&#x27;no-store&#x27;})
+            fetch(&#x27;/includes/rotator-preview.php?asset=preview&amp;t=&#x27;+Date.now(),{cache:&#x27;no-store&#x27;})
                 .then(async function(response){
                     if(!response.ok)throw new Error(&#x27;Preview unavailable&#x27;);
                     var modified=response.headers.get(&#x27;Last-Modified&#x27;);
@@ -2806,7 +2806,7 @@ function refineOpticalCircle(gray,w,h,seed){
     </button>
 
     <img style="display:none;"
-        src="/allsky/rotation_preview.jpg?init=1"
+        src="/includes/rotator-preview.php?asset=preview&amp;init=1"
         onload="document.getElementById('rot-init').click()"
         onerror="document.getElementById('rot-init').click()">
 

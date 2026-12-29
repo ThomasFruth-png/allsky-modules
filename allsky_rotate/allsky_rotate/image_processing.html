@@ -276,7 +276,7 @@
 <div id="rot-processing">
 
     <h3>Image Processing</h3>
-    <p class="rp-muted">UI v1.0.0-dev.5</p>
+    <p class="rp-muted">UI v1.0.0-dev.5.1</p>
 
     <div class="rp-layout">
 
@@ -681,8 +681,8 @@
             }
 
             fetch(
-                '/allsky/rotation_performance_'+flow+
-                '.json?t='+Date.now(),
+                '/includes/rotator-preview.php?asset=performance-'+flow+
+                '&t='+Date.now(),
                 {
                     cache:'no-store',
                     signal:controller.signal
@@ -965,7 +965,7 @@
     </button>
 
     <img style="display:none;"
-        src="/allsky/rotation_preview.jpg?processing=1"
+        src="/includes/rotator-preview.php?asset=preview&amp;processing=1"
         onload="document.getElementById('rp-init').click()"
         onerror="document.getElementById('rp-init').click()">
 

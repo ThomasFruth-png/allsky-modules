@@ -21,8 +21,8 @@ class ALLSKYROTATE(ALLSKYMODULEBASE):
         "name": "Rotate Image",
         "description": "Interactive image rotation, circular mask, a preview compass guide, dynamic camera resolution, selectable interpolation and performance statistics.",
         "module": "allsky_rotate",
-        "docs": "docs/allsky_modules/extra/rotate_image.html?v=1.0.0-dev.5-guide-6",
-        "version": "v1.0.0-dev.5",
+        "docs": "docs/allsky_modules/extra/rotate_image.html?v=1.0.0-dev.5.1-guide-6",
+        "version": "v1.0.0-dev.5.1",
         "centersettings": "false",
         "testable": "false",
         "group": "Image Adjustments",
@@ -374,6 +374,13 @@ class ALLSKYROTATE(ALLSKYMODULEBASE):
                     "changes": "Updated the English user guide for the new layout, archive calibration, circular mask and performance controls. Documented the stable photo area during loading, the Day/Night import save steps, and the difference between native Extra Data and current-frame variables."
                 }
             ],
+            "v1.0.0-dev.5.1": [
+                {
+                    "author": "ThomasFruth-png",
+                    "authorurl": "https://github.com/ThomasFruth-png",
+                    "changes": "Store preview images in module data and temporary statistics and geometry outside the Website directory. Remove legacy generated Website files on upgrade to fix FTP compatibility."
+                }
+            ],
             "v1.0.0-dev.5": [
                 {
                     "author": "ThomasFruth-png",
@@ -430,13 +437,33 @@ class ALLSKYROTATE(ALLSKYMODULEBASE):
     }
 
 
+    @staticmethod
+    def statistics_directory():
+        directory = Path(allsky_shared.ALLSKY_TMP) / "rotate-image"
+        directory.mkdir(mode=0o755, exist_ok=True)
+        if directory.is_symlink() or directory.stat().st_uid != os.getuid():
+            raise OSError("Invalid Rotate Image statistics directory")
+        return directory
+
+    @staticmethod
+    def preview_directory():
+        myfiles = allsky_shared.get_environment_variable("ALLSKY_MYFILES_DIR")
+        if not myfiles:
+            raise OSError("Allsky myFiles path unavailable")
+        directory = Path(myfiles) / "modules/moduledata/data/allsky_rotate/images"
+        if directory.is_symlink() or not directory.is_dir():
+            raise OSError("Invalid Rotate Image preview directory; reinstall the module")
+        if directory.resolve() != directory.absolute():
+            raise OSError("Linked Rotate Image preview directory")
+        return directory
+
     def update_image_geometry(
         self, image, calibration=None, calibration_reason=None
     ):
         try:
             height, width = image.shape[:2]
 
-            target = Path(allsky_shared.ALLSKY_WEBUI) / "allsky" / "rotation_geometry.json"
+            target = self.statistics_directory() / "rotation_geometry.json"
 
             geometry = {
                 "width": int(width),
@@ -502,7 +529,7 @@ class ALLSKYROTATE(ALLSKYMODULEBASE):
 
     def update_preview(self, image):
         try:
-            target = Path(allsky_shared.ALLSKY_WEBUI) / "allsky" / "rotation_preview.jpg"
+            target = self.preview_directory() / "rotation_preview.jpg"
 
             if target.exists():
                 if time.time() - target.stat().st_mtime < 60:
@@ -530,6 +557,7 @@ class ALLSKYROTATE(ALLSKYMODULEBASE):
                 preview,
                 [cv2.IMWRITE_JPEG_QUALITY, 90]
             ):
+                temp.chmod(0o644)
                 os.replace(temp, target)
 
         except Exception as e:
@@ -633,25 +661,8 @@ class ALLSKYROTATE(ALLSKYMODULEBASE):
             state = ram / f"{flow}.json"
             lock = ram / f"{flow}.lock"
 
-            public_ram = Path("/dev/shm/allsky-rotate-public")
-
-            public_ram.mkdir(mode=0o755, exist_ok=True)
-
-            if public_ram.is_symlink():
-                raise RuntimeError("Invalid public RAM directory")
-
-            if public_ram.stat().st_uid != os.getuid():
-                raise RuntimeError("Invalid public RAM ownership")
-
-            public_ram.chmod(0o755)
-
             filename = f"rotation_performance_{flow}.json"
-
-            target = public_ram / filename
-
-            web_link = (
-                Path(allsky_shared.ALLSKY_WEBUI) / "allsky" / filename
-            )
+            target = self.statistics_directory() / filename
 
             def save_json(path, value, mode):
 
@@ -735,7 +746,7 @@ class ALLSKYROTATE(ALLSKYMODULEBASE):
                         }
 
                     payload = {
-                        "version": "v1.0.0-dev.5",
+                        "version": "v1.0.0-dev.5.1",
                         "flow": flow,
                         "updated": time.time(),
                         "samples": len(history),
@@ -744,21 +755,6 @@ class ALLSKYROTATE(ALLSKYMODULEBASE):
                     }
 
                     save_json(target, payload, 0o644)
-
-                    if (
-                        not web_link.is_symlink()
-                        or os.readlink(web_link) != str(target)
-                    ):
-                        temp_link = web_link.with_name(
-                            f".{filename}.{os.getpid()}.tmp"
-                        )
-
-                        try:
-                            temp_link.unlink(missing_ok=True)
-                            temp_link.symlink_to(target)
-                            os.replace(temp_link, web_link)
-                        finally:
-                            temp_link.unlink(missing_ok=True)
 
                     last_export = now
 
@@ -1312,7 +1308,16 @@ def rotate_cleanup():
         for filename in web_files:
             (web / filename).unlink(missing_ok=True)
 
+        stats = Path(allsky_shared.ALLSKY_TMP) / "rotate-image"
+        myfiles = allsky_shared.get_environment_variable("ALLSKY_MYFILES_DIR")
+        if myfiles:
+            images = Path(myfiles) / "modules/moduledata/data/allsky_rotate/images"
+            if images.is_dir() and not images.is_symlink() and images.resolve() == images.absolute():
+                (images / "rotation_preview.jpg").unlink(missing_ok=True)
+
         ram_locations = (
+            (stats, ("rotation_geometry.json", "rotation_performance_day.json",
+                     "rotation_performance_night.json")),
             (
                 private_ram,
                 ("day.json", "night.json", "day.lock", "night.lock")

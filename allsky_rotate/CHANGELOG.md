@@ -1,5 +1,9 @@
 # Rotate Image changelog
 
+## v1.0.0-dev.5.1
+
+- Store the preview JPEG in module data/images, and temporary JSON geometry and performance summaries under ALLSKY_TMP/rotate-image. Serve them through a bounded WebUI helper without Website symlinks. Clean up dev.5 generated Website files on installation. No changes to image processing or calibration behavior.
+
 ## v1.0.0-dev.5
 
 - Kept the settings layout steady when switching between Manual Rotation and North Up. Fisheye calibration details appear only when using North Up.
